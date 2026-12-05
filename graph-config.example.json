@@ -58,7 +58,7 @@
   },
   "linkOpacities": {
     "$comment": "Link opacity: idle (nothing selected), focused (links of the selection), internalCluster, siblingCluster, unrelated (0..1).",
-    "idle": 0.5,
+    "idle": 0.2,
     "focused": 1,
     "internalCluster": 0.8,
     "siblingCluster": 0.4,
@@ -100,9 +100,9 @@
     "$comment": "Cluster layout. charge = how hard every node repels the others (negative); chargeRange = how far that reaches (0 = everywhere; short keeps clusters close while spreading their nodes). clusterGravity = pull back to the cluster; nodes move freely within stopRadiusBase + sqrt(nodes) * stopRadiusScale. clusterSpacing = minimum distance between nodes of one cluster: base + sqrt(nodes) * perSqrtNode (strength 0 = off). links.distance / links.strength = link length and pull, inside a cluster (internal), between sibling clusters (l2Sibling, l1Sibling) and between unrelated ones (external). orbits = distance of each cluster level from its parent: base[level] + sqrt(nodes) * scale[level].",
     "orbits": {
       "base": {
-        "1": 60,
-        "2": 50,
-        "3": 40,
+        "1": 110,
+        "2": 80,
+        "3": 55,
         "4": 45,
         "5": 35,
         "6": 25,
@@ -112,9 +112,9 @@
         "10": 5
       },
       "scale": {
-        "1": 40,
-        "2": 24,
-        "3": 16,
+        "1": 45,
+        "2": 26,
+        "3": 18,
         "4": 10,
         "5": 8,
         "6": 6,
@@ -138,8 +138,8 @@
       "distance": {
         "internal": 220,
         "l2Sibling": 200,
-        "l1Sibling": 260,
-        "external": 380
+        "l1Sibling": 300,
+        "external": 440
       },
       "strength": {
         "internal": 0.15,

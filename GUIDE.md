@@ -249,7 +249,7 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 
 | Key | Default | Links |
 | --- | --- | --- |
-| `idle` | `0.5` | all of them, when nothing is selected |
+| `idle` | `0.2` | all of them, when nothing is selected (low, so a dense graph doesn't turn into a hairball) |
 | `focused` | `1` | of the selected node |
 | `internalCluster` | `0.8` | inside the focused cluster |
 | `siblingCluster` | `0.4` | between sibling clusters |
@@ -294,11 +294,11 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 | `clusterSpacing.base` / `perSqrtNode` | `50` / `16` | No two nodes of a cluster closer than `base + √nodes × perSqrtNode`: 112 for a 15-node cluster, 174 for 60 nodes, so bigger clusters spread more. Raise these when labels pile up. |
 | `clusterSpacing.strength` | `0.6` | How hard overlapping nodes are pushed apart. `0` turns the spacing off. |
 | `links.distance.internal` | `220` | Link length inside a cluster. |
-| `links.distance.l2Sibling` / `l1Sibling` | `200` / `260` | Between clusters sharing a level-2 / level-1 parent. |
-| `links.distance.external` | `380` | Between unrelated clusters. |
+| `links.distance.l2Sibling` / `l1Sibling` | `200` / `300` | Between clusters sharing a level-2 / level-1 parent. |
+| `links.distance.external` | `440` | Between unrelated clusters. |
 | `links.strength.internal` / `l1Sibling` / `external` | `0.15` / `0.09` / `0.01` | How hard those links pull (0..1). |
-| `orbits.base."1"` … `"10"` | `60`, `50`, `40`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
-| `orbits.scale."1"` … `"10"` | `40`, `24`, `16`, … | |
+| `orbits.base."1"` … `"10"` | `110`, `80`, `55`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
+| `orbits.scale."1"` … `"10"` | `45`, `26`, `18`, … | |
 
 ### Examples
 
@@ -329,7 +329,7 @@ Calmer graph for a screen share:
 ```json
 {
   "particles": { "idleCount": 0, "highlightedCount": 2 },
-  "linkOpacities": { "idle": 0.25 }
+  "linkOpacities": { "idle": 0.1 }
 }
 ```
 

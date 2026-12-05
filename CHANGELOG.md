@@ -23,7 +23,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Doc-inferred links are now `see` links from the docs' "Not here" section (they were `uses` links
   from "**Internal:**").
 - A top folder shared by every file (e.g. `ai/`) no longer becomes a cluster of its own.
-- Layout defaults: nodes inside a cluster about twice as far apart, bigger clusters spread more
+- Idle links (nothing selected) are dimmer, 0.2 instead of 0.5, so dense graphs don't turn into a
+  hairball; the selection's links still light up fully.
+- Layout defaults: nodes inside a cluster about 50% further apart, bigger clusters spread more
   (spacing grows with √nodes), and clusters sit closer together: smaller orbits that grow with the
   cluster's size, shorter links between clusters, and a repulsion that only reaches nearby nodes
   (new `physics.chargeRange`, 300; `0` = no limit) so it no longer pushes whole clusters apart.

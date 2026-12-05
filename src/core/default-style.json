@@ -48,7 +48,7 @@
     "unrelated": 0.08
   },
   "linkOpacities": {
-    "idle": 0.5,
+    "idle": 0.2,
     "focused": 1,
     "internalCluster": 0.8,
     "siblingCluster": 0.4,
@@ -85,9 +85,9 @@
   "physics": {
     "orbits": {
       "base": {
-        "1": 60,
-        "2": 50,
-        "3": 40,
+        "1": 110,
+        "2": 80,
+        "3": 55,
         "4": 45,
         "5": 35,
         "6": 25,
@@ -97,9 +97,9 @@
         "10": 5
       },
       "scale": {
-        "1": 40,
-        "2": 24,
-        "3": 16,
+        "1": 45,
+        "2": 26,
+        "3": 18,
         "4": 10,
         "5": 8,
         "6": 6,
@@ -123,8 +123,8 @@
       "distance": {
         "internal": 220,
         "l2Sibling": 200,
-        "l1Sibling": 260,
-        "external": 380
+        "l1Sibling": 300,
+        "external": 440
       },
       "strength": {
         "internal": 0.15,
