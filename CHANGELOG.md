@@ -60,6 +60,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Focusing a cluster (or a node, or a search) with more nodes than `labels.maxPills` no longer hides
+  every label: up to `maxPills` are shown, the cluster's own nodes first, then its sub-clusters level
+  by level, the most connected first; nodes off screen don't take a slot.
 - Clicking a cluster badge now frames the cluster in the free space left of the inspector, like
   selecting a node does, instead of the screen centre (where the panel covered it).
 

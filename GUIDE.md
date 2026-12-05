@@ -273,7 +273,7 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 | `badgeFontSize` | `14` | Cluster badges. |
 | `activeScale` | `1.2` | Size boost of the labels at the focused level (the focused cluster's badge, the selection's labels). |
 | `activeOpacity` / `childOpacity` / `fadedOpacity` | `1` / `0.88` / `0.4` | Label opacity: the focused level, clusters nested inside it, ancestors and unrelated ones. |
-| `maxPills` | `40` | Node labels appear for the selection's neighbors, a focused cluster or the search results only when there are at most this many; above that, only the selected node gets one. |
+| `maxPills` | `40` | Most node labels shown at once (selection's neighbors, a focused cluster or search results). When more nodes qualify, the nodes sitting directly in the focused cluster come first, then its sub-clusters level by level (the deepest last), the most connected first within a level; nodes off screen don't take a slot. |
 
 **`dag`**: a tree layout instead of clusters.
 
@@ -467,6 +467,7 @@ fails until you do):
 | Changes to the viewer don't show up | The server reuses the old client build: run once with `--rebuild-client`. |
 | The graph is squeezed into a ball | It was loaded in a background tab, where the browser pauses the layout. Press F5 with the tab visible. |
 | Labels pile up in big clusters | Raise `physics.clusterSpacing.base` / `perSqrtNode`, or lower `labels.maxPills` ([section 5](#5-configure-it)). |
+| A big cluster shows only some labels | That's `labels.maxPills`: the top of the cluster gets labels first. Raise it to see more. |
 | Config changes don't apply | Check the terminal for a config error; a value you changed in the style panel overrides the file (press **RESET ALL**). |
 | `[Aviso] Ficheiro markdown não encontrado` | That file has no doc in `docs/`. The node still shows, without the doc sections. |
 | Most nodes sit in `CORE` | Files at the top of the tree land there. Try `-r` with the folder that holds the real subsystems. |

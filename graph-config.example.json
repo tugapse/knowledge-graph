@@ -81,7 +81,7 @@
     "highlightedSpeed": 0.012
   },
   "labels": {
-    "$comment": "Floating labels: pillFontSize (node names), badgeFontSize (cluster badges), activeScale (size boost at the focused level), activeOpacity / childOpacity / fadedOpacity (0..1: focused level, nested clusters, the rest), maxPills (node labels show only when the selection's neighbors, a focused cluster or the search results are at most this many).",
+    "$comment": "Floating labels: pillFontSize (node names), badgeFontSize (cluster badges), activeScale (size boost at the focused level), activeOpacity / childOpacity / fadedOpacity (0..1: focused level, nested clusters, the rest), maxPills (most node labels at once; when more qualify, the focused cluster's own nodes come first, then its sub-clusters level by level, the most connected first).",
     "pillFontSize": 13,
     "badgeFontSize": 14,
     "activeScale": 1.2,

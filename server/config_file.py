@@ -47,8 +47,8 @@ SECTION_DOCS = {
     "particles": "Particles that run along links: counts, widths and speeds, idle vs highlighted.",
     "labels": "Floating labels: pillFontSize (node names), badgeFontSize (cluster badges), activeScale (size "
               "boost at the focused level), activeOpacity / childOpacity / fadedOpacity (0..1: focused level, "
-              "nested clusters, the rest), maxPills (node labels show only when the selection's neighbors, a "
-              "focused cluster or the search results are at most this many).",
+              "nested clusters, the rest), maxPills (most node labels at once; when more qualify, the focused "
+              "cluster's own nodes come first, then its sub-clusters level by level, the most connected first).",
     "dag": "Tree layout instead of clusters: enabled, mode (td, bu, lr, rl, zout, zin, radialout, radialin), "
            "distance between levels.",
     "physics": "Cluster layout. charge = how hard every node repels the others (negative). "
