@@ -6,7 +6,7 @@
     "type": "class"
   },
   "vector_memory": {
-    "semantic_summary": "This component, GraphStylePanelComponent, serves as the primary UI controller for configuring the visual and structural parameters of a graph visualization. It manages a local, mutable 'draft' copy of the configuration, which is synchronized with the persistent state managed by GraphStyleService. It exposes methods to retrieve, set, and commit configuration values via path arrays, allowing for live editing and immediate state updates."
+    "semantic_summary": "This component provides an interactive UI panel for configuring the visual styling and layout parameters of a graph visualization. It manages a local, editable draft of the configuration, which is synchronized with the central GraphStyleService. Its primary role is to allow users to modify settings like node colors, link opacities, and physics forces through structured forms. It handles state management, path-based configuration access, and commits changes back to the service upon modification."
   },
   "graph_nodes": [
     {
@@ -68,30 +68,6 @@
       "label": "Method",
       "name": "trackSection",
       "signature": "trackSection(_: number, s: Section): string"
-    },
-    {
-      "id": "/components/graph-style-panel/graph-style-panel.ts#draft",
-      "label": "Variable",
-      "name": "draft",
-      "signature": ""
-    },
-    {
-      "id": "/components/graph-style-panel/graph-style-panel.ts#isOpen",
-      "label": "Variable",
-      "name": "isOpen",
-      "signature": ""
-    },
-    {
-      "id": "/components/graph-style-panel/graph-style-panel.ts#openSections",
-      "label": "Variable",
-      "name": "openSections",
-      "signature": ""
-    },
-    {
-      "id": "/components/graph-style-panel/graph-style-panel.ts#groups",
-      "label": "Variable",
-      "name": "groups",
-      "signature": ""
     }
   ],
   "graph_edges": [
