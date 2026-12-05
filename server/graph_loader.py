@@ -30,7 +30,10 @@ def configure_root_prefixes(root_folders: Optional[list[str]] = None) -> tuple[s
     valid_prefixes = []
 
     for folder in source_folders:
-        folder_clean = str(folder).strip().strip("/")
+        folder_clean = str(folder).strip().replace("\\", "/")
+        while folder_clean.startswith("./"):
+            folder_clean = folder_clean[2:]
+        folder_clean = folder_clean.strip("/")
         if not folder_clean:
             continue
         normalized = folder_clean.lower()
@@ -185,20 +188,48 @@ def resolve_md_file(base_d_path: Path, doc_rel_path: str, comp_name: str) -> Opt
     return None
 
 
-def resolve_input_dirs(knowledge: str, docs: Optional[str] = None,
-                       symbols: Optional[str] = None) -> tuple[Path, Optional[Path], Optional[Path]]:
+def _looks_like_knowledge(folder: Path, sample: int = 20) -> bool:
+    """True when some of the first JSON files in `folder` are JARVIS knowledge files (have "component")."""
+    for i, f in enumerate(_json_files(folder)):
+        if i >= sample:
+            break
+        try:
+            data = json.loads(f.read_text(encoding="utf-8"))
+        except Exception:
+            continue
+        if isinstance(data, dict) and isinstance(data.get("component"), dict):
+            return True
+    return False
+
+
+def resolve_input_dirs(knowledge: str, docs: Optional[str] = None, symbols: Optional[str] = None,
+                       warn: bool = False) -> tuple[Path, Optional[Path], Optional[Path]]:
     """
-    JARVIS writes <root>/knowledge, <root>/symbols and <root>/docs. `knowledge` may be that root or
-    the knowledge folder itself; docs/symbols default to the sibling folders when they exist.
+    JARVIS writes <root>/knowledge, <root>/symbols and <root>/docs, by default in the project's
+    .agents/knowledge. `knowledge` may be that root, the knowledge folder itself, the project root
+    (.agents/knowledge is used) or the folder above the root (its knowledge/ is used); docs/symbols
+    default to the sibling folders when they exist.
     """
-    k_path = Path(knowledge)
-    root = k_path if (k_path / "knowledge").is_dir() else k_path.parent
-    if (k_path / "knowledge").is_dir():
-        k_path = k_path / "knowledge"
+    given = Path(knowledge)
+    # Deepest layouts first, so a root's own knowledge/ is never taken for the whole output.
+    for candidate in (given / ".agents" / "knowledge", given / "knowledge", given):
+        if (candidate / "knowledge").is_dir():
+            root, k_path = candidate, candidate / "knowledge"
+            break
+    else:
+        root, k_path = given.parent, given
+        if warn and given.name != "knowledge" and not _looks_like_knowledge(given):
+            print(f"{YELLOW}[!]{NC} No JARVIS output found in {given} (expected knowledge/, docs/, "
+                      f"symbols/ or .agents/knowledge): reading its JSON files as knowledge.")
 
     def pick(explicit: Optional[str], name: str) -> Optional[Path]:
         if explicit:
-            return Path(explicit)
+            # -d / -s may point at the JARVIS output itself: use its docs/ or symbols/.
+            given_dir = Path(explicit)
+            nested = given_dir / name
+            if nested.is_dir() and (given_dir / "knowledge").is_dir():
+                return nested
+            return given_dir
         candidate = root / name
         return candidate if candidate.is_dir() else None
 
@@ -322,17 +353,22 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
 
     symbols_by_file = load_symbols(base_s_path)
 
+    skipped = 0
     for file_path in json_files:
         try:
             with open(file_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
 
-            comp = data.get("component", {})
+            comp = data.get("component") if isinstance(data, dict) else None
+            if not isinstance(comp, dict):
+                skipped += 1  # not a knowledge file (a doc index, package.json, ...)
+                continue
             vec = data.get("vector_memory", {}) or {}
             # A few generated files nest these under vector_memory by mistake.
             metadata = data.get("metadata") or vec.get("metadata") or {}
             graph_edges = data.get("graph_edges") or vec.get("graph_edges") or []
-            raw_path = comp.get("source_path", str(file_path))
+            # Never fall back to the absolute path: it would turn /home/... into clusters.
+            raw_path = comp.get("source_path") or "/" + file_path.relative_to(base_k_path).as_posix()
             # The root package's __init__ canonicalises to "": keep it as a node of its own.
             c_id = canonical_key(raw_path) or Path(raw_path.strip("/")).stem or file_path.stem
             comp_name = comp.get("name") or Path(c_id).name
@@ -462,6 +498,8 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
     print(f"Arestas consolidadas:   {len(resolved_links)}")
     print(f"Símbolos:               {symbol_total}")
     print(f"Arestas 'calls':        {len(call_edges)}")
+    if skipped:
+        print(f"{YELLOW}Ignorados (sem 'component'): {skipped}{NC}")
     print(f"{CYAN}-------------------------------------{NC}\n")
 
     return {"nodes": all_nodes, "links": resolved_links}

@@ -22,6 +22,28 @@ def resolve_cli_path(path_val: Optional[str]) -> Optional[str]:
     return path_val
 
 
+def port_number(value: str) -> int:
+    try:
+        port = int(value)
+    except ValueError:
+        raise argparse.ArgumentTypeError(f"not a number: {value}")
+    if not 1 <= port <= 65535:
+        raise argparse.ArgumentTypeError(f"must be between 1 and 65535, got {port}")
+    return port
+
+
+def warn_ignored_flags(args) -> None:
+    """Flags that only apply to another mode are dropped: say so instead of ignoring them silently."""
+    if args.force and not args.init_config:
+        print("[Warn] --force only applies to --init-config: ignored.")
+    if args.export_dir and args.build_dir:
+        print("[Warn] -b and --export together: only --export runs (no client build).")
+    if args.skip_client_build and (not args.build_dir or args.export_dir):
+        print("[Warn] --skip-client-build only applies to -b: ignored.")
+    if args.rebuild_client and (args.build_dir or args.export_dir):
+        print("[Warn] --rebuild-client only applies to server mode: ignored (use -b without --skip-client-build).")
+
+
 def parse_arguments():
     parser = argparse.ArgumentParser(
         prog="python main.py",
@@ -95,7 +117,7 @@ def parse_arguments():
         "-p",
         "--port",
         dest="port",
-        type=int,
+        type=port_number,
         default=8080,
         help="Port for the local web viewer. Default: 8080.",
     )
@@ -154,12 +176,17 @@ def main():
     if not os.path.exists(abs_knowledge_dir):
         print(f"[Error] Directory does not exist: {abs_knowledge_dir}")
         sys.exit(1)
+    if not os.path.isdir(abs_knowledge_dir):
+        print(f"[Error] -k must be a folder, not a file: {abs_knowledge_dir}")
+        sys.exit(1)
+    warn_ignored_flags(args)
 
     # -d / -s win; otherwise JARVIS's sibling docs/ and symbols/ are used when they exist, else none.
     _, docs_path, symbols_path = resolve_input_dirs(
         abs_knowledge_dir,
         os.path.abspath(args.docs_dir) if args.docs_dir else None,
         os.path.abspath(args.symbols_dir) if args.symbols_dir else None,
+        warn=True,
     )
     abs_docs_dir = str(docs_path) if docs_path else None
     abs_symbols_dir = str(symbols_path) if symbols_path else None
