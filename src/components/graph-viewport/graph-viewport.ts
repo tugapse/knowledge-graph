@@ -600,6 +600,6 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
         return physics.links.strength.external;
       });
 
-    this.graphInstance.d3Force('charge').strength(physics.charge);
+    this.graphInstance.d3Force('charge').strength(physics.charge).distanceMax(physics.chargeRange > 0 ? physics.chargeRange : Infinity);
   }
 }

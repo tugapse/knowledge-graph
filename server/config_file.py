@@ -51,7 +51,8 @@ SECTION_DOCS = {
               "cluster's own nodes come first, then its sub-clusters level by level, the most connected first).",
     "dag": "Tree layout instead of clusters: enabled, mode (td, bu, lr, rl, zout, zin, radialout, radialin), "
            "distance between levels.",
-    "physics": "Cluster layout. charge = how hard every node repels the others (negative). "
+    "physics": "Cluster layout. charge = how hard every node repels the others (negative); chargeRange = how far that "
+               "reaches (0 = everywhere; short keeps clusters close while spreading their nodes). "
                "clusterGravity = pull back to the cluster; nodes move freely within "
                "stopRadiusBase + sqrt(nodes) * stopRadiusScale. clusterSpacing = minimum distance between "
                "nodes of one cluster: base + sqrt(nodes) * perSqrtNode (strength 0 = off). "

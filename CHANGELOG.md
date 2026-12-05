@@ -23,9 +23,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Doc-inferred links are now `see` links from the docs' "Not here" section (they were `uses` links
   from "**Internal:**").
 - A top folder shared by every file (e.g. `ai/`) no longer becomes a cluster of its own.
-- Layout defaults: nodes a bit further apart (longer in-cluster links, wider stop radius) and
-  clusters a bit closer together (smaller orbits, shorter links between clusters); clusters are
-  framed from slightly further away.
+- Layout defaults: nodes inside a cluster about twice as far apart, bigger clusters spread more
+  (spacing grows with √nodes), and clusters sit closer together: smaller orbits that grow with the
+  cluster's size, shorter links between clusters, and a repulsion that only reaches nearby nodes
+  (new `physics.chargeRange`, 300; `0` = no limit) so it no longer pushes whole clusters apart.
+  Clusters are framed from slightly further away.
 - The style panel now saves only what differs from the defaults, so later default or config file
   changes still reach settings you never touched.
 - Component names no longer show a file extension when the knowledge includes one.

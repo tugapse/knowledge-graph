@@ -159,6 +159,7 @@ export class GraphStylePanelComponent {
           note: 'Layout changes re-run the simulation.',
           sliders: [
             slider(['physics', 'charge'], 'Repulsion (charge)', -3000, 0, 50),
+            slider(['physics', 'chargeRange'], 'Repulsion range (0 = all)', 0, 2000, 10),
             slider(['physics', 'clusterGravity', 'alpha'], 'Cluster gravity', 0, 0.5, 0.01),
             slider(['physics', 'clusterGravity', 'stopRadiusBase'], 'Stop radius base', 0, 600, 10),
             slider(['physics', 'clusterGravity', 'stopRadiusScale'], 'Stop radius scale', 0, 100, 1)

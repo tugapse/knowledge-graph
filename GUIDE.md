@@ -287,17 +287,18 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `charge` | `-800` | How hard every node pushes every other node away. More negative = everything further apart. |
+| `charge` | `-600` | How hard every node pushes every other node away. More negative = everything further apart. |
+| `chargeRange` | `300` | How far the repulsion reaches. Short range spreads the nodes of a cluster without pushing whole clusters apart; `0` = no limit (clusters drift further apart). |
 | `clusterGravity.alpha` | `0.08` | How hard nodes are pulled back toward their cluster. |
-| `clusterGravity.stopRadiusBase` / `stopRadiusScale` | `150` / `26` | Inside `base + √nodes × scale` of the cluster centre the pull stops, so nodes move freely. |
-| `clusterSpacing.base` / `perSqrtNode` | `40` / `6` | No two nodes of a cluster closer than `base + √nodes × perSqrtNode`: 63 for a 15-node cluster, 86 for 60 nodes. Raise these when labels pile up. |
+| `clusterGravity.stopRadiusBase` / `stopRadiusScale` | `150` / `34` | Inside `base + √nodes × scale` of the cluster centre the pull stops, so nodes move freely. |
+| `clusterSpacing.base` / `perSqrtNode` | `50` / `16` | No two nodes of a cluster closer than `base + √nodes × perSqrtNode`: 112 for a 15-node cluster, 174 for 60 nodes, so bigger clusters spread more. Raise these when labels pile up. |
 | `clusterSpacing.strength` | `0.6` | How hard overlapping nodes are pushed apart. `0` turns the spacing off. |
-| `links.distance.internal` | `170` | Link length inside a cluster. |
-| `links.distance.l2Sibling` / `l1Sibling` | `200` / `310` | Between clusters sharing a level-2 / level-1 parent. |
-| `links.distance.external` | `480` | Between unrelated clusters. |
+| `links.distance.internal` | `220` | Link length inside a cluster. |
+| `links.distance.l2Sibling` / `l1Sibling` | `200` / `260` | Between clusters sharing a level-2 / level-1 parent. |
+| `links.distance.external` | `380` | Between unrelated clusters. |
 | `links.strength.internal` / `l1Sibling` / `external` | `0.15` / `0.09` / `0.01` | How hard those links pull (0..1). |
-| `orbits.base."1"` … `"10"` | `160`, `105`, `65`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
-| `orbits.scale."1"` … `"10"` | `30`, `18`, `14`, … | |
+| `orbits.base."1"` … `"10"` | `60`, `50`, `40`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
+| `orbits.scale."1"` … `"10"` | `40`, `24`, `16`, … | |
 
 ### Examples
 
@@ -316,8 +317,8 @@ Big project, labels piling up:
 ```json
 {
   "physics": {
-    "clusterSpacing": { "base": 60, "perSqrtNode": 10 },
-    "links": { "distance": { "internal": 220 } }
+    "clusterSpacing": { "base": 70, "perSqrtNode": 22 },
+    "links": { "distance": { "internal": 280 } }
   },
   "labels": { "maxPills": 25 }
 }
