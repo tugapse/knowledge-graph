@@ -7,6 +7,18 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-05
+
+### Changed
+
+- CLI: `-d` / `-s` default to the `docs/` and `symbols/` folders JARVIS writes next to `knowledge/`
+  when they exist, and to none otherwise. The CLI prints which folders it uses and warns when an
+  explicit `-d` / `-s` folder does not exist.
+
+### Docs
+
+- Refreshed this repo's own knowledge (`.agents/knowledge`) and the live demo data (`docs/data.json`).
+
 ## [2.0.1] - 2026-12-05
 
 ### Added
@@ -123,7 +135,8 @@ First release of the Angular/TypeScript app.
 
 - The Python runner now drives the Angular production build.
 
-[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.0.1...HEAD
+[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/tugapse/knowledge-graph/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/tugapse/knowledge-graph/compare/v1.1.0...v1.2.0
