@@ -29,7 +29,8 @@ def parse_arguments():
         epilog=(
             "How to use it:\n"
             "  1) Point -k at the folder JARVIS wrote (it holds knowledge/, symbols/ and docs/).\n"
-            "  2) -d and -s override where the docs and symbols are read from.\n"
+            "  2) docs/ and symbols/ next to knowledge/ are used by default when they exist (none otherwise);\n"
+            "     -d and -s override where they are read from.\n"
             "  3) Start the local viewer with -p or just use the default port 8080.\n"
             "  4) Use -b to build the client (npm run build) and a static bundle instead of starting the server.\n"
             "  5) Use -r to specify root paths to strip for cleaner hierarchies (e.g. src/ai).\n\n"
@@ -56,14 +57,16 @@ def parse_arguments():
         "--docs",
         default=None,
         dest="docs_dir",
-        help="Markdown docs folder. Default: docs/ next to knowledge/.",
+        help="Markdown docs folder. Default: docs/ next to knowledge/ (as JARVIS writes it) if it exists, "
+        "otherwise none.",
     )
     parser.add_argument(
         "-s",
         "--symbols",
         default=None,
         dest="symbols_dir",
-        help="Symbols folder. Default: symbols/ next to knowledge/.",
+        help="Symbols folder. Default: symbols/ next to knowledge/ (as JARVIS writes it) if it exists, "
+        "otherwise none.",
     )
     parser.add_argument(
         "-c",
@@ -143,8 +146,6 @@ def main():
     if args.init_config:
         return 0 if write_config_template(Path(args.init_config).resolve(), force=args.force) else 1
     abs_knowledge_dir = os.path.abspath(args.knowledge_dir)
-    abs_docs_dir = os.path.abspath(args.docs_dir) if args.docs_dir else None
-    abs_symbols_dir = os.path.abspath(args.symbols_dir) if args.symbols_dir else None
     abs_build_dir = os.path.abspath(args.build_dir) if args.build_dir else None
     print(f"[Info] Knowledge directory: {abs_knowledge_dir}")
     if abs_build_dir:
@@ -153,7 +154,24 @@ def main():
     if not os.path.exists(abs_knowledge_dir):
         print(f"[Error] Directory does not exist: {abs_knowledge_dir}")
         sys.exit(1)
-    
+
+    # -d / -s win; otherwise JARVIS's sibling docs/ and symbols/ are used when they exist, else none.
+    _, docs_path, symbols_path = resolve_input_dirs(
+        abs_knowledge_dir,
+        os.path.abspath(args.docs_dir) if args.docs_dir else None,
+        os.path.abspath(args.symbols_dir) if args.symbols_dir else None,
+    )
+    abs_docs_dir = str(docs_path) if docs_path else None
+    abs_symbols_dir = str(symbols_path) if symbols_path else None
+    for label, explicit, resolved in (("Docs", args.docs_dir, abs_docs_dir),
+                                      ("Symbols", args.symbols_dir, abs_symbols_dir)):
+        if not resolved:
+            print(f"[Info] {label} directory: none (no {label.lower()}/ next to knowledge/)")
+        elif explicit and not os.path.isdir(resolved):
+            print(f"[Warn] {label} directory does not exist: {resolved}")
+        else:
+            print(f"[Info] {label} directory: {resolved}{'' if explicit else ' (default)'}")
+
     if args.config_path:
         abs_config = os.path.abspath(args.config_path)
     else:
