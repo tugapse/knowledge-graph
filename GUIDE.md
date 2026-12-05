@@ -449,6 +449,12 @@ python3 -m unittest discover tests    # loader and config tests
 npm run build                         # → dist/knowledge-graph/browser
 ```
 
+To look at the viewer's own code, open the knowledge JARVIS wrote for this repo:
+
+```bash
+./run.sh -k .agents/knowledge
+```
+
 When you change a default in `src/core/default-style.json`, regenerate the example file (a test
 fails until you do):
 

@@ -1,0 +1,80 @@
+{
+  "source_path": "/components/graph-viewport/graph-viewport.spec.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('GraphViewportComponent', () => { ... })",
+      "description": "Groups related tests for the GraphViewportComponent. It sets up the testing environment before running the individual test cases.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Executes setup logic before each test case. It configures the Angular testing module, creates the fixture, and retrieves the component instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "configures the testing module and creates component instances",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create', () => { ... })",
+      "description": "Defines an individual test case. This specific test asserts that the component instance is truthy after initialization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "expect"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#createMockInstance",
+      "label": "Function",
+      "name": "createMockInstance",
+      "parent": "",
+      "signature": "const createMockInstance = () => { ... }",
+      "description": "Creates a comprehensive mock object simulating the interface of the '3d-force-graph' library. It initializes several methods as mock functions that return the instance itself to support chaining.",
+      "params": {},
+      "returns": "a mock instance object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#mockFactory",
+      "label": "Function",
+      "name": "mockFactory",
+      "parent": "",
+      "signature": "const mockFactory = vi.fn().mockImplementation(() => createMockInstance());",
+      "description": "A mock factory function used within the module mock definition. It is configured to return a newly created mock instance every time it is called.",
+      "params": {},
+      "returns": "a mock instance object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

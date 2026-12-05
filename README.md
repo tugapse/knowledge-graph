@@ -167,6 +167,7 @@ src/services/      state, hierarchy and style services
 src/core/          models, default style (default-style.json), doc parsing, client-side normalization
 tests/             Python tests for the loader and the config file
 docs/              the live demo: a built viewer + data.json (GitHub Pages)
+.agents/knowledge/ this repo's own knowledge, written by JARVIS (./run.sh -k .agents/knowledge)
 graph-config.example.json   every viewer setting with its default
 public/data.json   sample data for the dev server
 ```

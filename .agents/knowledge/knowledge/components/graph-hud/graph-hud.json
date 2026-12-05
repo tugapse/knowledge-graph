@@ -1,0 +1,136 @@
+{
+  "component": {
+    "name": "GraphHudComponent",
+    "source_path": "/components/graph-hud/graph-hud.ts",
+    "doc_path": "/components/graph-hud/graph-hud.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the Heads-Up Display (HUD) layer for the knowledge graph visualization, responsible for projecting contextual UI elements like badges and node pills onto the 2D screen space. It consumes state and styling data from dedicated services to render visual projections based on graph entity positions and user focus. It manages a continuous rendering loop using requestAnimationFrame to ensure real-time updates of visual elements derived from graph state changes."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent",
+      "label": "Class",
+      "name": "GraphHudComponent",
+      "signature": "class GraphHudComponent implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#displayTitle",
+      "label": "Getter",
+      "name": "displayTitle",
+      "signature": "get displayTitle(): string"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#switchTab",
+      "label": "Method",
+      "name": "switchTab",
+      "signature": "switchTab(tabId: string): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#toggleInspectorPanel",
+      "label": "Method",
+      "name": "toggleInspectorPanel",
+      "signature": "toggleInspectorPanel(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#onSearchInput",
+      "label": "Method",
+      "name": "onSearchInput",
+      "signature": "onSearchInput(event: Event): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#resetCamera",
+      "label": "Method",
+      "name": "resetCamera",
+      "signature": "resetCamera(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#goBackInspectorSelection",
+      "label": "Method",
+      "name": "goBackInspectorSelection",
+      "signature": "goBackInspectorSelection(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#onClusterClick",
+      "label": "Method",
+      "name": "onClusterClick",
+      "signature": "onClusterClick(clusterName: string, event: MouseEvent): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#onNodeClick",
+      "label": "Method",
+      "name": "onNodeClick",
+      "signature": "onNodeClick(nodeId: string, event: MouseEvent): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "ngOnDestroy",
+      "signature": "ngOnDestroy(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#trackById",
+      "label": "Method",
+      "name": "trackById",
+      "signature": "trackById(_: number, item: { id: string }): string"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#startProjectionLoop",
+      "label": "Method",
+      "name": "startProjectionLoop",
+      "signature": "startProjectionLoop(): void"
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#updateProjections",
+      "label": "Method",
+      "name": "updateProjections",
+      "signature": "updateProjections(): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/services/graph-state.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/services/graph-style.service.ts",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/components/graph-hud/graph-viewport/graph-viewport.md",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/components/graph-hud/graph-search/graph-search.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/core/graph.config.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/components/graph-hud/graph-hud.ts",
+      "target": "/core/graph.model.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "source_path": "/core/graph-normalize.ts",
+  "symbols": [
+    {
+      "id": "src/core/graph-normalize.ts#DOC_RELATION",
+      "label": "Constant",
+      "name": "DOC_RELATION",
+      "parent": "",
+      "signature": "export const DOC_RELATION = 'see';",
+      "description": "String literal used to represent the relation type for documentation links that are inferred from a node's 'Not here' sections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#PLACEHOLDER_GROUP",
+      "label": "Constant",
+      "name": "PLACEHOLDER_GROUP",
+      "parent": "",
+      "signature": "const PLACEHOLDER_GROUP = 'External/Dependency';",
+      "description": "A constant string used to identify nodes that are placeholders for external or dependency references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#SOURCE_EXTENSIONS",
+      "label": "Constant",
+      "name": "SOURCE_EXTENSIONS",
+      "parent": "",
+      "signature": "const SOURCE_EXTENSIONS = /\\.(ts|tsx|js|jsx|mjs|cjs|py)$/;",
+      "description": "A regular expression used to match common source file extensions (.ts, .tsx, .js, .jsx, .mjs, .cjs, .py).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#ROOT_PREFIXES",
+      "label": "Constant",
+      "name": "ROOT_PREFIXES",
+      "parent": "",
+      "signature": "const ROOT_PREFIXES = ['src/', 'app/'];",
+      "description": "An array of root path prefixes used during reference normalization to strip directory prefixes from file paths.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#NormalizeReport",
+      "label": "Interface",
+      "name": "NormalizeReport",
+      "parent": "",
+      "signature": "export interface NormalizeReport { mergedDuplicates: number; addedDocLinks: number; unresolvedDocRefs: string[]; }",
+      "description": "Structure that holds metrics detailing the results of the graph normalization process, including counts of merged duplicates, added links, and unresolved references.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#linkEnd",
+      "label": "Function",
+      "name": "linkEnd",
+      "parent": "",
+      "signature": "const linkEnd = (end: string | GraphNode): string => (typeof end === 'object' ? end.id : end);",
+      "description": "Returns the string identifier of a link endpoint, whether it is a string ID or a GraphNode object.",
+      "params": {
+        "end": "The endpoint of the link, which can be a string ID or a GraphNode object."
+      },
+      "returns": "the string ID of the link endpoint",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#isPlaceholder",
+      "label": "Function",
+      "name": "isPlaceholder",
+      "parent": "",
+      "signature": "const isPlaceholder = (n: GraphNode): boolean => n.group === PLACEHOLDER_GROUP && !n.raw_markdown;",
+      "description": "Checks if a given GraphNode is considered a placeholder node based on its group and the absence of raw markdown content.",
+      "params": {
+        "n": "The GraphNode to check."
+      },
+      "returns": "true if the node is a placeholder, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#normalizeRef",
+      "label": "Function",
+      "name": "normalizeRef",
+      "parent": "",
+      "signature": "function normalizeRef(ref: string): string",
+      "description": "Cleans a reference string by trimming whitespace, removing leading slashes, removing .md extensions, and stripping source file extensions. It iteratively strips known root prefixes from the beginning of the string.",
+      "params": {
+        "ref": "The raw reference string to be cleaned."
+      },
+      "returns": "the fully normalized path string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#createNodeResolver",
+      "label": "Function",
+      "name": "createNodeResolver",
+      "parent": "",
+      "signature": "export function createNodeResolver(nodes: GraphNode[]): (label: string, href: string) => GraphNode | null",
+      "description": "Builds and returns a resolver function capable of mapping a markdown link (label and href) to a specific GraphNode. The resolution prioritizes exact path matches, then path-suffix matches, and finally unique node name matches. It returns null if the match is ambiguous or no node is found. Real (documented) nodes take precedence over loader placeholders.",
+      "params": {
+        "nodes": "An array of all GraphNodes in the graph."
+      },
+      "returns": "a function that takes (label, href) and returns the matching GraphNode or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#refSegments",
+      "label": "Function",
+      "name": "refSegments",
+      "parent": "",
+      "signature": "export function refSegments(href: string): string[]",
+      "description": "Parses a document link's href string to extract an array of path segments. It first normalizes the href and then splits it by slashes, filtering out any empty segments.",
+      "params": {
+        "href": "The document link href string."
+      },
+      "returns": "an array of string path segments",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#normalizeGraphData",
+      "label": "Function",
+      "name": "normalizeGraphData",
+      "parent": "",
+      "signature": "export function normalizeGraphData(data: GraphData): NormalizeReport",
+      "description": "Executes the core graph normalization logic in three stages: first, it merges duplicate nodes by remapping placeholder nodes to their real counterparts; second, it iterates through nodes' documentation sections to infer and add missing links (using 'see' relation) if they are not self-references or already present; and third, it filters the link list to remove any self-links or duplicate relationships. It mutates the input GraphData object and returns a NormalizeReport detailing the changes.",
+      "params": {
+        "data": "The raw GraphData structure to be processed and mutated."
+      },
+      "returns": "a NormalizeReport object containing metrics of the normalization process",
+      "raises": [],
+      "side_effects": "Mutates data.nodes and data.links within the input GraphData object.",
+      "calls": [
+        "createNodeResolver"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/core/graph-normalize.ts#countConnections",
+      "label": "Function",
+      "name": "countConnections",
+      "parent": "",
+      "signature": "export function countConnections(data: GraphData): void",
+      "description": "Calculates the total number of incoming and outgoing connections for every node in the graph. It iterates over all existing links, aggregates the counts for both source and target nodes, and then assigns this count to the 'connectionCount' property of each node in the data structure.",
+      "params": {
+        "data": "The GraphData structure containing nodes and links."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the connectionCount property on every GraphNode in the input GraphData.",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -34,6 +34,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
   changes still reach settings you never touched.
 - Component names no longer show a file extension when the knowledge includes one.
 - The live demo (`docs/`) and the dev sample data (`public/data.json`) now use the JARVIS codebase's knowledge.
+- This repo's own knowledge, regenerated in the new format, lives in `.agents/knowledge/` (it was
+  `_knowledge/` + `_docs/`): `./run.sh -k .agents/knowledge` shows the viewer's own code.
 
 ### Added
 

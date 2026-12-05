@@ -1,0 +1,549 @@
+{
+  "source_path": "/components/graph-viewport/graph-viewport.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#getNodeId",
+      "label": "Function",
+      "name": "getNodeId",
+      "parent": "",
+      "signature": "const getNodeId = (target: string | GraphNode): string => {",
+      "description": "Determines the unique string identifier for a given target, whether it is a string directly or a GraphNode object.",
+      "params": {
+        "target": "The ID or GraphNode object to identify"
+      },
+      "returns": "The string ID of the target",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#Rgba",
+      "label": "Type",
+      "name": "Rgba",
+      "parent": "",
+      "signature": "interface Rgba { r: number; g: number; b: number; a: number }",
+      "description": "Represents a color value in Red, Green, Blue, and Alpha components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#Vec3",
+      "label": "Type",
+      "name": "Vec3",
+      "parent": "",
+      "signature": "interface Vec3 { x: number; y: number; z: number }",
+      "description": "Represents a point or vector in three-dimensional space.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#FADE_MS",
+      "label": "Constant",
+      "name": "FADE_MS",
+      "parent": "",
+      "signature": "const FADE_MS = 320;",
+      "description": "Defines the duration in milliseconds over which node and link visual changes transition.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#DIM_LINK_RGB",
+      "label": "Constant",
+      "name": "DIM_LINK_RGB",
+      "parent": "",
+      "signature": "const DIM_LINK_RGB = { r: 71, g: 85, b: 105 };",
+      "description": "Defines the RGB values for a muted tint used when links fade toward a selection state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#rgba",
+      "label": "Function",
+      "name": "rgba",
+      "parent": "",
+      "signature": "const rgba = (c: { r: number; g: number; b: number }, a: number): Rgba => ({ r: c.r, g: c.g, b: c.b, a });",
+      "description": "Creates an Rgba object by taking RGB components and an alpha value.",
+      "params": {
+        "c": "Object containing red, green, and blue color components",
+        "a": "The alpha transparency value"
+      },
+      "returns": "An Rgba object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#parseRgbList",
+      "label": "Function",
+      "name": "parseRgbList",
+      "parent": "",
+      "signature": "const parseRgbList = (rgb: string, a: number): Rgba => {",
+      "description": "Parses a comma-separated string of RGB values into an Rgba object, applying a specified alpha.",
+      "params": {
+        "rgb": "String containing comma-separated RGB values",
+        "a": "The alpha transparency value"
+      },
+      "returns": "An Rgba object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#lerp",
+      "label": "Function",
+      "name": "lerp",
+      "parent": "",
+      "signature": "const lerp = (a: number, b: number, t: number) => a + (b - a) * t;",
+      "description": "Linearly interpolates between two numerical values.",
+      "params": {
+        "a": "The starting value",
+        "b": "The ending value",
+        "t": "The interpolation factor (0 to 1)"
+      },
+      "returns": "The interpolated value",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#lerpRgba",
+      "label": "Function",
+      "name": "lerpRgba",
+      "parent": "",
+      "signature": "const lerpRgba = (a: Rgba, b: Rgba, t: number): Rgba => ({ r: lerp(a.r, b.r, t), g: lerp(a.g, b.g, t), b: lerp(a.b, b.b, t), a: lerp(a.a, b.a, t)});",
+      "description": "Linearly interpolates between two Rgba color objects component-wise.",
+      "params": {
+        "a": "The starting Rgba color",
+        "b": "The ending Rgba color",
+        "t": "The interpolation factor (0 to 1)"
+      },
+      "returns": "The interpolated Rgba color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#toCss",
+      "label": "Function",
+      "name": "toCss",
+      "parent": "",
+      "signature": "const toCss = (c: Rgba) => `rgba(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${c.a.toFixed(3)})`;",
+      "description": "Converts an Rgba object into a CSS rgba string format.",
+      "params": {
+        "c": "The Rgba color object"
+      },
+      "returns": "A CSS rgba string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#easeInOut",
+      "label": "Function",
+      "name": "easeInOut",
+      "parent": "",
+      "signature": "const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);",
+      "description": "Calculates an easing function value, providing smooth acceleration and deceleration.",
+      "params": {
+        "t": "The time factor (0 to 1)"
+      },
+      "returns": "The eased factor",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#Fade",
+      "label": "Type",
+      "name": "Fade",
+      "parent": "",
+      "signature": "interface Fade<T> { from: T; to: T; cur: T }",
+      "description": "A generic structure used to track the starting, target, and current state of a visual property during a fade animation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#GraphViewportComponent",
+      "label": "Class",
+      "name": "GraphViewportComponent",
+      "parent": "",
+      "signature": "export class GraphViewportComponent implements OnInit, OnDestroy {",
+      "description": "Component responsible for rendering the interactive, physics-simulated graph visualization. It manages the 3d-force-graph instance, handles node/link rendering based on styling rules, and manages visual transitions via fading.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Manipulates the DOM via ElementRef to host the canvas; interacts with the browser's window object for DOM queries.",
+      "calls": [
+        "GraphStateService.selectNode",
+        "GraphStateService.clearSelection",
+        "this.graphInstance._destructor?.()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#GraphViewportComponent.constructor",
+      "label": "Constructor",
+      "name": "GraphViewportComponent.constructor",
+      "parent": "GraphViewportComponent",
+      "signature": "constructor(private state: GraphStateService, private hierarchy: GraphHierarchyService, private styleService: GraphStyleService, private ngZone: NgZone) {}",
+      "description": "Initializes the component by injecting necessary services for state management, hierarchy calculation, styling, and Angular zone control.",
+      "params": {
+        "state": "GraphStateService instance for graph data state",
+        "hierarchy": "GraphHierarchyService instance for structural data",
+        "styleService": "GraphStyleService instance for visual styling",
+        "ngZone": "NgZone instance for managing change detection context"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#ngOnInit",
+      "label": "Method",
+      "name": "GraphViewportComponent.ngOnInit",
+      "parent": "GraphViewportComponent",
+      "signature": "ngOnInit(): void {",
+      "description": "Initializes the graph visualization by creating the 3D force graph instance and subscribing to relevant state streams.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the graphInstance, which interacts with the DOM canvas element.",
+      "calls": [
+        "this.initGraphInstance",
+        "this.bindStateStreams"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#ngOnDestroy",
+      "label": "Method",
+      "name": "GraphViewportComponent.ngOnDestroy",
+      "parent": "GraphViewportComponent",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up resources upon component destruction, including clearing timers, canceling animation frames, unsubscribing from streams, and destroying the graph instance.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Clears timers and cancels animation loops; calls the graph instance's internal destructor.",
+      "calls": [
+        "this.subscriptions.unsubscribe",
+        "this.graphInstance._destructor?.()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#resetCamera",
+      "label": "Method",
+      "name": "GraphViewportComponent.resetCamera",
+      "parent": "GraphViewportComponent",
+      "signature": "public resetCamera(): void {",
+      "description": "Resets the 3D camera position to a predefined default view by calling the graph instance's cameraPosition method.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#getScreenCoords",
+      "label": "Method",
+      "name": "GraphViewportComponent.getScreenCoords",
+      "parent": "GraphViewportComponent",
+      "signature": "public getScreenCoords(x: number, y: number, z: number): { x: number; y: number } | null {",
+      "description": "Converts specified 3D world coordinates into corresponding 2D screen coordinates using the current graph instance.",
+      "params": {
+        "x": "The X coordinate in 3D space",
+        "y": "The Y coordinate in 3D space",
+        "z": "The Z coordinate in 3D space"
+      },
+      "returns": "An object containing the 2D screen coordinates {x, y}, or null if the graph instance is not initialized",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#initGraphInstance",
+      "label": "Method",
+      "name": "GraphViewportComponent.initGraphInstance",
+      "parent": "GraphViewportComponent",
+      "signature": "private initGraphInstance(): void {",
+      "description": "Initializes the ForceGraph3D instance, running physics simulations and binding visual properties to reactive streams. This process is executed outside of Angular's change detection zone.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Initializes the graphInstance object, which interacts with the DOM canvas element and sets up physics forces.",
+      "calls": [
+        "this.ngZone.runOutsideAngular",
+        "ForceGraph3D()",
+        "this.nodeStyle.scene.background",
+        "this.nodeStyle.resolution",
+        "this.calculateNodeColor",
+        "this.calculateLinkColor",
+        "this.calculateLinkWidth",
+        "this.hierarchy.getLinkBaseColor",
+        "this.state.selectNode",
+        "this.state.clearSelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#bindStateStreams",
+      "label": "Method",
+      "name": "GraphViewportComponent.bindStateStreams",
+      "parent": "GraphViewportComponent",
+      "signature": "private bindStateStreams(): void {",
+      "description": "Subscribes to various observable streams from GraphStyleService and GraphStateService to keep the graph visualization synchronized with application state changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to services, potentially triggering state updates and visual refreshes.",
+      "calls": [
+        "this.styleService.style$.subscribe",
+        "this.state.graphData$.subscribe",
+        "this.state.focusedNode$.subscribe",
+        "this.state.selectionIntensity$.subscribe",
+        "this.state.highlightNodes$.subscribe",
+        "this.state.semiHighlightNodes$.subscribe",
+        "this.state.rootClusterNodes$.subscribe",
+        "this.state.highlightLinks$.subscribe",
+        "this.state.searchMatchingNodes$.subscribe",
+        "this.state.cameraTarget$.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#offsetForInspector",
+      "label": "Method",
+      "name": "GraphViewportComponent.offsetForInspector",
+      "parent": "GraphViewportComponent",
+      "signature": "private offsetForInspector(pos: Vec3, lookAt: Vec3): { pos: Vec3; lookAt: Vec3 } {",
+      "description": "Calculates a necessary shift for the camera position and lookAt target so that the target appears centered relative to the inspector panel, rather than the screen center.",
+      "params": {
+        "pos": "The initial 3D position vector",
+        "lookAt": "The initial 3D lookAt vector"
+      },
+      "returns": "An object containing the adjusted 3D position and lookAt vectors",
+      "raises": [],
+      "side_effects": "Reads DOM elements like '.inspector-panel' and the canvas element.",
+      "calls": [
+        "this.graphInstance.camera?.()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#layoutKey",
+      "label": "Method",
+      "name": "GraphViewportComponent.layoutKey",
+      "parent": "GraphViewportComponent",
+      "signature": "private layoutKey(style: GraphStyleConfig): string {",
+      "description": "Generates a unique string key based on the current physics and DAG settings from the style configuration.",
+      "params": {
+        "style": "The GraphStyleConfig object"
+      },
+      "returns": "A JSON string representing the layout configuration",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#scheduleLayoutRebuild",
+      "label": "Method",
+      "name": "GraphViewportComponent.scheduleLayoutRebuild",
+      "parent": "GraphViewportComponent",
+      "signature": "private scheduleLayoutRebuild(): void {",
+      "description": "Schedules a layout rebuild after a short delay (250ms) to allow for style changes to settle, which then recalculates cluster groups and reheats the simulation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets a timeout timer; calls cluster group building and simulation reheating.",
+      "calls": [
+        "this.state.setClusterGroups",
+        "this.hierarchy.buildClusterGroups",
+        "this.applyPhysicsSettings",
+        "this.graphInstance.d3ReheatSimulation?.()"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#refreshVisualState",
+      "label": "Method",
+      "name": "GraphViewportComponent.refreshVisualState",
+      "parent": "GraphViewportComponent",
+      "signature": "private refreshVisualState(): void {",
+      "description": "Triggers a visual state update by queuing a microtask to ensure that the fade retargeting happens synchronously after the current event loop tick.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Sets the retargetQueued flag to true, then schedules the retargetFades call.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#retargetFades",
+      "label": "Method",
+      "name": "GraphViewportComponent.retargetFades",
+      "parent": "GraphViewportComponent",
+      "signature": "private retargetFades(): void {",
+      "description": "Updates the target and starting points for all active node and link fades based on the current graph data, ensuring smooth transitions to new visual states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the `nodeFades`, `linkFades`, and `widthFades` maps with new target values.",
+      "calls": [
+        "this.calculateNodeColor",
+        "this.calculateLinkColor",
+        "this.calculateLinkWidth",
+        "this.graphInstance.nodeVal",
+        "this.graphInstance.linkDirectionalParticles"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#fadeStep",
+      "label": "Method",
+      "name": "GraphViewportComponent.fadeStep",
+      "parent": "GraphViewportComponent",
+      "signature": "private fadeStep = (): void => {",
+      "description": "Executes one step of the animation loop, calculating the current interpolated color and width for all fading elements based on elapsed time.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the `cur` property in all fade maps; calls graph instance methods to apply the new visual states.",
+      "calls": [
+        "this.lerpRgba",
+        "this.lerp",
+        "this.graphInstance.nodeColor",
+        "this.graphInstance.linkColor",
+        "this.graphInstance.linkWidth"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#calculateNodeColor",
+      "label": "Method",
+      "name": "GraphViewportComponent.calculateNodeColor",
+      "parent": "GraphViewportComponent",
+      "signature": "private calculateNodeColor(node: GraphNode): Rgba {",
+      "description": "Determines the appropriate color for a node based on its state (focused, highlighted, searched, etc.) and the current selection intensity.",
+      "params": {
+        "node": "The GraphNode whose color is being calculated"
+      },
+      "returns": "The calculated Rgba color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.hierarchy.getNodeBaseColor",
+        "this.styleService.levelColor",
+        "this.nodeFades.get",
+        "this.calculateNodeColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#calculateLinkColor",
+      "label": "Method",
+      "name": "GraphViewportComponent.calculateLinkColor",
+      "parent": "GraphViewportComponent",
+      "signature": "private calculateLinkColor(link: GraphLink): Rgba {",
+      "description": "Calculates the color for a link, adjusting its opacity based on selection intensity and whether the connected nodes are highlighted or searched.",
+      "params": {
+        "link": "The GraphLink whose color is being calculated"
+      },
+      "returns": "The calculated Rgba color",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.hierarchy.getLinkBaseColor",
+        "this.nodeFades.get",
+        "this.linkFades.get",
+        "this.calculateLinkColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#calculateLinkWidth",
+      "label": "Method",
+      "name": "GraphViewportComponent.calculateLinkWidth",
+      "parent": "GraphViewportComponent",
+      "signature": "private calculateLinkWidth(link: GraphLink): number {",
+      "description": "Determines the width of a link, scaling it based on the current selection intensity if the link is highlighted or involved in a search match.",
+      "params": {
+        "link": "The GraphLink whose width is being calculated"
+      },
+      "returns": "The calculated link width",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#clusterSpacingForce",
+      "label": "Method",
+      "name": "GraphViewportComponent.clusterSpacingForce",
+      "parent": "GraphViewportComponent",
+      "signature": "private clusterSpacingForce(spacing: GraphStyleConfig['physics']['clusterSpacing']) {",
+      "description": "Implements a custom force function that pushes apart nodes belonging to the same cluster if they are closer than a calculated minimum distance, ensuring space for labels.",
+      "params": {
+        "spacing": "The cluster spacing configuration from GraphStyleConfig"
+      },
+      "returns": "A function that accepts alpha and returns a force function",
+      "raises": [],
+      "side_effects": "Mutates the velocity (vx, vy, vz) of nodes within the simulation.",
+      "calls": [
+        "this.state.graphData?.nodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#applyPhysicsSettings",
+      "label": "Method",
+      "name": "GraphViewportComponent.applyPhysicsSettings",
+      "parent": "GraphViewportComponent",
+      "signature": "public applyPhysicsSettings(): void {",
+      "description": "Configures the 3D force graph instance with physics settings, either enabling DAG mode or applying custom cluster and link forces based on the style configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Modifies the internal state and force application of the graphInstance.",
+      "calls": [
+        "this.graphInstance.dagMode",
+        "this.graphInstance.d3Force",
+        "this.state.graphData",
+        "this.state.clusterGroups"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

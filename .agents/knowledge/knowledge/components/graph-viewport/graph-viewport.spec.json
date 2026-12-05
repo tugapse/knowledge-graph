@@ -1,0 +1,47 @@
+{
+  "component": {
+    "name": "graph-viewport.spec.ts",
+    "source_path": "/components/graph-viewport/graph-viewport.spec.ts",
+    "doc_path": "/components/graph-viewport/graph-viewport.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a unit test suite for the GraphViewportComponent, utilizing Vitest and Angular's TestBed to verify correct instantiation. It extensively mocks the external '3d-force-graph' library to isolate the component under test. The primary function is to ensure the component initializes successfully within the Angular testing environment without requiring a full rendering pipeline."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#GraphViewportComponent",
+      "label": "Class",
+      "name": "GraphViewportComponent",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#createMockInstance",
+      "label": "Function",
+      "name": "createMockInstance",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.spec.ts#mockFactory",
+      "label": "Function",
+      "name": "mockFactory",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-viewport/graph-viewport.spec.ts",
+      "target": "/components/graph-viewport/graph-viewport.spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "vitest",
+      "@angular/core/testing",
+      "3d-force-graph"
+    ],
+    "has_side_effects": false
+  }
+}

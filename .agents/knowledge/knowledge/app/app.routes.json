@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "app.routes.ts",
+    "source_path": "/app/app.routes.ts",
+    "doc_path": "/app/app.routes.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as the central routing configuration for the application, defining the structure through an exported 'routes' array. It initializes this array as empty, acting as the root definition point for URL mapping. Its sole responsibility is to provide the application bootstrap process with the necessary navigation structure."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.routes.ts#routes",
+      "label": "Variable",
+      "name": "routes",
+      "signature": "export const routes: Routes = []"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.routes.ts",
+      "target": "/app/app.routes.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/router"
+    ],
+    "has_side_effects": false
+  }
+}

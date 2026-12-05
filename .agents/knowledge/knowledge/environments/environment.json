@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "environment",
+    "source_path": "/environments/environment.ts",
+    "doc_path": "/environments/environment.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the central configuration object, 'environment', which dictates the operational mode of the entire application. It holds static flags, such as the 'production' boolean, allowing other parts of the system to adapt their behavior based on the deployment context. It serves as the foundational configuration provider for runtime decisions across services and UI components."
+  },
+  "graph_nodes": [
+    {
+      "id": "/environments/environment.ts#environment",
+      "label": "Variable",
+      "name": "environment",
+      "signature": "export const environment = { production: false }"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/environments/environment.ts",
+      "target": "/environments/environment.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,406 @@
+{
+  "source_path": "/components/graph-search/graph-search.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-search/graph-search.ts#TextPart",
+      "label": "Type",
+      "name": "TextPart",
+      "parent": "",
+      "signature": "interface TextPart { text: string; hit: boolean }",
+      "description": "Represents a segment of text, indicating whether that segment contains a match for the search query.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#SearchResult",
+      "label": "Interface",
+      "name": "SearchResult",
+      "parent": "",
+      "signature": "export interface SearchResult { node: GraphNode; score: number; nameParts: TextPart[]; matchedOn: 'symbol' | 'question' | 'summary' | 'docs' | 'type' | 'cluster' | null; detailParts?: TextPart[]; symbol?: string; color: string; cluster: string; }",
+      "description": "Defines the structure for a single search result, containing the matched node, its calculated relevance score, and highlighting details.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#highlight",
+      "label": "Function",
+      "name": "highlight",
+      "parent": "",
+      "signature": "export function highlight(text: string, q: string): TextPart[]",
+      "description": "Splits the input text into segments, marking every occurrence of the query string 'q' as a 'hit'.",
+      "params": {
+        "text": "The string to be analyzed",
+        "q": "The query string to search for"
+      },
+      "returns": "An array of TextPart objects representing the text segments and their match status.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#highlightWords",
+      "label": "Function",
+      "name": "highlightWords",
+      "parent": "",
+      "signature": "export function highlightWords(text: string, q: string): TextPart[]",
+      "description": "Splits the text into parts, marking individual words from the query 'q' separately as hits.",
+      "params": {
+        "text": "The string to be analyzed",
+        "q": "The query string whose words should be highlighted"
+      },
+      "returns": "An array of TextPart objects where each part corresponds to a word from the query.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#MAX_RESULTS",
+      "label": "Constant",
+      "name": "MAX_RESULTS",
+      "parent": "",
+      "signature": "const MAX_RESULTS = 30;",
+      "description": "Defines the maximum number of search results to be displayed.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#PLACEHOLDER_GROUP",
+      "label": "Constant",
+      "name": "PLACEHOLDER_GROUP",
+      "parent": "",
+      "signature": "const PLACEHOLDER_GROUP = 'External/Dependency';",
+      "description": "A constant string used to identify nodes that are external dependencies.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent",
+      "label": "Class",
+      "name": "GraphSearchComponent",
+      "parent": "",
+      "signature": "export class GraphSearchComponent implements OnInit, OnDestroy",
+      "description": "Manages the search UI, handles input events, and orchestrates the search process against the graph data by consuming state from GraphStateService and determining visual properties via GraphHierarchyService.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the DOM via @ViewChild elements for input focus and scrolling; subscribes to state changes from GraphStateService to update its internal node list and closes the search panel when a node or cluster is selected.",
+      "calls": [
+        "GraphStateService.graphData$.subscribe",
+        "GraphStateService.focusedNode$.subscribe",
+        "GraphStateService.focusedCluster$.subscribe",
+        "this.close",
+        "this.state.clearSelection",
+        "this.cdr.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.constructor",
+      "label": "Constructor",
+      "name": "GraphSearchComponent.constructor",
+      "parent": "GraphSearchComponent",
+      "signature": "constructor(private state: GraphStateService, private hierarchy: GraphHierarchyService, private cdr: ChangeDetectorRef)",
+      "description": "Initializes the component by injecting necessary services for state management, hierarchy lookups, and change detection.",
+      "params": {
+        "state": "GraphStateService instance for accessing graph state",
+        "hierarchy": "GraphHierarchyService instance for determining node colors",
+        "cdr": "ChangeDetectorRef instance for triggering change detection"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.ngOnInit",
+      "label": "Method",
+      "name": "GraphSearchComponent.ngOnInit",
+      "parent": "GraphSearchComponent",
+      "signature": "ngOnInit(): void",
+      "description": "Subscribes to graph data streams from GraphStateService to populate the internal list of all nodes, and subscribes to focused node/cluster streams to automatically close the search panel when a selection is made.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state streams from GraphStateService.",
+      "calls": [
+        "GraphStateService.graphData$.subscribe",
+        "GraphStateService.focusedNode$.subscribe",
+        "GraphStateService.focusedCluster$.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "GraphSearchComponent.ngOnDestroy",
+      "parent": "GraphSearchComponent",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources by unsubscribing from all active RxJS subscriptions to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from the internal subscriptions collection.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.handleGlobalKeys",
+      "label": "Method",
+      "name": "GraphSearchComponent.handleGlobalKeys",
+      "parent": "GraphSearchComponent",
+      "signature": "@HostListener('window:keydown', ['$event']) handleGlobalKeys(e: KeyboardEvent): void",
+      "description": "Listens for global keyboard events, specifically triggering focus on the search input when '/' or Ctrl+K is pressed, or closing the search panel when 'Escape' is pressed.",
+      "params": {
+        "e": "The KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser actions for specific key combinations; focuses the search input; calls close() on Escape.",
+      "calls": [
+        "this.close",
+        "this.state.clearSelection"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.onDocumentMouseDown",
+      "label": "Method",
+      "name": "GraphSearchComponent.onDocumentMouseDown",
+      "parent": "GraphSearchComponent",
+      "signature": "@HostListener('document:mousedown', ['$event']) onDocumentMouseDown(e: MouseEvent): void",
+      "description": "Listens for mouse down events on the document and closes the search panel if the click target is outside the component's container.",
+      "params": {
+        "e": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Closes the search panel if the click occurs outside the component's bounds.",
+      "calls": [
+        "this.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.onInputKeydown",
+      "label": "Method",
+      "name": "GraphSearchComponent.onInputKeydown",
+      "parent": "GraphSearchComponent",
+      "signature": "onInputKeydown(e: KeyboardEvent): void",
+      "description": "Handles keyboard navigation within the search results list, allowing users to move between results using arrow keys and select a result using Enter.",
+      "params": {
+        "e": "The KeyboardEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the active index and scrolls the view when arrow keys are pressed; calls select() when Enter is pressed.",
+      "calls": [
+        "this.scrollActiveIntoView",
+        "this.select"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.onInput",
+      "label": "Method",
+      "name": "GraphSearchComponent.onInput",
+      "parent": "GraphSearchComponent",
+      "signature": "onInput(e: Event): void",
+      "description": "Captures user input from the search field, updates the component's query state, and triggers the search process.",
+      "params": {
+        "e": "The input event"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the component's `query` state and calls runSearch().",
+      "calls": [
+        "this.runSearch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.onFocus",
+      "label": "Method",
+      "name": "GraphSearchComponent.onFocus",
+      "parent": "GraphSearchComponent",
+      "signature": "onFocus(): void",
+      "description": "Sets the component's focus state to true and opens the search panel if there are existing results.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the `isFocused` state and potentially opens the search panel.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.onBlur",
+      "label": "Method",
+      "name": "GraphSearchComponent.onBlur",
+      "parent": "GraphSearchComponent",
+      "signature": "onBlur(): void",
+      "description": "Sets the component's focus state to false when the input loses focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the `isFocused` state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.clear",
+      "label": "Method",
+      "name": "GraphSearchComponent.clear",
+      "parent": "GraphSearchComponent",
+      "signature": "clear(): void",
+      "description": "Resets the search query to an empty string, clears the input field, triggers a search with no query, and refocuses the input element.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the input element's value; calls runSearch().",
+      "calls": [
+        "this.runSearch"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.select",
+      "label": "Method",
+      "name": "GraphSearchComponent.select",
+      "parent": "GraphSearchComponent",
+      "signature": "select(r: SearchResult): void",
+      "description": "Selects a specific search result, instructing the state service to select the corresponding node and closing the search panel.",
+      "params": {
+        "r": "The SearchResult object to be selected"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls state.selectNode and closes the panel; blurs the input element.",
+      "calls": [
+        "this.state.selectNode",
+        "this.close"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.setActive",
+      "label": "Method",
+      "name": "GraphSearchComponent.setActive",
+      "parent": "GraphSearchComponent",
+      "signature": "setActive(i: number): void",
+      "description": "Sets the currently active index within the search results list.",
+      "params": {
+        "i": "The index to set as active"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.trackResult",
+      "label": "Method",
+      "name": "GraphSearchComponent.trackResult",
+      "parent": "GraphSearchComponent",
+      "signature": "trackResult(_: number, r: SearchResult): string",
+      "description": "Generates a unique tracking string for a search result based on the node ID and its symbol.",
+      "params": {
+        "_": "The index (unused)"
+      },
+      "returns": "A string identifier for the result.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.close",
+      "label": "Method",
+      "name": "GraphSearchComponent.close",
+      "parent": "GraphSearchComponent",
+      "signature": "private close(): void",
+      "description": "Closes the search panel by setting the internal `isOpen` flag to false and marking the component for change detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the component's internal state (`isOpen`).",
+      "calls": [
+        "this.cdr.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.runSearch",
+      "label": "Method",
+      "name": "GraphSearchComponent.runSearch",
+      "parent": "GraphSearchComponent",
+      "signature": "private runSearch(): void",
+      "description": "Executes the search logic by iterating over all nodes, scoring each against the current query, sorting the results, and updating the component's state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates `results`, `totalMatches`, and `isOpen`; calls state.setSearchResults.",
+      "calls": [
+        "this.score",
+        "this.state.setSearchResults",
+        "this.cdr.markForCheck",
+        "this.scrollActiveIntoView"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.score",
+      "label": "Method",
+      "name": "GraphSearchComponent.score",
+      "parent": "GraphSearchComponent",
+      "signature": "private score(node: GraphNode, q: string): SearchResult | null",
+      "description": "Calculates a relevance score for a given node against the query 'q' by checking matches in name, symbols, path, and structured metadata fields. It prioritizes exact matches, then prefix matches, and falls back to matching against descriptive fields.",
+      "params": {
+        "node": "The GraphNode to score",
+        "q": "The lowercase query string"
+      },
+      "returns": "A SearchResult object if a match is found, or null otherwise.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "this.hierarchy.getNodeBaseColor",
+        "docSectionsOf"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent.scrollActiveIntoView",
+      "label": "Method",
+      "name": "GraphSearchComponent.scrollActiveIntoView",
+      "parent": "GraphSearchComponent",
+      "signature": "private scrollActiveIntoView(): void",
+      "description": "Scrolls the results container to ensure the currently active search result is visible within the viewport.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the scroll position of the results container element.",
+      "calls": [
+        "this.cdr.markForCheck"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

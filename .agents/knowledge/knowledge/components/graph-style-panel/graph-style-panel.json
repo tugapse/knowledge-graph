@@ -1,0 +1,113 @@
+{
+  "component": {
+    "name": "GraphStylePanelComponent",
+    "source_path": "/components/graph-style-panel/graph-style-panel.ts",
+    "doc_path": "/components/graph-style-panel/graph-style-panel.json",
+    "type": "class"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component, GraphStylePanelComponent, serves as the primary UI controller for configuring the visual and structural parameters of a graph visualization. It manages a local, mutable 'draft' copy of the configuration, which is synchronized with the persistent state managed by GraphStyleService. It exposes methods to retrieve, set, and commit configuration values via path arrays, allowing for live editing and immediate state updates."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent",
+      "label": "Class",
+      "name": "GraphStylePanelComponent",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#toggle",
+      "label": "Method",
+      "name": "toggle",
+      "signature": "toggle(): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#toggleSection",
+      "label": "Method",
+      "name": "toggleSection",
+      "signature": "toggleSection(id: string): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#get",
+      "label": "Method",
+      "name": "get",
+      "signature": "get(path: Path): any"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#set",
+      "label": "Method",
+      "name": "set",
+      "signature": "set(path: Path, value: unknown): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#commit",
+      "label": "Method",
+      "name": "commit",
+      "signature": "commit(): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#resetAll",
+      "label": "Method",
+      "name": "resetAll",
+      "signature": "resetAll(): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#resetSection",
+      "label": "Method",
+      "name": "resetSection",
+      "signature": "resetSection(section: Section): void"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#fmt",
+      "label": "Method",
+      "name": "fmt",
+      "signature": "fmt(value: number, step: number): string"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#trackSection",
+      "label": "Method",
+      "name": "trackSection",
+      "signature": "trackSection(_: number, s: Section): string"
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#draft",
+      "label": "Variable",
+      "name": "draft",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#isOpen",
+      "label": "Variable",
+      "name": "isOpen",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#openSections",
+      "label": "Variable",
+      "name": "openSections",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#groups",
+      "label": "Variable",
+      "name": "groups",
+      "signature": ""
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-style-panel/graph-style-panel.ts",
+      "target": "/services/graph-style.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common",
+      "@angular/forms"
+    ],
+    "has_side_effects": true
+  }
+}

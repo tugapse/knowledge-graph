@@ -1,0 +1,732 @@
+{
+  "source_path": "/components/graph-inspector/graph-inspector.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#SymbolGroup",
+      "label": "Interface",
+      "name": "SymbolGroup",
+      "parent": "",
+      "signature": "export interface SymbolGroup { symbol: SymbolInfo; children: SymbolInfo[]; }",
+      "description": "Defines a grouping structure for symbols, containing a primary symbol and an array of its children.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent",
+      "label": "Class",
+      "name": "GraphInspectorComponent",
+      "parent": "",
+      "signature": "export class GraphInspectorComponent implements OnInit, OnDestroy {",
+      "description": "Manages the state and rendering logic for the component inspector panel. It consumes state from GraphStateService to track focus and uses GraphHierarchyService and GraphStyleService to enrich displayed data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with localStorage for persisting UI state (zoom level, panel width, collapsed sections, hidden relations). Captures keyboard and mouse events via HostListener.",
+      "calls": [
+        "GraphStateService.clusterGroups$",
+        "GraphStateService.focusedNode$",
+        "GraphStateService.focusedCluster$",
+        "GraphStateService.semiHighlightNodes$",
+        "GraphStateService.activeNeighbors$",
+        "GraphHierarchyService.getLinkBaseColor",
+        "GraphStyleService.linkColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.ngOnInit",
+      "label": "Method",
+      "name": "GraphInspectorComponent.ngOnInit",
+      "parent": "GraphInspectorComponent",
+      "signature": "ngOnInit(): void {",
+      "description": "Initializes the component by subscribing to various state observables from GraphStateService. It sets up listeners to update the view when the focused node, cluster, or active neighbors change.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state streams, triggering view updates via ChangeDetectorRef.",
+      "calls": [
+        "GraphStateService.clusterGroups$.subscribe",
+        "GraphStateService.focusedNode$.subscribe",
+        "GraphStateService.focusedCluster$.subscribe",
+        "GraphStateService.semiHighlightNodes$.subscribe",
+        "GraphStateService.activeNeighbors$.subscribe"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "GraphInspectorComponent.ngOnDestroy",
+      "parent": "GraphInspectorComponent",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up resources by unsubscribing from all state streams managed by the component's internal Subscription object.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from RxJS Observables.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onFocusCluster",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onFocusCluster",
+      "parent": "GraphInspectorComponent",
+      "signature": "onFocusCluster(clusterName: string): void {",
+      "description": "Sets the focused cluster by calling the state service's selectCluster method, passing configuration parameters for camera positioning.",
+      "params": {
+        "clusterName": "The name of the cluster to focus on"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by GraphStateService.",
+      "calls": [
+        "GraphStateService.selectCluster"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onFocusNode",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onFocusNode",
+      "parent": "GraphInspectorComponent",
+      "signature": "onFocusNode(nodeId: string, symbol: string | null = null): void {",
+      "description": "Focuses on a specific node ID. If a node is found in the current graph data, it is selected; otherwise, it attempts to resolve the node using the internal resolver. It manages the history stack to allow navigation back.",
+      "params": {
+        "nodeId": "The ID of the node to focus on",
+        "symbol": "Optional symbol name to focus on within the node"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state managed by GraphStateService and updates the component's history stack.",
+      "calls": [
+        "GraphStateService.selectNode",
+        "GraphInspectorComponent.getResolver"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onMarkdownClick",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onMarkdownClick",
+      "parent": "GraphInspectorComponent",
+      "signature": "@HostListener('click', ['$event']) onMarkdownClick(event: MouseEvent): void {",
+      "description": "Handles clicks on anchor tags within rendered documentation. It checks the data attributes to determine if the link points to a node, a cluster, or is external, and triggers the appropriate focus action.",
+      "params": {
+        "event": "The mouse event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser navigation and triggers focus changes in the graph state.",
+      "calls": [
+        "GraphInspectorComponent.onFocusNode",
+        "GraphInspectorComponent.onFocusCluster",
+        "GraphInspectorComponent.getResolver"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.zoomBy",
+      "label": "Method",
+      "name": "GraphInspectorComponent.zoomBy",
+      "parent": "GraphInspectorComponent",
+      "signature": "zoomBy(steps: number): void {",
+      "description": "Adjusts the current text zoom level by a specified number of steps, ensuring the zoom stays within the defined minimum (0.7) and maximum (2.0) bounds.",
+      "params": {
+        "steps": "The number of steps to adjust the zoom by"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the component's zoom state and persists it to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.setZoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.resetZoom",
+      "label": "Method",
+      "name": "GraphInspectorComponent.resetZoom",
+      "parent": "GraphInspectorComponent",
+      "signature": "resetZoom(): void {",
+      "description": "Resets the component's internal zoom level to the default value of 1.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the component's zoom state and persists it to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.setZoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onZoomKey",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onZoomKey",
+      "parent": "GraphInspectorComponent",
+      "signature": "@HostListener('keydown', ['$event']) onZoomKey(event: KeyboardEvent): void {",
+      "description": "Listens for keyboard events (Ctrl/Cmd + +/- or 0) while focused inside the inspector. It triggers zoom adjustments or resets the zoom level accordingly.",
+      "params": {
+        "event": "The keyboard event object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Prevents default browser key events and updates the zoom state.",
+      "calls": [
+        "GraphInspectorComponent.zoomBy",
+        "GraphInspectorComponent.resetZoom"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.setZoom",
+      "label": "Method",
+      "name": "GraphInspectorComponent.setZoom",
+      "parent": "GraphInspectorComponent",
+      "signature": "private setZoom(z: number): void {",
+      "description": "Updates the component's zoom level to the provided value and persists this value to localStorage, marking the component for change detection.",
+      "params": {
+        "z": "The new zoom level"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's zoom state and interacts with localStorage.",
+      "calls": [
+        "GraphInspectorComponent.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.readZoom",
+      "label": "Method",
+      "name": "GraphInspectorComponent.readZoom",
+      "parent": "GraphInspectorComponent",
+      "signature": "private readZoom(): number {",
+      "description": "Retrieves the stored zoom level from localStorage. If the stored value is invalid (outside [0.7, 2.0]), it defaults to 1.",
+      "params": {},
+      "returns": "The stored or default zoom level",
+      "raises": [],
+      "side_effects": "Reads from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleCollapse",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleCollapse",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleCollapse(): void {",
+      "description": "Toggles the collapsed state of the entire inspector panel.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's internal state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onResizeStart",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onResizeStart",
+      "parent": "GraphInspectorComponent",
+      "signature": "onResizeStart(event: MouseEvent): void {",
+      "description": "Initiates a resize operation listener. It attaches mousemove and mouseup listeners to the document to calculate and update the panel width based on the mouse position relative to the window's right edge.",
+      "params": {
+        "event": "The mouse event initiating the resize"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Attaches global event listeners (mousemove, mouseup) to the document and updates the panelWidth state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onBack",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onBack",
+      "parent": "GraphInspectorComponent",
+      "signature": "onBack(): void {",
+      "description": "Navigates back in the history stack by popping the previous node ID. If a previous node exists, it selects that node in the graph state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the component's history stack and updates the graph state.",
+      "calls": [
+        "GraphStateService.selectNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.getLinkRgb",
+      "label": "Method",
+      "name": "GraphInspectorComponent.getLinkRgb",
+      "parent": "GraphInspectorComponent",
+      "signature": "getLinkRgb(relation: string): string {",
+      "description": "Retrieves the RGB color string for a given relation type by querying the GraphHierarchyService.",
+      "params": {
+        "relation": "The relation type string"
+      },
+      "returns": "An RGB color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphHierarchyService.getLinkBaseColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.isRelationShown",
+      "label": "Method",
+      "name": "GraphInspectorComponent.isRelationShown",
+      "parent": "GraphInspectorComponent",
+      "signature": "isRelationShown(relation: string): boolean {",
+      "description": "Checks if a specific relation type is currently visible, based on the set of hidden relations stored in the component's state.",
+      "params": {
+        "relation": "The relation type string"
+      },
+      "returns": "True if the relation is not hidden, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleRelation",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleRelation",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleRelation(relation: string): void {",
+      "description": "Toggles the visibility of a relation type. If the relation is present in the hidden set, it is removed; otherwise, it is added. The change is persisted to localStorage and filters are reapplied.",
+      "params": {
+        "relation": "The relation type to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the hiddenRelations set and persists the set to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleExternal",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleExternal",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleExternal(): void {",
+      "description": "Toggles the display of external relations. The state is updated and persisted, and relation filters are reapplied.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the showExternal state and persists it to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.showAllRelations",
+      "label": "Method",
+      "name": "GraphInspectorComponent.showAllRelations",
+      "parent": "GraphInspectorComponent",
+      "signature": "showAllRelations(): void {",
+      "description": "Resets all relation filtering by clearing the hidden relations set and setting the external relation flag to true, then reapplying filters.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the hiddenRelations and showExternal state and persists these changes to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.store"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.hasActiveRelationFilter",
+      "label": "Method",
+      "name": "GraphInspectorComponent.hasActiveRelationFilter",
+      "parent": "GraphInspectorComponent",
+      "signature": "get hasActiveRelationFilter(): boolean {",
+      "description": "Determines if any relation filters are active. This is true if external relations are hidden, or if any relation type present on the selected node is in the hidden relations set.",
+      "params": {},
+      "returns": "True if any filter is active, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.applyRelationFilters",
+      "label": "Method",
+      "name": "GraphInspectorComponent.applyRelationFilters",
+      "parent": "GraphInspectorComponent",
+      "signature": "private applyRelationFilters(): void {",
+      "description": "Filters and orders the outgoing and incoming neighbor relations based on the current visibility settings (hidden relations and external visibility). Relations are ranked first by project/external status, then by predefined coupling order, and finally alphabetically.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the outgoing and incoming relation lists.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.countRelationTypes",
+      "label": "Method",
+      "name": "GraphInspectorComponent.countRelationTypes",
+      "parent": "GraphInspectorComponent",
+      "signature": "private countRelationTypes(neighbors: NeighborRelation[]): { relation: string; count: number }[] {",
+      "description": "Counts the occurrences of each relation type among the provided neighbors. It also calculates the total count of external relations and returns a sorted list of relation types and their counts.",
+      "params": {
+        "neighbors": "An array of NeighborRelation objects"
+      },
+      "returns": "A sorted array of objects containing the relation string and its count",
+      "raises": [],
+      "side_effects": "Calculates and sets the externalCount.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.readStoredList",
+      "label": "Method",
+      "name": "GraphInspectorComponent.readStoredList",
+      "parent": "GraphInspectorComponent",
+      "signature": "private readStoredList(key: string): string[] {",
+      "description": "Safely retrieves a list of strings from localStorage under the given key. It handles parsing errors and ensures the retrieved value is an array of strings.",
+      "params": {
+        "key": "The localStorage key"
+      },
+      "returns": "An array of strings, or an empty array if retrieval fails",
+      "raises": [],
+      "side_effects": "Reads from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.readStoredFlag",
+      "label": "Method",
+      "name": "GraphInspectorComponent.readStoredFlag",
+      "parent": "GraphInspectorComponent",
+      "signature": "private readStoredFlag(key: string, fallback: boolean): boolean {",
+      "description": "Safely retrieves a boolean flag from localStorage. If the key is missing, it returns the provided fallback value.",
+      "params": {
+        "key": "The localStorage key",
+        "fallback": "The default boolean value to return if the key is not found"
+      },
+      "returns": "The stored boolean value or the fallback",
+      "raises": [],
+      "side_effects": "Reads from localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.store",
+      "label": "Method",
+      "name": "GraphInspectorComponent.store",
+      "parent": "GraphInspectorComponent",
+      "signature": "private store(key: string, value: unknown): void {",
+      "description": "Persists a value to localStorage under the given key. It gracefully handles cases where localStorage is unavailable.",
+      "params": {
+        "key": "The localStorage key",
+        "value": "The data to be stored"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Writes to localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.isSectionCollapsed",
+      "label": "Method",
+      "name": "GraphInspectorComponent.isSectionCollapsed",
+      "parent": "GraphInspectorComponent",
+      "signature": "isSectionCollapsed(key: string): boolean {",
+      "description": "Checks if a specific section key has been marked as collapsed by reading the component's internal set of collapsed sections.",
+      "params": {
+        "key": "The section identifier"
+      },
+      "returns": "True if the section is collapsed, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleSection",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleSection",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleSection(key: string): void {",
+      "description": "Toggles the collapsed state of a specific section. The state is updated locally and persisted to localStorage.",
+      "params": {
+        "key": "The section identifier"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the collapsedSections set and writes to localStorage.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.isExternal",
+      "label": "Method",
+      "name": "GraphInspectorComponent.isExternal",
+      "parent": "GraphInspectorComponent",
+      "signature": "isExternal(n: NeighborRelation): boolean {",
+      "description": "Determines if a given NeighborRelation is considered external based on its ID prefix or its group assignment.",
+      "params": {
+        "n": "The NeighborRelation object"
+      },
+      "returns": "True if the relation is external, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.getShortKey",
+      "label": "Method",
+      "name": "GraphInspectorComponent.getShortKey",
+      "parent": "GraphInspectorComponent",
+      "signature": "getShortKey(path: string): string {",
+      "description": "Extracts the last segment of a given path string, typically used for creating short identifiers.",
+      "params": {
+        "path": "The full path string"
+      },
+      "returns": "The last segment of the path",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.updateNodeView",
+      "label": "Method",
+      "name": "GraphInspectorComponent.updateNodeView",
+      "parent": "GraphInspectorComponent",
+      "signature": "private updateNodeView(): void {",
+      "description": "Updates the component's display state when a node is focused. It sets the panel title, constructs breadcrumbs, retrieves node documentation and symbols, counts symbol kinds, and triggers the rendering of documentation.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates multiple internal state properties (panelTitle, breadcrumbs, docsHtml, symbols, etc.).",
+      "calls": [
+        "GraphInspectorComponent.getResolver",
+        "GraphInspectorComponent.renderDocs",
+        "GraphInspectorComponent.countKinds",
+        "GraphInspectorComponent.rebuildSymbolTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.kindColor",
+      "label": "Method",
+      "name": "GraphInspectorComponent.kindColor",
+      "parent": "GraphInspectorComponent",
+      "signature": "kindColor(label: string): string {",
+      "description": "Returns a specific color string associated with a given symbol label, using predefined color mappings.",
+      "params": {
+        "label": "The symbol label (e.g., 'Class')"
+      },
+      "returns": "A color string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.kindShort",
+      "label": "Method",
+      "name": "GraphInspectorComponent.kindShort",
+      "parent": "GraphInspectorComponent",
+      "signature": "kindShort(label: string): string {",
+      "description": "Converts a detailed symbol label into a short, standardized abbreviation.",
+      "params": {
+        "label": "The symbol label"
+      },
+      "returns": "A short code string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.shortName",
+      "label": "Method",
+      "name": "GraphInspectorComponent.shortName",
+      "parent": "GraphInspectorComponent",
+      "signature": "shortName(sym: SymbolInfo): string {",
+      "description": "Returns the name of a symbol, stripping the parent's name prefix if the symbol is owned by that parent.",
+      "params": {
+        "sym": "The symbol information object"
+      },
+      "returns": "The symbol name without the parent prefix",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.baseClass",
+      "label": "Method",
+      "name": "GraphInspectorComponent.baseClass",
+      "parent": "GraphInspectorComponent",
+      "signature": "baseClass(sym: SymbolInfo): string | null {",
+      "description": "Returns the parent's name if the symbol's parent is not the owner of the symbol itself, indicating a base class relationship.",
+      "params": {
+        "sym": "The symbol information object"
+      },
+      "returns": "The base class name, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.paramsOf",
+      "label": "Method",
+      "name": "GraphInspectorComponent.paramsOf",
+      "parent": "GraphInspectorComponent",
+      "signature": "paramsOf(sym: SymbolInfo): { name: string; desc: string }[] {",
+      "description": "Extracts an array of parameter names and their descriptions from a symbol's parameters object.",
+      "params": {
+        "sym": "The symbol information object"
+      },
+      "returns": "An array of objects containing parameter name and description",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.symbolDomId",
+      "label": "Method",
+      "name": "GraphInspectorComponent.symbolDomId",
+      "parent": "GraphInspectorComponent",
+      "signature": "symbolDomId(name: string): string {",
+      "description": "Generates a unique, safe DOM ID for a symbol name by slugifying it.",
+      "params": {
+        "name": "The symbol name"
+      },
+      "returns": "A unique DOM ID string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.isSymbolOpen",
+      "label": "Method",
+      "name": "GraphInspectorComponent.isSymbolOpen",
+      "parent": "GraphInspectorComponent",
+      "signature": "isSymbolOpen(name: string): boolean {",
+      "description": "Checks if a specific symbol name is currently marked as open in the component's state.",
+      "params": {
+        "name": "The symbol name"
+      },
+      "returns": "True if the symbol is open, false otherwise",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleSymbol",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleSymbol",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleSymbol(name: string): void {",
+      "description": "Toggles the open/closed state of a symbol by adding or removing its name from the openSymbols set.",
+      "params": {
+        "name": "The symbol name"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the openSymbols set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.expandAllSymbols",
+      "label": "Method",
+      "name": "GraphInspectorComponent.expandAllSymbols",
+      "parent": "GraphInspectorComponent",
+      "signature": "expandAllSymbols(): void {",
+      "description": "Opens every symbol in the current symbol tree structure by adding all symbol names to the openSymbols set.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the openSymbols set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.collapseAllSymbols",
+      "label": "Method",
+      "name": "GraphInspectorComponent.collapseAllSymbols",
+      "parent": "GraphInspectorComponent",
+      "signature": "collapseAllSymbols(): void {",
+      "description": "Clears the openSymbols set, effectively collapsing all currently open symbols.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the openSymbols set.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.onSymbolQuery",
+      "label": "Method",
+      "name": "GraphInspectorComponent.onSymbolQuery",
+      "parent": "GraphInspectorComponent",
+      "signature": "onSymbolQuery(event: Event): void {",
+      "description": "Updates the internal symbol query string based on the input field's value and immediately rebuilds the symbol tree based on the new filter.",
+      "params": {
+        "event": "The event object from the input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates symbolQuery and triggers a rebuild of the symbol tree.",
+      "calls": [
+        "GraphInspectorComponent.rebuildSymbolTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.toggleKind",
+      "label": "Method",
+      "name": "GraphInspectorComponent.toggleKind",
+      "parent": "GraphInspectorComponent",
+      "signature": "toggleKind(label: string): void {",
+      "description": "Toggles the visibility of a symbol kind. If the kind is in the hiddenKinds set, it is removed; otherwise, it is added. The change is persisted to localStorage and the symbol tree is rebuilt.",
+      "params": {
+        "label": "The symbol kind label (e.g., 'Class')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the hiddenKinds set and persists it to localStorage.",
+      "calls": [
+        "GraphInspectorComponent.store",
+        "GraphInspectorComponent.rebuildSymbolTree"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent.showDriftSymbols",
+      "label": "Method",
+      "name": "GraphInspectorComponent.showDriftSymbols",
+      "parent": "GraphInspectorComponent",
+      "signature": "showDriftSymbols(): void {",
+      "description": "Identifies all symbols that have docstring drift. If any exist, it reveals the first one and opens all drifting symbols in the tree.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the openSymbols set and triggers symbol revelation.",
+      "calls": [
+        "GraphInspectorComponent.revealSymbol"
+      ],
+      "docstring_drift": ""
+    }]}

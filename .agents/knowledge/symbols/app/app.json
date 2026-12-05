@@ -1,0 +1,151 @@
+{
+  "source_path": "/app/app.ts",
+  "symbols": [
+    {
+      "id": "/app/app.ts#AppComponent",
+      "label": "Class",
+      "name": "AppComponent",
+      "parent": "",
+      "signature": "export class AppComponent implements OnInit {",
+      "description": "Service that acts as the root application container, orchestrating the loading of configuration and core graph data. It manages the application's initial state and lifecycle hooks to prepare the visualization environment.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Interacts with the network via HttpClient to fetch configuration and data files; mutates state managed by GraphStateService.",
+      "calls": [
+        "GraphStateService.graphData$",
+        "GraphStyleService.applyFileDefaults",
+        "AppComponent.loadData",
+        "AppComponent.initGraphPayload",
+        "GraphHierarchyService.buildClusterGroups",
+        "GraphStateService.setClusterGroups",
+        "GraphStateService.setGraphData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.stats$",
+      "label": "Property",
+      "name": "AppComponent.stats$",
+      "parent": "AppComponent",
+      "signature": "stats$: Observable<{ nodes: number; links: number }>;",
+      "description": "Exposes an observable stream that emits the current count of nodes and links present in the graph data.",
+      "params": {},
+      "returns": "an Observable of an object containing node and link counts",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStateService.graphData$"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.constructor",
+      "label": "Constructor",
+      "name": "AppComponent.constructor",
+      "parent": "AppComponent",
+      "signature": "constructor(private http: HttpClient, private state: GraphStateService, private hierarchy: GraphHierarchyService, private style: GraphStyleService)",
+      "description": "Initializes the component by injecting necessary services like HttpClient, GraphStateService, GraphHierarchyService, and GraphStyleService. It sets up the stats observable by mapping the graphData$ stream.",
+      "params": {
+        "http": "HttpClient instance for making HTTP requests",
+        "state": "GraphStateService instance managing application state",
+        "hierarchy": "GraphHierarchyService instance for graph structure analysis",
+        "style": "GraphStyleService instance for applying visual styles"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.ngOnInit",
+      "label": "Method",
+      "name": "AppComponent.ngOnInit",
+      "parent": "AppComponent",
+      "signature": "ngOnInit(): void",
+      "description": "Executes upon component initialization, which triggers the process to load all necessary graph data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "AppComponent.loadGraphData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.onResetCamera",
+      "label": "Method",
+      "name": "AppComponent.onResetCamera",
+      "parent": "AppComponent",
+      "signature": "onResetCamera(): void",
+      "description": "Triggers a camera movement reset within the application state by calling the state service with predefined coordinates.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the application state via GraphStateService.triggerCameraMove.",
+      "calls": [
+        "GraphStateService.triggerCameraMove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.loadGraphData",
+      "label": "Method",
+      "name": "AppComponent.loadGraphData",
+      "parent": "AppComponent",
+      "signature": "private loadGraphData(): void",
+      "description": "Attempts to load configuration from 'config.json'. If successful, it applies file defaults using GraphStyleService and proceeds to load data. If loading 'config.json' fails, it proceeds directly to load data, using built-in defaults.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Makes an HTTP GET request to 'config.json'.",
+      "calls": [
+        "HttpClient.get",
+        "GraphStyleService.applyFileDefaults",
+        "AppComponent.loadData"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.loadData",
+      "label": "Method",
+      "name": "AppComponent.loadData",
+      "parent": "AppComponent",
+      "signature": "private loadData(): void",
+      "description": "Attempts to fetch graph data first from 'data.json'. If this fails, it falls back to fetching data from the 'api/data' endpoint. If both attempts fail, it logs an error to the console.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Makes HTTP GET requests to 'data.json' and 'api/data'.",
+      "calls": [
+        "HttpClient.get",
+        "AppComponent.initGraphPayload"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.ts#AppComponent.initGraphPayload",
+      "label": "Method",
+      "name": "AppComponent.initGraphPayload",
+      "parent": "AppComponent",
+      "signature": "private initGraphPayload(data: GraphData): void",
+      "description": "Processes the retrieved graph data by normalizing it, calculating cluster groups, and updating the application state. It logs details about duplicate nodes and unresolved document references.",
+      "params": {
+        "data": "The raw GraphData object retrieved from the data source"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Logs information to the console; mutates state via GraphStateService and GraphHierarchyService.",
+      "calls": [
+        "normalizeGraphData",
+        "GraphHierarchyService.buildClusterGroups",
+        "countConnections",
+        "GraphStateService.setClusterGroups",
+        "GraphStateService.setGraphData"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
