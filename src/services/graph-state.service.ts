@@ -25,6 +25,10 @@ export class GraphStateService {
   private focusedNodeSub = new BehaviorSubject<GraphNode | null>(null);
   readonly focusedNode$: Observable<GraphNode | null> = this.focusedNodeSub.asObservable();
 
+  /** Symbol (name) to reveal in the inspector's SYMBOLS tab for the focused node. */
+  private focusedSymbolSub = new BehaviorSubject<string | null>(null);
+  readonly focusedSymbol$: Observable<string | null> = this.focusedSymbolSub.asObservable();
+
   private focusedClusterSub = new BehaviorSubject<string | null>(null);
   readonly focusedCluster$: Observable<string | null> = this.focusedClusterSub.asObservable();
 
@@ -91,11 +95,18 @@ export class GraphStateService {
     this.cameraTargetSub.next({ pos, lookAt, duration, avoidPanel });
   }
 
-  selectNode(node: GraphNode | null): void {
+  get focusedSymbol(): string | null {
+    return this.focusedSymbolSub.value;
+  }
+
+  /** Selects `node`; with `symbol`, the inspector opens that symbol in its SYMBOLS tab. */
+  selectNode(node: GraphNode | null, symbol: string | null = null): void {
     if (!node) {
       this.clearSelection();
       return;
     }
+    // Set before the node is emitted, so the inspector sees both together.
+    this.focusedSymbolSub.next(symbol);
 
     const data = this.graphDataSub.value;
     const groups = this.clusterGroupsSub.value;
@@ -213,7 +224,8 @@ export class GraphStateService {
     this.triggerCameraMove(
       { x: avgX, y: targetY, z: avgZ + dist },
       { x: avgX, y: targetY, z: avgZ },
-      1100
+      1100,
+      true // the inspector opens for clusters too: frame them in the free space beside it
     );
   }
 
@@ -231,6 +243,7 @@ export class GraphStateService {
   }
 
   clearSelection(): void {
+    this.focusedSymbolSub.next(null);
     this.focusedNodeSub.next(null);
     this.focusedClusterSub.next(null);
     this.highlightNodesSub.next(new Set());

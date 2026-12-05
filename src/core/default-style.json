@@ -1,0 +1,137 @@
+{
+  "ui": {
+    "textSize": 12
+  },
+  "scene": {
+    "background": "#030a13",
+    "focusedNodeColor": "#ffffff"
+  },
+  "nodeColors": {
+    "module": "#00f0ff",
+    "class": "#a855f7",
+    "function": "#00ffaa",
+    "service": "#ffaa00",
+    "interface": "#38bdf8",
+    "default": "#64748b"
+  },
+  "levelColors": {
+    "1": "#00f0ff",
+    "2": "#a855f7",
+    "3": "#fbbf24",
+    "4": "#ec4899",
+    "5": "#22c55e",
+    "6": "#f97316",
+    "7": "#3b82f6",
+    "8": "#ef4444",
+    "9": "#14b8a6",
+    "10": "#6366f1"
+  },
+  "linkColors": {
+    "imports": "#a855f7",
+    "calls": "#00ffaa",
+    "inherits": "#ffaa00",
+    "uses": "#f472b6",
+    "default": "#00f0ff"
+  },
+  "sizes": {
+    "focused": 14,
+    "highlighted": 7,
+    "semiHighlighted": 5.2,
+    "searchMatch": 10,
+    "module": 7,
+    "default": 3.8
+  },
+  "resolution": 18,
+  "opacities": {
+    "sameCluster": 0.55,
+    "sameRoot": 0.2,
+    "unrelated": 0.08
+  },
+  "linkOpacities": {
+    "idle": 0.5,
+    "focused": 1,
+    "internalCluster": 0.8,
+    "siblingCluster": 0.4,
+    "unrelated": 0.14
+  },
+  "linkWidths": {
+    "base": 1.2,
+    "highlighted": 3,
+    "searchMatch": 1.8
+  },
+  "particles": {
+    "idleCount": 2,
+    "highlightedCount": 4,
+    "searchCount": 2,
+    "width": 1.5,
+    "highlightedWidth": 2.5,
+    "speed": 0.005,
+    "highlightedSpeed": 0.012
+  },
+  "labels": {
+    "pillFontSize": 13,
+    "badgeFontSize": 14,
+    "activeScale": 1.2,
+    "activeOpacity": 1.0,
+    "childOpacity": 0.88,
+    "fadedOpacity": 0.4,
+    "maxPills": 40
+  },
+  "dag": {
+    "enabled": false,
+    "mode": "radialout",
+    "distance": 350
+  },
+  "physics": {
+    "orbits": {
+      "base": {
+        "1": 160,
+        "2": 105,
+        "3": 65,
+        "4": 45,
+        "5": 35,
+        "6": 25,
+        "7": 20,
+        "8": 15,
+        "9": 10,
+        "10": 5
+      },
+      "scale": {
+        "1": 30,
+        "2": 18,
+        "3": 14,
+        "4": 10,
+        "5": 8,
+        "6": 6,
+        "7": 5,
+        "8": 4,
+        "9": 3,
+        "10": 2
+      }
+    },
+    "clusterGravity": {
+      "alpha": 0.08,
+      "stopRadiusBase": 150,
+      "stopRadiusScale": 26
+    },
+    "clusterSpacing": {
+      "base": 40,
+      "perSqrtNode": 6,
+      "strength": 0.6
+    },
+    "links": {
+      "distance": {
+        "internal": 170,
+        "l2Sibling": 200,
+        "l1Sibling": 310,
+        "external": 480
+      },
+      "strength": {
+        "internal": 0.15,
+        "l1Sibling": 0.09,
+        "external": 0.01
+      }
+    },
+    "charge": -800
+  }
+}

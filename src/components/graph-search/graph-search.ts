@@ -13,6 +13,7 @@ import { Subscription } from 'rxjs';
 import { GraphStateService } from '../../services/graph-state.service';
 import { GraphHierarchyService } from '../../services/graph-hierarchy.service';
 import { GraphNode } from '../../core/graph.model';
+import { docSectionsOf } from '../../core/doc-sections';
 
 const MAX_RESULTS = 30;
 const PLACEHOLDER_GROUP = 'External/Dependency';
@@ -24,7 +25,11 @@ export interface SearchResult {
   score: number;
   nameParts: TextPart[];
   /** Which field matched when it isn't the name/path (shown as a hint). */
-  matchedOn: 'keyword' | 'summary' | 'type' | 'cluster' | null;
+  matchedOn: 'symbol' | 'question' | 'summary' | 'docs' | 'type' | 'cluster' | null;
+  /** The matching symbol / question, shown under the path. */
+  detailParts?: TextPart[];
+  /** Symbol to open in the inspector when this result is picked. */
+  symbol?: string;
   color: string;
   cluster: string;
 }
@@ -46,6 +51,15 @@ export function highlight(text: string, q: string): TextPart[] {
     i = at + q.length;
   }
   return parts;
+}
+
+/** Like highlight(), but marks each word of `q` separately. */
+export function highlightWords(text: string, q: string): TextPart[] {
+  const words = q.split(/\s+/).filter(Boolean).sort((a, b) => b.length - a.length);
+  if (!words.length) return [{ text, hit: false }];
+  const escaped = words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(${escaped.join('|')})`, 'gi');
+  return text.split(re).filter(Boolean).map(part => ({ text: part, hit: words.includes(part.toLowerCase()) }));
 }
 
 @Component({
@@ -136,7 +150,7 @@ export class GraphSearchComponent implements OnInit, OnDestroy {
     } else if (e.key === 'Enter') {
       e.preventDefault();
       const pick = this.results[this.activeIndex];
-      if (pick) this.select(pick.node);
+      if (pick) this.select(pick);
     }
   }
 
@@ -161,8 +175,8 @@ export class GraphSearchComponent implements OnInit, OnDestroy {
     this.searchInput?.nativeElement.focus();
   }
 
-  select(node: GraphNode): void {
-    this.state.selectNode(node);
+  select(r: SearchResult): void {
+    this.state.selectNode(r.node, r.symbol ?? null);
     this.close();
     this.searchInput?.nativeElement.blur();
   }
@@ -172,7 +186,7 @@ export class GraphSearchComponent implements OnInit, OnDestroy {
   }
 
   trackResult(_: number, r: SearchResult): string {
-    return r.node.id;
+    return r.node.id + '#' + (r.symbol || '');
   }
 
   private close(): void {
@@ -208,24 +222,60 @@ export class GraphSearchComponent implements OnInit, OnDestroy {
     this.scrollActiveIntoView();
   }
 
-  /** Name hits rank above path hits, which rank above keyword / summary hits. */
+  /**
+   * File name > symbol name > path > "Look here to" question > type / cluster >
+   * summary, symbol description and doc lead.
+   */
   private score(node: GraphNode, q: string): SearchResult | null {
     const name = (node.name || node.id.split('/').pop() || node.id);
     const lname = name.toLowerCase();
     const id = node.id.toLowerCase();
+    // Prose fields match when every word of the query appears ("terminal ui mode").
+    const words = q.split(/\s+/).filter(Boolean);
+    const has = (t: string | undefined) => {
+      if (!t) return false;
+      const lt = t.toLowerCase();
+      return words.every(w => lt.includes(w));
+    };
+    const symbols = node.symbols || [];
 
     let score = 0;
     let matchedOn: SearchResult['matchedOn'] = null;
+    let detail = '';
+    let symbol: string | undefined;
+
+    const symbolHit = (pick: (n: string) => boolean) => symbols.find(sym => pick(sym.name.toLowerCase()));
+    const bareName = (n: string) => n.split('.').pop() || n;
 
     if (lname === q) score = 100;
     else if (lname.startsWith(q)) score = 80;
     else if (lname.includes(q)) score = 60;
-    else if (id.includes(q)) score = 45;
-    else if ((node.keywords || []).some(k => k.toLowerCase().includes(q))) { score = 30; matchedOn = 'keyword'; }
-    else if ((node.group || '').toLowerCase().includes(q)) { score = 25; matchedOn = 'type'; }
-    else if ((node.subsystem || '').toLowerCase().includes(q)) { score = 20; matchedOn = 'cluster'; }
-    else if ((node.semantic_summary || '').toLowerCase().includes(q)) { score = 10; matchedOn = 'summary'; }
-    else return null;
+    else {
+      const exact = symbolHit(n => n === q || bareName(n) === q);
+      const partial = exact || symbolHit(n => n.includes(q));
+      if (partial) {
+        score = exact ? 70 : 50;
+        matchedOn = 'symbol';
+        symbol = partial.name;
+        detail = `${partial.label} ${partial.name}`;
+      } else if (id.includes(q)) score = 45;
+      else {
+        const question = docSectionsOf(node).lookHere.find(has);
+        const described = symbols.find(sym => has(sym.description));
+        if (question) { score = 35; matchedOn = 'question'; detail = question; }
+        else if (has(node.group)) { score = 25; matchedOn = 'type'; }
+        else if (has(node.subsystem)) { score = 20; matchedOn = 'cluster'; }
+        else if (has(node.semantic_summary)) { score = 12; matchedOn = 'summary'; }
+        else if (has(docSectionsOf(node).lead)) { score = 11; matchedOn = 'docs'; }
+        else if (described) {
+          score = 10;
+          matchedOn = 'symbol';
+          symbol = described.name;
+          detail = `${described.name}: ${described.description}`;
+        }
+        else return null;
+      }
+    }
 
     if (node.group === PLACEHOLDER_GROUP) score -= 15; // real documented nodes first
     if (node.raw_markdown) score += 2;
@@ -236,6 +286,8 @@ export class GraphSearchComponent implements OnInit, OnDestroy {
       score,
       matchedOn,
       nameParts: highlight(name, q),
+      detailParts: detail ? highlightWords(detail, q) : undefined,
+      symbol,
       color: `rgb(${c.r}, ${c.g}, ${c.b})`,
       cluster: (node._levels || [node.subsystem || '']).join(' / ')
     };

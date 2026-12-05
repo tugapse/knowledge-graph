@@ -39,6 +39,19 @@ export class GraphHierarchyService {
     return cleanParts.slice(0, 10);
   }
 
+  /**
+   * When every nested project file sits under the same top folder (e.g. all ids start with
+   * `ai/`), that folder would be one cluster holding everything: drop it. Repeats while true.
+   */
+  private stripSharedRoot(nodes: GraphNode[]): void {
+    const nested = nodes.filter(n => (n._tempLevels || []).length > 1 && n._tempLevels![0] !== 'EXTERNAL');
+    while (nested.length) {
+      const root = nested[0]._tempLevels![0];
+      if (!nested.every(n => n._tempLevels!.length > 1 && n._tempLevels![0] === root)) return;
+      nested.forEach(n => n._tempLevels!.shift());
+    }
+  }
+
   buildClusterGroups(nodes: GraphNode[]): Record<string, ClusterGroup> {
     const clusterGroups: Record<string, ClusterGroup> = {};
     const hierarchy: Record<string, any> = {};
@@ -46,6 +59,7 @@ export class GraphHierarchyService {
     nodes.forEach(node => {
       node._tempLevels = this.parseNodeLevels(node);
     });
+    this.stripSharedRoot(nodes);
 
     let collapsing = true;
     while (collapsing) {
@@ -154,7 +168,7 @@ export class GraphHierarchyService {
     if (rel === 'imports') return this.style.linkColor('imports');
     if (rel === 'calls' || rel === 'extends') return this.style.linkColor('calls');
     if (rel === 'inherits' || rel === 'depends_on') return this.style.linkColor('inherits');
-    if (rel === 'uses') return this.style.linkColor('uses');
+    if (rel === 'see' || rel === 'uses') return this.style.linkColor('uses');
     return this.style.linkColor('default');
   }
 
