@@ -7,6 +7,21 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.1.1] - 2026-12-05
+
+### Fixed
+
+- Running from a project root or from `.agents` read every JSON file (docs, symbols, `package-lock.json`)
+  as knowledge and turned their absolute paths into clusters (`HOME / FABIO / ...`), with no docs or
+  symbols attached. `-k` now finds the JARVIS output from the project (`.agents/knowledge`), the output
+  folder, its parent or its `knowledge/` folder, so `run.sh` works from the project root.
+- JSON files without `component` are skipped, and a missing `source_path` falls back to the path inside
+  `knowledge/`, never the absolute one.
+- `-d` / `-s` accept the JARVIS output folder and use its `docs/` / `symbols/`; `-r` ignores a leading `./`.
+- Clear messages instead of silent results: no JARVIS output found, `-k` pointing at a file, an invalid
+  `-p`, and flags that do nothing in the chosen mode (`--force`, `--skip-client-build`,
+  `--rebuild-client`, `-b` with `--export`).
+
 ## [2.1.0] - 2026-12-05
 
 ### Changed
@@ -135,7 +150,8 @@ First release of the Angular/TypeScript app.
 
 - The Python runner now drives the Angular production build.
 
-[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.1.1...HEAD
+[2.1.1]: https://github.com/tugapse/knowledge-graph/compare/v2.1.0...v2.1.1
 [2.1.0]: https://github.com/tugapse/knowledge-graph/compare/v2.0.1...v2.1.0
 [2.0.1]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...v2.0.0

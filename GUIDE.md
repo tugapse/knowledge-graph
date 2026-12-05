@@ -52,12 +52,14 @@ cd knowledge-graph
 The first run installs the npm dependencies, builds the client (a minute or so), starts a server on
 <http://localhost:8080> and opens your browser. Later runs reuse that build and start right away.
 
-- `-k` is the folder JARVIS wrote (or its `knowledge/` folder). `docs/` and `symbols/` are found
-  next to `knowledge/`; `-d` and `-s` point somewhere else when they live elsewhere.
-- Without `-k`, the current folder is used, so from inside the knowledge folder `run.sh` is enough:
+- `-k` is the folder JARVIS wrote (or its `knowledge/` folder), or a project that keeps it in
+  `.agents/knowledge`. `docs/` and `symbols/` are found next to `knowledge/` when they exist (none
+  otherwise); `-d` and `-s` point somewhere else when they live elsewhere.
+- Without `-k`, the current folder is used, so from the project (or the knowledge folder) `run.sh`
+  is enough:
 
   ```bash
-  cd $K && /path/to/knowledge-graph/run.sh
+  cd ~/Code/my-project && /path/to/knowledge-graph/run.sh   # reads .agents/knowledge
   ```
 
 - **It's live.** The server re-reads the knowledge (and the config file) on every page load. Run
