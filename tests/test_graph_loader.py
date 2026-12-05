@@ -85,6 +85,34 @@ class NewFormatTests(unittest.TestCase):
             k, d, s = resolve_input_dirs(str(given))
             self.assertEqual((k, d, s), (self.root / "knowledge", self.root / "docs", self.root / "symbols"))
 
+    def test_resolve_input_dirs_finds_jarvis_output_from_project_or_parent(self):
+        project = Path(self.tmp.name) / "project"
+        jarvis = project / ".agents" / "knowledge"
+        for sub in ("knowledge", "docs", "symbols"):
+            (jarvis / sub).mkdir(parents=True)
+        expected = (jarvis / "knowledge", jarvis / "docs", jarvis / "symbols")
+        for given in (project, project / ".agents", jarvis, jarvis / "knowledge"):
+            self.assertEqual(resolve_input_dirs(str(given)), expected, given)
+
+    def test_docs_and_symbols_flags_accept_the_jarvis_output_folder(self):
+        k, d, s = resolve_input_dirs(str(self.root), str(self.root), str(self.root))
+        self.assertEqual((d, s), (self.root / "docs", self.root / "symbols"))
+
+    def test_root_paths_ignore_leading_dot_slash(self):
+        from graph_loader import configure_root_prefixes
+        try:
+            self.assertIn("src/ai", configure_root_prefixes(["./src/ai/"]))
+        finally:
+            configure_root_prefixes([])
+
+    def test_non_knowledge_json_never_becomes_an_absolute_path_node(self):
+        _write(self.root / "knowledge/package.json", {"name": "x", "version": "1.0.0"})
+        with contextlib.redirect_stdout(io.StringIO()):
+            data = load_graph_data(str(self.root))
+        ids = {n["id"] for n in data["nodes"]}
+        self.assertEqual(ids, set(self.nodes))
+        self.assertFalse([i for i in ids if self.tmp.name.strip("/") in i])
+
     def test_nodes_carry_symbols_docs_and_flags(self):
         a = self.nodes["ai/a"]
         self.assertEqual(a["symbol_count"], 1)
