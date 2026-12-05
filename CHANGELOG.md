@@ -60,6 +60,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Faster first layout: nodes start near their cluster instead of all at the origin, so there is no
+  big initial explosion, and the simulation cools down in about half the time.
 - Focusing a cluster (or a node, or a search) with more nodes than `labels.maxPills` no longer hides
   every label: up to `maxPills` are shown, the cluster's own nodes first, then its sub-clusters level
   by level, the most connected first; nodes off screen don't take a slot.

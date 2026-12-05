@@ -120,9 +120,9 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
       this.graphInstance = (ForceGraph3D as any)()(this.graphCanvas.nativeElement)
         .backgroundColor(this.nodeStyle.scene.background)
         .warmupTicks(0)
-        .cooldownTime(18000)
+        .cooldownTime(10000)
         .d3VelocityDecay(0.85)
-        .d3AlphaDecay(0.005)
+        .d3AlphaDecay(0.012)
         .enableNodeDrag(false)
         .nodeResolution(this.nodeStyle.resolution)
         .nodeLabel((node: GraphNode) => `
@@ -210,6 +210,7 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
         this.nodeFades.clear();
         this.linkFades.clear();
         this.widthFades.clear();
+        this.seedPositions(data.nodes);
         this.graphInstance.graphData(data);
         this.applyPhysicsSettings();
       })
@@ -501,6 +502,30 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
         }
       });
     };
+  }
+
+  /**
+   * Starts every node near its cluster's centre instead of all at the origin, so the layout settles
+   * with a short adjustment rather than a big explosion. Deterministic per node id, so the first
+   * frames look the same on every load. Nodes that already have a position keep it.
+   */
+  private seedPositions(nodes: GraphNode[]): void {
+    const groups = this.state.clusterGroups;
+    const { stopRadiusBase, stopRadiusScale } = this.nodeStyle.physics.clusterGravity;
+    nodes.forEach(node => {
+      if (typeof node.x === 'number') return;
+      let h = 2166136261;
+      for (let i = 0; i < node.id.length; i++) h = Math.imul(h ^ node.id.charCodeAt(i), 16777619);
+      const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+      const grp = node.subsystem ? groups[node.subsystem] : undefined;
+      const centre = grp?.targetCenter || { x: 0, y: 0, z: 0 };
+      const radius = 0.6 * (stopRadiusBase + Math.sqrt(grp?.length || 1) * stopRadiusScale);
+      const u = rand() * 2 - 1, phi = rand() * Math.PI * 2, r = radius * Math.cbrt(rand());
+      const k = Math.sqrt(1 - u * u);
+      node.x = centre.x + r * k * Math.cos(phi);
+      node.y = centre.y + r * k * Math.sin(phi);
+      node.z = centre.z + r * u;
+    });
   }
 
   public applyPhysicsSettings(): void {
