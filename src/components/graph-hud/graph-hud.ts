@@ -70,6 +70,10 @@ export class GraphHudComponent implements OnInit, OnDestroy {
 
   private clusterGroups: Record<string, ClusterGroup> = {};
   public nodes: GraphNode[] = [];
+  private nodeById = new Map<string, GraphNode>();
+  /** Links per node, the tie-breaker when more nodes want a label than labels.maxPills allows. */
+  private degree = new Map<string, number>();
+  private pillRanking: { key: string; set: Set<string> | null; ids: string[] } = { key: '', set: null, ids: [] };
   public focusedNode: GraphNode | null = null;
   private focusedClusterPrefix: string | null = null;
   private highlightNodes = new Set<string>();
@@ -129,12 +133,44 @@ export class GraphHudComponent implements OnInit, OnDestroy {
     this.state.selectNode(null);
   }
 
+  /**
+   * Label order when more nodes want a label than fit: nodes sitting directly in the active cluster
+   * first, then those of its sub-clusters level by level (leaves last), then the rest; within a
+   * level, the most connected first. Cached until the set or the active cluster changes.
+   */
+  private rankPills(set: Set<string>, clusterKey: string | null): string[] {
+    const key = `${clusterKey}|${set.size}`;
+    if (this.pillRanking.set === set && this.pillRanking.key === key) return this.pillRanking.ids;
+    const depthOf = (id: string): number => {
+      const sub = this.nodeById.get(id)?.subsystem || '';
+      if (clusterKey === null) return 0;
+      if (sub === clusterKey) return 0;
+      if (sub.startsWith(clusterKey + ' / ')) return sub.slice(clusterKey.length + 3).split(' / ').length;
+      return 1000;
+    };
+    const ids = [...set]
+      .map(id => ({ id, depth: depthOf(id), degree: this.degree.get(id) || 0 }))
+      .sort((a, b) => a.depth - b.depth || b.degree - a.degree || a.id.localeCompare(b.id))
+      .map(e => e.id);
+    this.pillRanking = { key, set, ids };
+    return ids;
+  }
+
   ngOnInit(): void {
     this.subscriptions.add(
       this.state.clusterGroups$.subscribe(groups => (this.clusterGroups = groups))
     );
     this.subscriptions.add(
-      this.state.graphData$.subscribe(data => (this.nodes = data?.nodes || []))
+      this.state.graphData$.subscribe(data => {
+        this.nodes = data?.nodes || [];
+        this.nodeById = new Map(this.nodes.map(n => [n.id, n]));
+        this.degree = new Map();
+        const idOf = (end: unknown) => (typeof end === 'object' && end !== null ? (end as GraphNode).id : String(end));
+        (data?.links || []).forEach(l => {
+          [idOf(l.source), idOf(l.target)].forEach(id => this.degree.set(id, (this.degree.get(id) || 0) + 1));
+        });
+        this.pillRanking = { key: '', set: null, ids: [] };
+      })
     );
     this.subscriptions.add(
       this.state.focusedNode$.subscribe(node => (this.focusedNode = node))
@@ -304,21 +340,22 @@ export class GraphHudComponent implements OnInit, OnDestroy {
       ? this.searchMatchingNodes
       : null;
 
-    if (activeNodeSet) {
-      if (activeNodeSet.size <= this.styleService.style.labels.maxPills) {
-        nodesToLabel = new Set(activeNodeSet);
-      }
-      if (this.focusedNode) {
-        nodesToLabel.add(this.focusedNode.id);
-      }
-    }
+    // Up to labels.maxPills labels: the selected node always, then by priority (see rankPills),
+    // skipping nodes that are off screen so they don't take a slot.
+    const candidates: string[] = [];
+    if (this.focusedNode) candidates.push(this.focusedNode.id);
+    if (activeNodeSet) candidates.push(...this.rankPills(activeNodeSet, activeClusterKey));
+    const maxPills = Math.max(1, this.styleService.style.labels.maxPills);
 
-    nodesToLabel.forEach(nodeId => {
-      const node = this.nodes.find(n => n.id === nodeId);
-      if (!node || typeof node.x !== 'number' || typeof node.y !== 'number' || typeof node.z !== 'number') return;
+    for (const nodeId of candidates) {
+      if (pills.length >= maxPills) break;
+      if (nodesToLabel.has(nodeId)) continue;
+      const node = this.nodeById.get(nodeId);
+      if (!node || typeof node.x !== 'number' || typeof node.y !== 'number' || typeof node.z !== 'number') continue;
 
       const screenPos = this.viewport.getScreenCoords(node.x, node.y, node.z);
-      if (!screenPos) return;
+      if (!screenPos) continue;
+      nodesToLabel.add(nodeId);
 
       const isTarget = !!(this.focusedNode && this.focusedNode.id === node.id);
       const isActive = isTarget || (activeClusterKey !== null && node.subsystem === activeClusterKey);
@@ -338,7 +375,7 @@ export class GraphHudComponent implements OnInit, OnDestroy {
         opacity: Number(opacity.toFixed(2)),
         scale: isActive && activeClusterKey !== null ? ACTIVE_SCALE : 1
       });
-    });
+    }
 
     this.visibleBadges = badges;
     this.visiblePills = pills;

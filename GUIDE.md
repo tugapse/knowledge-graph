@@ -249,7 +249,7 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 
 | Key | Default | Links |
 | --- | --- | --- |
-| `idle` | `0.5` | all of them, when nothing is selected |
+| `idle` | `0.2` | all of them, when nothing is selected (low, so a dense graph doesn't turn into a hairball) |
 | `focused` | `1` | of the selected node |
 | `internalCluster` | `0.8` | inside the focused cluster |
 | `siblingCluster` | `0.4` | between sibling clusters |
@@ -273,7 +273,7 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 | `badgeFontSize` | `14` | Cluster badges. |
 | `activeScale` | `1.2` | Size boost of the labels at the focused level (the focused cluster's badge, the selection's labels). |
 | `activeOpacity` / `childOpacity` / `fadedOpacity` | `1` / `0.88` / `0.4` | Label opacity: the focused level, clusters nested inside it, ancestors and unrelated ones. |
-| `maxPills` | `40` | Node labels appear for the selection's neighbors, a focused cluster or the search results only when there are at most this many; above that, only the selected node gets one. |
+| `maxPills` | `40` | Most node labels shown at once (selection's neighbors, a focused cluster or search results). When more nodes qualify, the nodes sitting directly in the focused cluster come first, then its sub-clusters level by level (the deepest last), the most connected first within a level; nodes off screen don't take a slot. |
 
 **`dag`**: a tree layout instead of clusters.
 
@@ -287,17 +287,18 @@ Defaults: cyan, purple, amber, pink, green, orange, blue, red, teal, indigo.
 
 | Key | Default | What it does |
 | --- | --- | --- |
-| `charge` | `-800` | How hard every node pushes every other node away. More negative = everything further apart. |
+| `charge` | `-600` | How hard every node pushes every other node away. More negative = everything further apart. |
+| `chargeRange` | `300` | How far the repulsion reaches. Short range spreads the nodes of a cluster without pushing whole clusters apart; `0` = no limit (clusters drift further apart). |
 | `clusterGravity.alpha` | `0.08` | How hard nodes are pulled back toward their cluster. |
-| `clusterGravity.stopRadiusBase` / `stopRadiusScale` | `150` / `26` | Inside `base + √nodes × scale` of the cluster centre the pull stops, so nodes move freely. |
-| `clusterSpacing.base` / `perSqrtNode` | `40` / `6` | No two nodes of a cluster closer than `base + √nodes × perSqrtNode`: 63 for a 15-node cluster, 86 for 60 nodes. Raise these when labels pile up. |
+| `clusterGravity.stopRadiusBase` / `stopRadiusScale` | `150` / `34` | Inside `base + √nodes × scale` of the cluster centre the pull stops, so nodes move freely. |
+| `clusterSpacing.base` / `perSqrtNode` | `50` / `16` | No two nodes of a cluster closer than `base + √nodes × perSqrtNode`: 112 for a 15-node cluster, 174 for 60 nodes, so bigger clusters spread more. Raise these when labels pile up. |
 | `clusterSpacing.strength` | `0.6` | How hard overlapping nodes are pushed apart. `0` turns the spacing off. |
-| `links.distance.internal` | `170` | Link length inside a cluster. |
-| `links.distance.l2Sibling` / `l1Sibling` | `200` / `310` | Between clusters sharing a level-2 / level-1 parent. |
-| `links.distance.external` | `480` | Between unrelated clusters. |
+| `links.distance.internal` | `220` | Link length inside a cluster. |
+| `links.distance.l2Sibling` / `l1Sibling` | `200` / `300` | Between clusters sharing a level-2 / level-1 parent. |
+| `links.distance.external` | `440` | Between unrelated clusters. |
 | `links.strength.internal` / `l1Sibling` / `external` | `0.15` / `0.09` / `0.01` | How hard those links pull (0..1). |
-| `orbits.base."1"` … `"10"` | `160`, `105`, `65`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
-| `orbits.scale."1"` … `"10"` | `30`, `18`, `14`, … | |
+| `orbits.base."1"` … `"10"` | `110`, `80`, `55`, … | How far a cluster of that level sits from its parent: `base + √nodes × scale`. Lower = clusters closer together. |
+| `orbits.scale."1"` … `"10"` | `45`, `26`, `18`, … | |
 
 ### Examples
 
@@ -316,8 +317,8 @@ Big project, labels piling up:
 ```json
 {
   "physics": {
-    "clusterSpacing": { "base": 60, "perSqrtNode": 10 },
-    "links": { "distance": { "internal": 220 } }
+    "clusterSpacing": { "base": 70, "perSqrtNode": 22 },
+    "links": { "distance": { "internal": 280 } }
   },
   "labels": { "maxPills": 25 }
 }
@@ -328,7 +329,7 @@ Calmer graph for a screen share:
 ```json
 {
   "particles": { "idleCount": 0, "highlightedCount": 2 },
-  "linkOpacities": { "idle": 0.25 }
+  "linkOpacities": { "idle": 0.1 }
 }
 ```
 
@@ -448,6 +449,12 @@ python3 -m unittest discover tests    # loader and config tests
 npm run build                         # → dist/knowledge-graph/browser
 ```
 
+To look at the viewer's own code, open the knowledge JARVIS wrote for this repo:
+
+```bash
+./run.sh -k .agents/knowledge
+```
+
 When you change a default in `src/core/default-style.json`, regenerate the example file (a test
 fails until you do):
 
@@ -467,6 +474,7 @@ fails until you do):
 | Changes to the viewer don't show up | The server reuses the old client build: run once with `--rebuild-client`. |
 | The graph is squeezed into a ball | It was loaded in a background tab, where the browser pauses the layout. Press F5 with the tab visible. |
 | Labels pile up in big clusters | Raise `physics.clusterSpacing.base` / `perSqrtNode`, or lower `labels.maxPills` ([section 5](#5-configure-it)). |
+| A big cluster shows only some labels | That's `labels.maxPills`: the top of the cluster gets labels first. Raise it to see more. |
 | Config changes don't apply | Check the terminal for a config error; a value you changed in the style panel overrides the file (press **RESET ALL**). |
 | `[Aviso] Ficheiro markdown não encontrado` | That file has no doc in `docs/`. The node still shows, without the doc sections. |
 | Most nodes sit in `CORE` | Files at the top of the tree land there. Try `-r` with the folder that holds the real subsystems. |

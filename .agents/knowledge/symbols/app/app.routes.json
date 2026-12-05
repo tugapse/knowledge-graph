@@ -1,0 +1,19 @@
+{
+  "source_path": "/app/app.routes.ts",
+  "symbols": [
+    {
+      "id": "app/app.routes.ts#routes",
+      "label": "Constant",
+      "name": "routes",
+      "parent": "",
+      "signature": "export const routes: Routes = [];",
+      "description": "Defines the application's routing structure as an array conforming to the Angular Routes type. It is currently initialized as an empty array, serving as the central configuration point for URL mapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "component": {
+    "name": "appConfig",
+    "source_path": "/app/app.config.ts",
+    "doc_path": "/app/app.config.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the core configuration object, `appConfig`, which bootstraps the Angular application. It aggregates necessary providers, including global error listeners, the application router, and the HTTP client services. It acts as the central dependency injection configuration point for the entire application lifecycle."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.config.ts#appConfig",
+      "label": "Variable",
+      "name": "appConfig",
+      "signature": "export const appConfig: ApplicationConfig = { ... }"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.config.ts",
+      "target": "/app/app.routes.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/router",
+      "@angular/common/http"
+    ],
+    "has_side_effects": false
+  }
+}

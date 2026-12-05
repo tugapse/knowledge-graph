@@ -157,6 +157,8 @@ export interface GraphConfig {
       };
     };
     charge: number;
+    /** How far the repulsion reaches (0 = everywhere). Short range spreads nodes without pushing clusters apart. */
+    chargeRange: number;
   };
   camera: {
     badgeYOffset: Record<number, number>;

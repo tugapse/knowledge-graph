@@ -1,0 +1,19 @@
+{
+  "source_path": "/core/graph.config.ts",
+  "symbols": [
+    {
+      "id": "/core/graph.config.ts#DEFAULT_GRAPH_CONFIG",
+      "label": "Constant",
+      "name": "DEFAULT_GRAPH_CONFIG",
+      "parent": "",
+      "signature": "export const DEFAULT_GRAPH_CONFIG: Pick<GraphConfig, 'camera'> = { ... }",
+      "description": "Provides a baseline configuration object containing default camera settings for graph visualization. It hardcodes specific numerical values for camera positioning and scaling based on cluster index (1 through 10).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

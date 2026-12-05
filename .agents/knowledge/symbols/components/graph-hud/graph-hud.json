@@ -1,0 +1,320 @@
+{
+  "source_path": "/components/graph-hud/graph-hud.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-hud/graph-hud.ts#DEFAULT_HUD_TITLE",
+      "label": "Constant",
+      "name": "DEFAULT_HUD_TITLE",
+      "parent": "",
+      "signature": "export const DEFAULT_HUD_TITLE = 'KNOWLEDGE GRAPH // EXPLORER';",
+      "description": "A constant string used as the default title for the Knowledge Graph HUD component when no specific title is provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ProjectedBadge",
+      "label": "Type",
+      "name": "ProjectedBadge",
+      "parent": "",
+      "signature": "interface ProjectedBadge { id: string; name: string; shortName: string; count: number; level: number; x: number; y: number; opacity: number; scale: number; borderColor: string; color: string; textShadow: string; fontSize: string; }",
+      "description": "Defines the structure for a badge projected onto the 2D screen space, containing positional, visual, and contextual data for a cluster.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ProjectedPill",
+      "label": "Type",
+      "name": "ProjectedPill",
+      "parent": "",
+      "signature": "interface ProjectedPill { id: string; name: string; x: number; y: number; isTarget: boolean; opacity: number; scale: number; }",
+      "description": "Defines the structure for a pill projected onto the 2D screen space, representing an individual node.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent",
+      "label": "Class",
+      "name": "GraphHudComponent",
+      "parent": "",
+      "signature": "export class GraphHudComponent implements OnInit, OnDestroy",
+      "description": "Manages the Heads-Up Display (HUD) elements overlaid onto the knowledge graph visualization. It subscribes to graph state changes and runs a continuous projection loop to render contextual information like cluster badges and node pills.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state variables (visibleBadges, visiblePills, etc.) and calls cdr.detectChanges() to update the view.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.displayTitle",
+      "label": "Property",
+      "name": "GraphHudComponent.displayTitle",
+      "parent": "GraphHudComponent",
+      "signature": "get displayTitle(): string",
+      "description": "Returns the component's title. It uses the provided input title if available and trimmed; otherwise, it falls back to the globally defined DEFAULT_HUD_TITLE.",
+      "params": {},
+      "returns": "the component's title string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.visibleBadges",
+      "label": "Property",
+      "name": "GraphHudComponent.visibleBadges",
+      "parent": "GraphHudComponent",
+      "signature": "visibleBadges: ProjectedBadge[] = [];",
+      "description": "Holds the array of ProjectedBadge objects that are currently calculated and visible for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.visiblePills",
+      "label": "Property",
+      "name": "GraphHudComponent.visiblePills",
+      "parent": "GraphHudComponent",
+      "signature": "visiblePills: ProjectedPill[] = [];",
+      "description": "Holds the array of ProjectedPill objects that are currently calculated and visible for rendering.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.switchTab",
+      "label": "Method",
+      "name": "GraphHudComponent.switchTab",
+      "parent": "GraphHudComponent",
+      "signature": "switchTab(tabId: string): void",
+      "description": "Changes the active tab identifier within the HUD panel by setting the internal activeTab state. It then triggers a change detection check to reflect the UI change.",
+      "params": {
+        "tabId": "The identifier of the tab to switch to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal activeTab state and calls cdr.markForCheck()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.toggleInspectorPanel",
+      "label": "Method",
+      "name": "GraphHudComponent.toggleInspectorPanel",
+      "parent": "GraphHudComponent",
+      "signature": "toggleInspectorPanel(): void",
+      "description": "Toggles the visibility state of the inspector panel by flipping the isInspectorCollapsed flag. It then triggers a change detection check.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal isInspectorCollapsed state and calls cdr.markForCheck()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onSearchInput",
+      "label": "Method",
+      "name": "GraphHudComponent.onSearchInput",
+      "parent": "GraphHudComponent",
+      "signature": "onSearchInput(event: Event): void",
+      "description": "Processes user input from a search field event. It extracts the query, filters the component's nodes based on whether the query matches the node's ID, name, group, or subsystem, and updates the search matching nodes set in the state service.",
+      "params": {
+        "event": "The DOM event from the search input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads the input value from the event target and calls state.setSearchMatchingNodes()",
+      "calls": [
+        "GraphStateService.setSearchMatchingNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.resetCamera",
+      "label": "Method",
+      "name": "GraphHudComponent.resetCamera",
+      "parent": "GraphHudComponent",
+      "signature": "resetCamera(): void",
+      "description": "Resets the camera view by calling the resetCamera method on the provided viewport component, provided the viewport dependency is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphViewportComponent.resetCamera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.goBackInspectorSelection",
+      "label": "Method",
+      "name": "GraphHudComponent.goBackInspectorSelection",
+      "parent": "GraphHudComponent",
+      "signature": "goBackInspectorSelection(): void",
+      "description": "Clears the currently selected node within the graph state by calling the selectNode method on the state service with a null value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStateService.selectNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.ngOnInit",
+      "label": "Method",
+      "name": "GraphHudComponent.ngOnInit",
+      "parent": "GraphHudComponent",
+      "signature": "ngOnInit(): void",
+      "description": "Initializes the component by subscribing to several observable streams from the GraphStateService, including cluster groups, graph data, focused node, focused cluster, highlight nodes, search matching nodes, and selection intensity. After subscribing, it starts the continuous projection loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state observables and calls startProjectionLoop()",
+      "calls": [
+        "GraphStateService.clusterGroups$",
+        "GraphStateService.graphData$",
+        "GraphStateService.focusedNode$",
+        "GraphStateService.focusedCluster$",
+        "GraphStateService.highlightNodes$",
+        "GraphStateService.searchMatchingNodes$",
+        "GraphStateService.selectionIntensity$",
+        "GraphHudComponent.startProjectionLoop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "GraphHudComponent.ngOnDestroy",
+      "parent": "GraphHudComponent",
+      "signature": "ngOnDestroy(): void",
+      "description": "Cleans up resources when the component is destroyed. It unsubscribes from all state subscriptions and cancels the ongoing animation frame request.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from subscriptions and calls cancelAnimationFrame()",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.trackById",
+      "label": "Method",
+      "name": "GraphHudComponent.trackById",
+      "parent": "GraphHudComponent",
+      "signature": "trackById(_: number, item: { id: string }): string",
+      "description": "A tracking function used by Angular's change detection mechanism to uniquely identify items based on their ID.",
+      "params": {
+        "_": "The index number (unused)",
+        "item": "An object containing an 'id' string"
+      },
+      "returns": "the item's ID string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onClusterClick",
+      "label": "Method",
+      "name": "GraphHudComponent.onClusterClick",
+      "parent": "GraphHudComponent",
+      "signature": "onClusterClick(clusterName: string, event: MouseEvent): void",
+      "description": "Handles a click event on a cluster element. It stops event propagation and instructs the state service to select the specified cluster, using configuration values for offset and distance.",
+      "params": {
+        "clusterName": "The name of the cluster that was clicked",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops event propagation and calls state.selectCluster()",
+      "calls": [
+        "GraphStateService.selectCluster"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onNodeClick",
+      "label": "Method",
+      "name": "GraphHudComponent.onNodeClick",
+      "parent": "GraphHudComponent",
+      "signature": "onNodeClick(nodeId: string, event: MouseEvent): void",
+      "description": "Handles a click event on an individual node. It stops event propagation, finds the corresponding node in the component's node list, and instructs the state service to select that node.",
+      "params": {
+        "nodeId": "The ID of the node that was clicked",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Stops event propagation and calls state.selectNode()",
+      "calls": [
+        "GraphStateService.selectNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.startProjectionLoop",
+      "label": "Method",
+      "name": "GraphHudComponent.startProjectionLoop",
+      "parent": "GraphHudComponent",
+      "signature": "private startProjectionLoop(): void",
+      "description": "Initiates the continuous rendering loop by running the projection logic outside of Angular's zone using requestAnimationFrame. It sets up a recursive callback to continuously call updateProjections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Registers a callback with requestAnimationFrame, initiating continuous rendering",
+      "calls": [
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.updateProjections",
+      "label": "Method",
+      "name": "GraphHudComponent.updateProjections",
+      "parent": "GraphHudComponent",
+      "signature": "private updateProjections(): void",
+      "description": "Calculates and updates the visual projections (badges and pills) based on the current graph state. It determines visibility and opacity for badges based on focused nodes or clusters, and calculates pill positions and opacities based on active highlighting sets or focus.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates this.visibleBadges and this.visiblePills, and calls cdr.detectChanges() to update the view.",
+      "calls": [
+        "GraphViewportComponent.getScreenCoords",
+        "GraphStyleService.style.labels.activeOpacity",
+        "GraphStyleService.style.labels.childOpacity",
+        "GraphStyleService.style.labels.fadedOpacity",
+        "GraphStyleService.style.labels.activeScale",
+        "GraphStyleService.style.labels.badgeFontSize",
+        "GraphStyleService.levelColor",
+        "GraphStateService.highlightNodes$.size",
+        "GraphStateService.searchMatchingNodes$.size",
+        "GraphStateService.focusedNode",
+        "GraphStateService.focusedCluster",
+        "GraphStateService.clusterGroups",
+        "GraphStateService.nodes",
+        "GraphStateService.selectionIntensity"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

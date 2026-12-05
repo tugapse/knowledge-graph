@@ -7,7 +7,7 @@
 A small 3D viewer for the project knowledge that [JARVIS AI](https://github.com/tugapse/ai) generates.
 Point it at the knowledge, fly around your codebase, click things.
 
-**[Live demo](https://tugapse.github.io/knowledge-graph/)**: the viewer running on the JARVIS codebase's own knowledge, no install needed.
+**[Live demo](https://tugapse.github.io/knowledge-graph/)**: the viewer running on its own code (this repo's knowledge, written by JARVIS), no install needed.
 
 ![The whole JARVIS codebase as a 3D graph, with subsystem badges floating over the scene](docs/screenshots/overview.jpg)
 
@@ -167,6 +167,7 @@ src/services/      state, hierarchy and style services
 src/core/          models, default style (default-style.json), doc parsing, client-side normalization
 tests/             Python tests for the loader and the config file
 docs/              the live demo: a built viewer + data.json (GitHub Pages)
+.agents/knowledge/ this repo's own knowledge, written by JARVIS (./run.sh -k .agents/knowledge)
 graph-config.example.json   every viewer setting with its default
 public/data.json   sample data for the dev server
 ```

@@ -1,0 +1,66 @@
+{
+  "component": {
+    "name": "GraphSearchComponent",
+    "source_path": "/components/graph-search/graph-search.ts",
+    "doc_path": "/components/graph-search/graph-search.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component implements the primary search interface for the knowledge graph, allowing users to query data by traversing nodes and calculating relevance scores. It orchestrates the search process by consuming graph data from GraphStateService and utilizing GraphHierarchyService for visual styling. The scoring logic prioritizes exact matches across node names, symbols, and structured metadata fields like summary and question, presenting results in a ranked, navigable list."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-search/graph-search.ts#SearchResult",
+      "label": "Interface",
+      "name": "SearchResult",
+      "signature": "export interface SearchResult {"
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#highlight",
+      "label": "Function",
+      "name": "highlight",
+      "signature": "export function highlight(text: string, q: string): TextPart[]"
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#highlightWords",
+      "label": "Function",
+      "name": "highlightWords",
+      "signature": "export function highlightWords(text: string, q: string): TextPart[]"
+    },
+    {
+      "id": "/components/graph-search/graph-search.ts#GraphSearchComponent",
+      "label": "Class",
+      "name": "GraphSearchComponent",
+      "signature": "@Component({ ... }) export class GraphSearchComponent implements OnInit, OnDestroy"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-search/graph-search.ts",
+      "target": "/services/graph-state.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-search/graph-search.ts",
+      "target": "/services/graph-hierarchy.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-search/graph-search.ts",
+      "target": "/core/graph.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-search/graph-search.ts",
+      "target": "/core/doc-sections.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

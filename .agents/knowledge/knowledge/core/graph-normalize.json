@@ -1,0 +1,72 @@
+{
+  "component": {
+    "name": "graph-normalize",
+    "source_path": "/core/graph-normalize.ts",
+    "doc_path": "/core/graph-normalize.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service component is responsible for post-processing raw graph data to ensure structural integrity and consistency. It performs critical operations such as merging duplicate nodes generated during loading, inferring missing documentation links based on 'Not here' sections, and sanitizing the final set of relationships. It mutates the input GraphData object to produce a clean, navigable graph representation suitable for downstream consumption."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/graph-normalize.ts#DOC_RELATION",
+      "label": "Constant",
+      "name": "DOC_RELATION",
+      "signature": "string"
+    },
+    {
+      "id": "/core/graph-normalize.ts#NormalizeReport",
+      "label": "Interface",
+      "name": "NormalizeReport",
+      "signature": "interface NormalizeReport { mergedDuplicates: number; addedDocLinks: number; unresolvedDocRefs: string[]; }"
+    },
+    {
+      "id": "/core/graph-normalize.ts#normalizeRef",
+      "label": "Function",
+      "name": "normalizeRef",
+      "signature": "function normalizeRef(ref: string): string"
+    },
+    {
+      "id": "/core/graph-normalize.ts#createNodeResolver",
+      "label": "Function",
+      "name": "createNodeResolver",
+      "signature": "export function createNodeResolver(nodes: GraphNode[]): (label: string, href: string) => GraphNode | null"
+    },
+    {
+      "id": "/core/graph-normalize.ts#refSegments",
+      "label": "Function",
+      "name": "refSegments",
+      "signature": "export function refSegments(href: string): string[]"
+    },
+    {
+      "id": "/core/graph-normalize.ts#normalizeGraphData",
+      "label": "Function",
+      "name": "normalizeGraphData",
+      "signature": "export function normalizeGraphData(data: GraphData): NormalizeReport"
+    },
+    {
+      "id": "/core/graph-normalize.ts#countConnections",
+      "label": "Function",
+      "name": "countConnections",
+      "signature": "export function countConnections(data: GraphData): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/graph-normalize.ts",
+      "target": "/core/graph.model.md",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/graph-normalize.ts",
+      "target": "/core/doc-sections.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": true
+  }
+}

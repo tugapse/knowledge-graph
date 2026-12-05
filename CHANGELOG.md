@@ -7,6 +7,8 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-05
+
 ### Changed
 
 - **New JARVIS knowledge format** (breaking): the viewer now reads the folder JARVIS writes per
@@ -21,13 +23,19 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - Doc-inferred links are now `see` links from the docs' "Not here" section (they were `uses` links
   from "**Internal:**").
 - A top folder shared by every file (e.g. `ai/`) no longer becomes a cluster of its own.
-- Layout defaults: nodes a bit further apart (longer in-cluster links, wider stop radius) and
-  clusters a bit closer together (smaller orbits, shorter links between clusters); clusters are
-  framed from slightly further away.
+- Idle links (nothing selected) are dimmer, 0.2 instead of 0.5, so dense graphs don't turn into a
+  hairball; the selection's links still light up fully.
+- Layout defaults: nodes inside a cluster about 50% further apart, bigger clusters spread more
+  (spacing grows with √nodes), and clusters sit closer together: smaller orbits that grow with the
+  cluster's size, shorter links between clusters, and a repulsion that only reaches nearby nodes
+  (new `physics.chargeRange`, 300; `0` = no limit) so it no longer pushes whole clusters apart.
+  Clusters are framed from slightly further away.
 - The style panel now saves only what differs from the defaults, so later default or config file
   changes still reach settings you never touched.
 - Component names no longer show a file extension when the knowledge includes one.
-- The live demo (`docs/`) and the dev sample data (`public/data.json`) now use the JARVIS codebase's knowledge.
+- This repo's own knowledge, regenerated in the new format, lives in `.agents/knowledge/` (it was
+  `_knowledge/` + `_docs/`): `./run.sh -k .agents/knowledge` shows the viewer's own code. The live
+  demo (`docs/`) and the dev sample data (`public/data.json`) are built from it.
 
 ### Added
 
@@ -58,6 +66,11 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ### Fixed
 
+- Faster first layout: nodes start near their cluster instead of all at the origin, so there is no
+  big initial explosion, and the simulation cools down in about half the time.
+- Focusing a cluster (or a node, or a search) with more nodes than `labels.maxPills` no longer hides
+  every label: up to `maxPills` are shown, the cluster's own nodes first, then its sub-clusters level
+  by level, the most connected first; nodes off screen don't take a slot.
 - Clicking a cluster badge now frames the cluster in the free space left of the inspector, like
   selecting a node does, instead of the screen centre (where the panel covered it).
 
@@ -104,7 +117,8 @@ First release of the Angular/TypeScript app.
 
 - The Python runner now drives the Angular production build.
 
-[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/tugapse/knowledge-graph/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tugapse/knowledge-graph/compare/589183b...v1.1.0
 [1.0.0]: https://github.com/tugapse/knowledge-graph/tree/589183b
