@@ -6,158 +6,158 @@
     "type": "controller"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the primary visualization layer, responsible for rendering an interactive, physics-simulated graph using the 3d-force-graph library. It manages the lifecycle of the graph instance, handling initialization, state updates, and rendering transitions via fading mechanisms. It consumes data and styling configurations from GraphStateService, GraphStyleService, and GraphHierarchyService to dynamically control node appearance, link properties, and physics simulation parameters."
+    "semantic_summary": "This component serves as the primary visualization layer, responsible for rendering an interactive 3D graph using the 3d-force-graph library. It translates abstract graph data (nodes and links) into a dynamic, physics-simulated 3D scene. It manages visual state transitions, camera control, and applies complex styling based on configuration from GraphStyleService and data from GraphStateService. It handles rendering loops using requestAnimationFrame and manages interactions with the DOM canvas."
   },
   "graph_nodes": [
     {
       "id": "/components/graph-viewport/graph-viewport.ts#GraphViewportComponent",
       "label": "Class",
       "name": "GraphViewportComponent",
-      "signature": ""
+      "signature": "class GraphViewportComponent implements OnInit, OnDestroy"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#getNodeId",
       "label": "Function",
       "name": "getNodeId",
-      "signature": "getNodeId(target: string | GraphNode): string"
+      "signature": "const getNodeId = (target: string | GraphNode): string => { ... }"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#rgba",
       "label": "Function",
       "name": "rgba",
-      "signature": "rgba(c: { r: number; g: number; b: number }, a: number): Rgba"
+      "signature": "const rgba = (c: { r: number; g: number; b: number }, a: number): Rgba => ({ ... })"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#parseRgbList",
       "label": "Function",
       "name": "parseRgbList",
-      "signature": "parseRgbList(rgb: string, a: number): Rgba"
+      "signature": "const parseRgbList = (rgb: string, a: number): Rgba => { ... }"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#lerp",
       "label": "Function",
       "name": "lerp",
-      "signature": "lerp(a: number, b: number, t: number): number"
+      "signature": "const lerp = (a: number, b: number, t: number) => a + (b - a) * t"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#lerpRgba",
       "label": "Function",
       "name": "lerpRgba",
-      "signature": "lerpRgba(a: Rgba, b: Rgba, t: number): Rgba"
+      "signature": "const lerpRgba = (a: Rgba, b: Rgba, t: number): Rgba => ({ ... })"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#toCss",
       "label": "Function",
       "name": "toCss",
-      "signature": "toCss(c: Rgba): string"
+      "signature": "const toCss = (c: Rgba) => `rgba(${Math.round(c.r)}, ${Math.round(c.g)}, ${Math.round(c.b)}, ${c.a.toFixed(3)})`"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#easeInOut",
       "label": "Function",
       "name": "easeInOut",
-      "signature": "easeInOut(t: number): number"
+      "signature": "const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2)"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#initGraphInstance",
       "label": "Method",
       "name": "initGraphInstance",
-      "signature": ""
+      "signature": "private initGraphInstance(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#bindStateStreams",
       "label": "Method",
       "name": "bindStateStreams",
-      "signature": ""
-    },
-    {
-      "id": "/components/graph-viewport/graph-viewport.ts#ngOnInit",
-      "label": "Method",
-      "name": "ngOnInit",
-      "signature": ""
+      "signature": "private bindStateStreams(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#ngOnDestroy",
       "label": "Method",
       "name": "ngOnDestroy",
-      "signature": ""
+      "signature": "ngOnDestroy(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#resetCamera",
       "label": "Method",
       "name": "resetCamera",
-      "signature": "resetCamera(): void"
+      "signature": "public resetCamera(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#getScreenCoords",
       "label": "Method",
       "name": "getScreenCoords",
-      "signature": "getScreenCoords(x: number, y: number, z: number): { x: number; y: number } | null"
+      "signature": "public getScreenCoords(x: number, y: number, z: number): { x: number; y: number } | null"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#offsetForInspector",
       "label": "Method",
       "name": "offsetForInspector",
-      "signature": "offsetForInspector(pos: Vec3, lookAt: Vec3): { pos: Vec3; lookAt: Vec3 }"
+      "signature": "private offsetForInspector(pos: Vec3, lookAt: Vec3): { pos: Vec3; lookAt: Vec3 }"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#layoutKey",
       "label": "Method",
       "name": "layoutKey",
-      "signature": "layoutKey(style: GraphStyleConfig): string"
+      "signature": "private layoutKey(style: GraphStyleConfig): string"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#scheduleLayoutRebuild",
       "label": "Method",
       "name": "scheduleLayoutRebuild",
-      "signature": ""
+      "signature": "private scheduleLayoutRebuild(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#refreshVisualState",
       "label": "Method",
       "name": "refreshVisualState",
-      "signature": ""
+      "signature": "private refreshVisualState(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#retargetFades",
       "label": "Method",
       "name": "retargetFades",
-      "signature": ""
+      "signature": "private retargetFades(): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#fadeStep",
       "label": "Method",
       "name": "fadeStep",
-      "signature": ""
+      "signature": "private fadeStep = (): void => { ... }"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#calculateNodeColor",
       "label": "Method",
       "name": "calculateNodeColor",
-      "signature": "calculateNodeColor(node: GraphNode): Rgba"
+      "signature": "private calculateNodeColor(node: GraphNode): Rgba"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#calculateLinkColor",
       "label": "Method",
       "name": "calculateLinkColor",
-      "signature": "calculateLinkColor(link: GraphLink): Rgba"
+      "signature": "private calculateLinkColor(link: GraphLink): Rgba"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#calculateLinkWidth",
       "label": "Method",
       "name": "calculateLinkWidth",
-      "signature": "calculateLinkWidth(link: GraphLink): number"
+      "signature": "private calculateLinkWidth(link: GraphLink): number"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#clusterSpacingForce",
       "label": "Method",
       "name": "clusterSpacingForce",
-      "signature": "clusterSpacingForce(spacing: GraphStyleConfig['physics']['clusterSpacing']): (alpha: number) => void"
+      "signature": "private clusterSpacingForce(spacing: GraphStyleConfig['physics']['clusterSpacing']): (alpha: number) => void"
+    },
+    {
+      "id": "/components/graph-viewport/graph-viewport.ts#seedPositions",
+      "label": "Method",
+      "name": "seedPositions",
+      "signature": "private seedPositions(nodes: GraphNode[]): void"
     },
     {
       "id": "/components/graph-viewport/graph-viewport.ts#applyPhysicsSettings",
       "label": "Method",
       "name": "applyPhysicsSettings",
-      "signature": ""
+      "signature": "public applyPhysicsSettings(): void"
     }
   ],
   "graph_edges": [
@@ -183,20 +183,21 @@
     },
     {
       "source": "/components/graph-viewport/graph-viewport.ts",
-      "target": "/components/graph-viewport/graph-hud/graph-hud.md",
+      "target": "/components/graph-viewport/graph-hud/graph-hud.ts",
       "relation": "imports"
     },
     {
       "source": "/components/graph-viewport/graph-viewport.ts",
-      "target": "/components/graph-viewport/graph-style-panel/graph-style-panel.md",
+      "target": "/components/graph-viewport/graph-style-panel/graph-style-panel.ts",
       "relation": "imports"
     }
   ],
   "metadata": {
     "environment_variables": [],
     "external_dependencies": [
+      "rxjs",
       "3d-force-graph",
-      "rxjs"
+      "@angular/core"
     ],
     "has_side_effects": true
   }

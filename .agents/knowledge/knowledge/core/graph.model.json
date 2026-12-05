@@ -6,7 +6,8 @@
     "type": "model"
   },
   "vector_memory": {
-    "semantic_summary": "This component serves as the canonical data contract defining all structures necessary for representing a knowledge graph within the application. It defines interfaces for nodes (GraphNode), links (GraphLink), and the overall configuration (GraphConfig) required for visualization. It ensures data consistency by strictly typing elements like color maps and symbol metadata, acting as the foundational schema for graph rendering services."
+    "semantic_summary": "This component serves as the definitive data modeling layer for a graph visualization system, defining all necessary TypeScript interfaces and types. It establishes strict data contracts for graph elements such as GraphNode, GraphLink, and the overall GraphData structure. Furthermore, it encapsulates complex configuration parameters within GraphConfig, covering physics simulation, color schemes, and camera controls for rendering.",
+    "semantic_summary": "This component serves as the definitive data modeling layer for a graph visualization system, defining all necessary TypeScript interfaces and types. It establishes strict data contracts for graph elements such as GraphNode, GraphLink, and the overall GraphData structure. Furthermore, it encapsulates complex configuration parameters within GraphConfig, covering physics simulation, color schemes, and camera controls for rendering."
   },
   "graph_nodes": [
     {
@@ -73,8 +74,8 @@
   "graph_edges": [
     {
       "source": "/core/graph.model.ts",
-      "target": "/core/graph.model.json",
-      "relation": "imports"
+      "target": "/core/graph.model.md",
+      "relation": "depends_on"
     }
   ],
   "metadata": {

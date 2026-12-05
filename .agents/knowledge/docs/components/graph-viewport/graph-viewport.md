@@ -3,25 +3,25 @@
 | :--- | :--- |
 | GraphViewportComponent | /components/graph-viewport/graph-viewport.ts |
 
-This component is responsible for rendering the interactive, physics-simulated graph visualization within the application. It encapsulates the logic for initializing and managing the `3d-force-graph` instance, handling node and link rendering based on complex styling rules, and managing the visual transitions (fades) when the graph state changes. Its primary responsibility is to provide a dynamic, visually rich representation of the underlying graph data.
+This component is responsible for rendering and managing the interactive 3D visualization of the application's graph data using the `3d-force-graph` library. Its primary responsibility is to translate the abstract graph model (nodes and links) into a dynamic, visually rich, and physics-simulated 3D scene, allowing users to interact with the data structure.
 
-It functions as the primary visualization layer within the application architecture. It consumes state and styling information from services like [GraphStateService](/services/graph-state.service.md) and [GraphStyleService](/services/graph-style.service.md), and utilizes structural data from [GraphHierarchyService](/services/graph-hierarchy.service.md) to determine visual properties. It also hosts child components like [GraphHudComponent](/components/graph-viewport/graph-hud/graph-hud.md) and [GraphStylePanelComponent](/components/graph-viewport/graph-style-panel/graph-style-panel.md).
+It serves as the primary visualization layer within the application's architecture. It consumes state and style configurations from services like [GraphStateService](/services/graph-state.service.md) and [GraphStyleService](/services/graph-style.service.md), and utilizes [GraphHierarchyService](/services/graph-hierarchy.service.md) to determine visual properties like coloring and clustering. It also hosts sub-components like [GraphHudComponent](/components/graph-viewport/graph-hud/graph-hud.md) and [GraphStylePanelComponent](/components/graph-viewport/graph-style-panel/graph-style-panel.md) for UI integration.
 
 ## 2. Public API & Interfaces
 | Entity | Type | Description |
 | :--- | :--- | :--- |
-| `resetCamera()` | Method | Resets the 3D camera position to a predefined default view. |
-| `getScreenCoords(x: number, y: number, z: number)` | Method | Converts 3D world coordinates to 2D screen coordinates using the current graph instance. |
+| `resetCamera()` | Method | Resets the camera position of the 3D graph instance to a default view. |
+| `getScreenCoords(x: number, y: number, z: number)` | Method | Calculates the 2D screen coordinates corresponding to a given 3D world coordinate. |
 
 ## 3. Implementation Details & Side Effects
-- **Core Logic:** The component initializes the `ForceGraph3D` instance in `ngOnInit`, running physics simulations and binding various visual properties (node color, link width, etc.) to reactive streams from the state and style services. Visual updates are managed via a fading mechanism (`retargetFades` and `fadeStep`) which smoothly transitions nodes and links between their current and target visual states over a fixed duration (`FADE_MS`). Physics forces, including custom `clusterSpacingForce`, are dynamically applied based on the current configuration from `GraphStyleConfig`.
-- **Side Effects:** Interacts heavily with the DOM via `ElementRef` to host the canvas and uses `requestAnimationFrame` for rendering updates. It manipulates the internal state of the `graphInstance` (a third-party library object) and interacts with the browser's `window` object for DOM queries (e.g., in `offsetForInspector`).
-- **Error Handling:** The component handles the destruction of the graph instance in `ngOnDestroy` by calling its internal destructor. It uses `NgZone` to ensure that DOM manipulation and animation loops run outside of Angular's change detection cycle where appropriate.
+- **Core Logic:** The component initializes the `ForceGraph3D` instance in `ngOnInit`, running physics simulations and rendering based on state streams. It manages visual transitions (fades) for nodes and links using `requestAnimationFrame` to smoothly transition between different visual states (e.g., selection, highlighting) defined by the application state. Physics settings (like cluster gravity or DAG mode) are dynamically applied based on the current `GraphStyleConfig`.
+- **Side Effects:** Interacts heavily with the DOM via `@ViewChild` to access the canvas element. It uses `requestAnimationFrame` for rendering updates and relies on Angular's `NgZone` to manage interactions between the rendering loop (outside Angular zone) and state updates (inside Angular zone).
+- **Error Handling:** The component handles the destruction of the graph instance in `ngOnDestroy` by calling its internal destructor (`this.graphInstance._destructor?.()`) and cancels any active animation frames.
 
 ## 4. Dependencies & Configuration
 **Environment & Configuration:**
 - No environment variables or external configurations required.
 
 **Module Dependencies:**
-- **Standard/External:** `3d-force-graph`, `rxjs`
+- **Standard/External:** `rxjs`, `3d-force-graph`, `@angular/core`
 - **Internal:** [GraphStateService](/services/graph-state.service.md), [GraphHierarchyService](/services/graph-hierarchy.service.md), [GraphStyleService](/services/graph-style.service.md), [GraphNode](/core/graph.model.md), [GraphLink](/core/graph.model.md), [GraphHudComponent](/components/graph-viewport/graph-hud/graph-hud.md), [GraphStylePanelComponent](/components/graph-viewport/graph-style-panel/graph-style-panel.md)
