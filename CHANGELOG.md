@@ -33,9 +33,9 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 - The style panel now saves only what differs from the defaults, so later default or config file
   changes still reach settings you never touched.
 - Component names no longer show a file extension when the knowledge includes one.
-- The live demo (`docs/`) and the dev sample data (`public/data.json`) now use the JARVIS codebase's knowledge.
 - This repo's own knowledge, regenerated in the new format, lives in `.agents/knowledge/` (it was
-  `_knowledge/` + `_docs/`): `./run.sh -k .agents/knowledge` shows the viewer's own code.
+  `_knowledge/` + `_docs/`): `./run.sh -k .agents/knowledge` shows the viewer's own code. The live
+  demo (`docs/`) and the dev sample data (`public/data.json`) are built from it.
 
 ### Added
 
