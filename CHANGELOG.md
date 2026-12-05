@@ -7,6 +7,12 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.0.1] - 2026-12-05
+
+### Added
+
+- VS Code workspace colour settings (`.vscode/settings.json`).
+
 ## [2.0.0] - 2026-12-05
 
 ### Changed
@@ -117,7 +123,8 @@ First release of the Angular/TypeScript app.
 
 - The Python runner now drives the Angular production build.
 
-[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.0.1...HEAD
+[2.0.1]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...v2.0.1
 [2.0.0]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/tugapse/knowledge-graph/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tugapse/knowledge-graph/compare/589183b...v1.1.0
