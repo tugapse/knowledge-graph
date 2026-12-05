@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "graph-search.spec.ts",
+    "source_path": "/components/graph-search/graph-search.spec.ts",
+    "doc_path": "/components/graph-search/graph-search.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a unit test suite for the GraphSearchComponent, verifying its basic instantiation within an isolated testing environment. It utilizes Angular's TestBed to configure the testing module, create a fixture, and assert that the component instance is successfully created. Its sole purpose is to validate the component's initialization logic without executing complex business rules."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#GraphSearchComponent",
+      "label": "Class",
+      "name": "GraphSearchComponent",
+      "signature": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "signature": "async () => {}"
+    },
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "() => {}"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-search/graph-search.spec.ts",
+      "target": "/components/graph-search/graph-search.spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core/testing"
+    ],
+    "has_side_effects": false
+  }
+}

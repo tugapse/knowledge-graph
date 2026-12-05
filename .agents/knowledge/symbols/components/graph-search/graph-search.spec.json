@@ -1,0 +1,57 @@
+{
+  "source_path": "/components/graph-search/graph-search.spec.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('GraphSearchComponent', () => { ... })",
+      "description": "Defines a test suite for the GraphSearchComponent, grouping related tests together.",
+      "params": {
+        "GraphSearchComponent": "The name of the component being tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Executes setup logic before each test case within the suite. It configures the Angular testing module, creates the component fixture, and waits for component stability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Configures the testing module and creates component instances.",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent",
+        "fixture.whenStable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-search/graph-search.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create', () => { ... })",
+      "description": "Defines an individual test case within the suite. This specific test asserts that the component instance is truthy upon creation.",
+      "params": {
+        "should create": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "expect"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

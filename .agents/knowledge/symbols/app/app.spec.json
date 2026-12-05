@@ -1,0 +1,55 @@
+{
+  "source_path": "/app/app.spec.ts",
+  "symbols": [
+    {
+      "id": "/app/app.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('AppComponent', () => { ... })",
+      "description": "Groups related tests for the AppComponent. It executes the provided setup and test functions within the scope of the 'AppComponent' suite.",
+      "params": {
+        "AppComponent": "The string name identifying the test suite."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Executes setup logic before each test case within the 'AppComponent' suite. It configures the testing module by importing AppComponent and providing HTTP testing services.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "configures the testing module environment",
+      "calls": [
+        "TestBed.configureTestingModule"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/app/app.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create the app', () => { ... })",
+      "description": "Defines a single test case within the 'AppComponent' suite. It creates an instance of AppComponent using TestBed and asserts that the instance is truthy.",
+      "params": {
+        "should create the app": "The string description of the test case."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "TestBed.createComponent"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

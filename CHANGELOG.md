@@ -7,6 +7,73 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-05
+
+### Changed
+
+- **New JARVIS knowledge format** (breaking): the viewer now reads the folder JARVIS writes per
+  project, with `knowledge/`, `symbols/` and `docs/` side by side. `-k` points at that folder (or at
+  its `knowledge/`), `-d` and the new `-s/--symbols` override where the docs and symbols come from.
+  The old format (`graph_nodes`, `## 1. Overview & Purpose`, `**Internal:**`) is no longer read.
+- **Inspector**: the SPECS tab is now OVERVIEW and shows the doc's purpose, "Look here to"
+  questions, contracts & pitfalls, configuration, "Not here", a side-effects flag and the symbol count.
+- **Smaller text**: the whole UI uses a type scale based on a 12px normal text size.
+- **Search** matches symbol names, "Look here to" questions, docs and symbol descriptions; prose
+  fields match word by word. Keywords are gone (the new format has none).
+- Doc-inferred links are now `see` links from the docs' "Not here" section (they were `uses` links
+  from "**Internal:**").
+- A top folder shared by every file (e.g. `ai/`) no longer becomes a cluster of its own.
+- Idle links (nothing selected) are dimmer, 0.2 instead of 0.5, so dense graphs don't turn into a
+  hairball; the selection's links still light up fully.
+- Layout defaults: nodes inside a cluster about 50% further apart, bigger clusters spread more
+  (spacing grows with √nodes), and clusters sit closer together: smaller orbits that grow with the
+  cluster's size, shorter links between clusters, and a repulsion that only reaches nearby nodes
+  (new `physics.chargeRange`, 300; `0` = no limit) so it no longer pushes whole clusters apart.
+  Clusters are framed from slightly further away.
+- The style panel now saves only what differs from the defaults, so later default or config file
+  changes still reach settings you never touched.
+- Component names no longer show a file extension when the knowledge includes one.
+- This repo's own knowledge, regenerated in the new format, lives in `.agents/knowledge/` (it was
+  `_knowledge/` + `_docs/`): `./run.sh -k .agents/knowledge` shows the viewer's own code. The live
+  demo (`docs/`) and the dev sample data (`public/data.json`) are built from it.
+
+### Added
+
+- **SYMBOLS tab** in the inspector: every symbol as a filterable tree (by kind and text) with
+  signature, parameters, returns, raises, side effects, calls and docstring notes. Calls to other
+  files and to symbols in the same file are links; search results for a symbol open it here.
+- **`calls` links** between files, from the symbols' resolved calls.
+- **Inspector text zoom**: `A−` / `A+` (and `Ctrl −` / `Ctrl +` / `Ctrl 0`) in the inspector header,
+  remembered in the browser.
+- **Text size** slider in the style panel (*Interface*), which scales every panel.
+- DOCS tab section bar to jump between the doc's sections.
+- Cluster view: symbol, side-effect and documented-file totals.
+- Graph tooltip: symbol count and side-effects marker.
+- **Project config file**: every visual and layout setting (colors, sizes, opacities, particles,
+  labels, text size, tree layout, physics) can come from a JSON file used as the defaults.
+  `--init-config [FILE]` writes one with every setting, its default and a note per section
+  (`./graph-config.json` by default; `--force` overwrites). The viewer picks up `graph-config.json`
+  from the current folder or the `-k` folder by itself; `-c FILE` points at another one. Re-read on
+  every page load and copied into static bundles as `config.json`. `graph-config.example.json` is the
+  full file for reference.
+- The built-in style defaults now live in `src/core/default-style.json`, shared by the client and the CLI.
+- **`--export DIR`**: writes only `data.json` and `config.json` into a folder that already holds a
+  built viewer (e.g. a copy of `docs/`), so a project's data can be refreshed without npm.
+- **`GUIDE.md`**: how to run it, build a static site, use only the viewer, configure every setting,
+  the input format, development and troubleshooting. The README now points there for the details.
+- **Node spacing in clusters** (`physics.clusterSpacing`): nodes of a cluster keep at least
+  `base + √nodes × perSqrtNode` apart, so bigger clusters spread out more. Also in the style panel.
+
+### Fixed
+
+- Faster first layout: nodes start near their cluster instead of all at the origin, so there is no
+  big initial explosion, and the simulation cools down in about half the time.
+- Focusing a cluster (or a node, or a search) with more nodes than `labels.maxPills` no longer hides
+  every label: up to `maxPills` are shown, the cluster's own nodes first, then its sub-clusters level
+  by level, the most connected first; nodes off screen don't take a slot.
+- Clicking a cluster badge now frames the cluster in the free space left of the inspector, like
+  selecting a node does, instead of the screen centre (where the panel covered it).
+
 ## [1.2.0] - 2026-11-27
 
 ### Added
@@ -50,7 +117,8 @@ First release of the Angular/TypeScript app.
 
 - The Python runner now drives the Angular production build.
 
-[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/tugapse/knowledge-graph/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/tugapse/knowledge-graph/compare/v1.2.0...v2.0.0
 [1.2.0]: https://github.com/tugapse/knowledge-graph/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/tugapse/knowledge-graph/compare/589183b...v1.1.0
 [1.0.0]: https://github.com/tugapse/knowledge-graph/tree/589183b

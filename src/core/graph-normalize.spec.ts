@@ -2,14 +2,18 @@ import { describe, it, expect } from 'vitest';
 import { countConnections, createNodeResolver, normalizeGraphData, DOC_RELATION } from './graph-normalize';
 import { GraphData } from './graph.model';
 
-const docMd = (internal: string) =>
-  `## 4. Dependencies & Configuration\n**Module Dependencies:**\n- **Standard/External:** \`rxjs\`\n- **Internal:** ${internal}\n`;
+const docMd = (...notHere: string[]) =>
+  `# Editor (\`src/app/editor/editor.ts\`)\n\nLead.\n\n## Look here to\n- Q?\n\n## Not here\n${notHere
+    .map(l => `- ${l}`)
+    .join('\n')}\n\n## How it works\n1. step\n`;
 
 function fixture(): GraphData {
   return {
     nodes: [
       { id: 'editor/editor.ts', name: 'Editor', group: 'class', raw_markdown: docMd(
-        '[EditorService](/src/app/editor/services/editor.service.md), [AuthService](/app/api/services/auth.service.md), [Missing](/nowhere/missing.md)'
+        'Editing state: handled by [EditorService](/src/app/editor/services/editor.service.md).',
+        'Login: handled by [AuthService](/app/api/services/auth.service.md) and [Missing](/nowhere/missing.md).',
+        'Rendering: not covered here.'
       ) },
       { id: 'editor/services/editor.service.ts', name: 'EditorService', group: 'service', raw_markdown: '# doc' },
       // placeholder twin created by the loader for an import target
@@ -37,13 +41,13 @@ describe('normalizeGraphData', () => {
     ]);
   });
 
-  it('adds markdown Internal dependencies as inferred "uses" links and reports unresolved refs', () => {
+  it('adds the docs "Not here" files as inferred "see" links and reports unresolved refs', () => {
     const data = fixture();
     const report = normalizeGraphData(data);
 
-    const uses = data.links.filter(l => l.relation === DOC_RELATION);
-    expect(uses.map(l => l.target).sort()).toEqual(['api/services/auth.service.ts', 'editor/services/editor.service.ts']);
-    expect(uses.every(l => l.source === 'editor/editor.ts' && l.inferred)).toBe(true);
+    const see = data.links.filter(l => l.relation === DOC_RELATION);
+    expect(see.map(l => l.target).sort()).toEqual(['api/services/auth.service.ts', 'editor/services/editor.service.ts']);
+    expect(see.every(l => l.source === 'editor/editor.ts' && l.inferred)).toBe(true);
     expect(report.addedDocLinks).toBe(2);
     expect(report.unresolvedDocRefs).toEqual(['editor/editor.ts → /nowhere/missing.md']);
   });
@@ -62,7 +66,7 @@ describe('countConnections', () => {
     normalizeGraphData(data);
     countConnections(data);
     const byId = Object.fromEntries(data.nodes.map(n => [n.id, n.connectionCount]));
-    expect(byId['editor/services/editor.service.ts']).toBe(2); // import from guard + uses from editor
+    expect(byId['editor/services/editor.service.ts']).toBe(2); // import from guard + see from editor
     expect(byId['editor/editor.ts']).toBe(2);
   });
 });

@@ -1,0 +1,71 @@
+{
+  "component": {
+    "name": "app.spec.ts",
+    "source_path": "/app/app.spec.ts",
+    "doc_path": "/app/app.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component serves as a unit test suite for the AppComponent class, utilizing Angular's testing utilities. It sets up the testing module using TestBed.configureTestingModule to import AppComponent and configure HTTP testing services. The primary logic verifies that the AppComponent instance is successfully created and truthy during the test execution."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe('AppComponent', () => {})"
+    },
+    {
+      "id": "/app/app.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "signature": "beforeEach(async () => {})"
+    },
+    {
+      "id": "/app/app.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it('should create the app', () => {})"
+    },
+    {
+      "id": "/app/app.spec.ts#TestBed",
+      "label": "Class",
+      "name": "TestBed",
+      "signature": "TestBed.configureTestingModule({imports: [AppComponent], providers: [provideHttpClient(), provideHttpClientTesting()]}).compileComponents()"
+    },
+    {
+      "id": "/app/app.spec.ts#AppComponent",
+      "label": "Class",
+      "name": "AppComponent",
+      "signature": "AppComponent"
+    },
+    {
+      "id": "/app/app.spec.ts#fixture",
+      "label": "Variable",
+      "name": "fixture",
+      "signature": "const fixture = TestBed.createComponent(AppComponent);"
+    },
+    {
+      "id": "/app/app.spec.ts#app",
+      "label": "Variable",
+      "name": "app",
+      "signature": "const app = fixture.componentInstance;"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.spec.ts",
+      "target": "/app/app.spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core/testing",
+      "@angular/common/http",
+      "@angular/common/http/testing"
+    ],
+    "has_side_effects": false
+  }
+}

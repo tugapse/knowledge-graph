@@ -1,0 +1,50 @@
+{
+  "component": {
+    "name": "main.ts",
+    "source_path": "/main.ts",
+    "doc_path": "/main.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This script serves as the application's primary bootstrap entry point. Its core function is to initialize and launch the Angular application instance by calling `bootstrapApplication`. It orchestrates the startup sequence using configuration from `app/app.config` and the root component defined in `app/app`. Error handling is implemented via a `.catch()` block to log initialization failures to the console."
+  },
+  "graph_nodes": [
+    {
+      "id": "/main.ts#bootstrapApplication",
+      "label": "Function",
+      "name": "bootstrapApplication",
+      "signature": "bootstrapApplication(AppComponent, appConfig)"
+    },
+    {
+      "id": "/main.ts#appConfig",
+      "label": "Variable",
+      "name": "appConfig",
+      "signature": "appConfig"
+    },
+    {
+      "id": "/main.ts#AppComponent",
+      "label": "Class",
+      "name": "AppComponent",
+      "signature": "AppComponent"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/main.ts",
+      "target": "/app/app.config.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/main.ts",
+      "target": "/app/app.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/platform-browser"
+    ],
+    "has_side_effects": true
+  }
+}

@@ -120,16 +120,16 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
       this.graphInstance = (ForceGraph3D as any)()(this.graphCanvas.nativeElement)
         .backgroundColor(this.nodeStyle.scene.background)
         .warmupTicks(0)
-        .cooldownTime(18000)
+        .cooldownTime(10000)
         .d3VelocityDecay(0.85)
-        .d3AlphaDecay(0.005)
+        .d3AlphaDecay(0.012)
         .enableNodeDrag(false)
         .nodeResolution(this.nodeStyle.resolution)
         .nodeLabel((node: GraphNode) => `
           <div style="background: rgba(2, 16, 32, 0.95); border: 1px solid #00f0ff; border-left: 3px solid #00f0ff; padding: 8px 12px; font-family: 'Inter', sans-serif; box-shadow: 0 0 15px rgba(0, 240, 255, 0.4);">
-            <div style="font-family: 'JetBrains Mono', monospace; font-size: 13px; font-weight: 600; color: #00f0ff; letter-spacing: 0.5px;">${node.name || node.id}</div>
-            <div style="font-size: 12px; color: #94a3b8; text-transform: uppercase; margin-top: 3px;">SUBSYSTEM: <span style="color: #fff; font-weight: 600;">${node.subsystem}</span> // TYPE: <span style="color: #00f0ff; font-weight: 600;">${node.group || 'unknown'}</span></div>
-            <div style="font-size: 12px; color: #94a3b8; margin-top: 3px;">LINKS: <span style="color: #fff; font-weight: 600;">${node.connectionCount}</span></div>
+            <div style="font-family: 'JetBrains Mono', monospace; font-size: var(--fs-lg); font-weight: 600; color: #00f0ff; letter-spacing: 0.5px;">${node.name || node.id}</div>
+            <div style="font-size: var(--fs-sm); color: #94a3b8; text-transform: uppercase; margin-top: 3px;">SUBSYSTEM: <span style="color: #fff; font-weight: 600;">${node.subsystem}</span> // TYPE: <span style="color: #00f0ff; font-weight: 600;">${node.group || 'unknown'}</span></div>
+            <div style="font-size: var(--fs-sm); color: #94a3b8; margin-top: 3px;">LINKS: <span style="color: #fff; font-weight: 600;">${node.connectionCount}</span>${node.symbol_count ? ` // SYMBOLS: <span style="color: #fff; font-weight: 600;">${node.symbol_count}</span>` : ''}${node.has_side_effects ? ' // <span style="color: #fb923c; font-weight: 600;">SIDE EFFECTS</span>' : ''}</div>
           </div>
         `)
         .nodeColor((node: GraphNode) => toCss(this.nodeFades.get(node.id)?.cur ?? this.calculateNodeColor(node)))
@@ -210,6 +210,7 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
         this.nodeFades.clear();
         this.linkFades.clear();
         this.widthFades.clear();
+        this.seedPositions(data.nodes);
         this.graphInstance.graphData(data);
         this.applyPhysicsSettings();
       })
@@ -468,6 +469,65 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
     return w.base;
   }
 
+  /**
+   * Pushes apart nodes of the same (leaf) cluster that are closer than
+   * base + √(cluster size) × perSqrtNode, so big clusters get room for their labels.
+   */
+  private clusterSpacingForce(spacing: GraphStyleConfig['physics']['clusterSpacing']) {
+    return (alpha: number) => {
+      if (!spacing || spacing.strength <= 0) return;
+      const byCluster = new Map<string, GraphNode[]>();
+      for (const node of this.state.graphData?.nodes || []) {
+        if (!node.subsystem || typeof node.x !== 'number') continue;
+        const list = byCluster.get(node.subsystem);
+        list ? list.push(node) : byCluster.set(node.subsystem, [node]);
+      }
+      byCluster.forEach(members => {
+        const n = members.length;
+        if (n < 2) return;
+        const min = spacing.base + Math.sqrt(n) * spacing.perSqrtNode;
+        const k = spacing.strength * alpha * 0.5;
+        for (let i = 0; i < n; i++) {
+          const a = members[i];
+          for (let j = i + 1; j < n; j++) {
+            const b = members[j];
+            let dx = b.x! - a.x!, dy = b.y! - a.y!, dz = b.z! - a.z!;
+            let d = Math.sqrt(dx * dx + dy * dy + dz * dz);
+            if (d >= min) continue;
+            if (d === 0) { dx = Math.random() - 0.5; dy = Math.random() - 0.5; dz = Math.random() - 0.5; d = Math.sqrt(dx * dx + dy * dy + dz * dz); }
+            const push = ((min - d) / d) * k;
+            a.vx = (a.vx || 0) - dx * push; a.vy = (a.vy || 0) - dy * push; a.vz = (a.vz || 0) - dz * push;
+            b.vx = (b.vx || 0) + dx * push; b.vy = (b.vy || 0) + dy * push; b.vz = (b.vz || 0) + dz * push;
+          }
+        }
+      });
+    };
+  }
+
+  /**
+   * Starts every node near its cluster's centre instead of all at the origin, so the layout settles
+   * with a short adjustment rather than a big explosion. Deterministic per node id, so the first
+   * frames look the same on every load. Nodes that already have a position keep it.
+   */
+  private seedPositions(nodes: GraphNode[]): void {
+    const groups = this.state.clusterGroups;
+    const { stopRadiusBase, stopRadiusScale } = this.nodeStyle.physics.clusterGravity;
+    nodes.forEach(node => {
+      if (typeof node.x === 'number') return;
+      let h = 2166136261;
+      for (let i = 0; i < node.id.length; i++) h = Math.imul(h ^ node.id.charCodeAt(i), 16777619);
+      const rand = () => ((h = Math.imul(h ^ (h >>> 15), 2246822507) ^ Math.imul(h ^ (h >>> 13), 3266489909)) >>> 0) / 4294967296;
+      const grp = node.subsystem ? groups[node.subsystem] : undefined;
+      const centre = grp?.targetCenter || { x: 0, y: 0, z: 0 };
+      const radius = 0.6 * (stopRadiusBase + Math.sqrt(grp?.length || 1) * stopRadiusScale);
+      const u = rand() * 2 - 1, phi = rand() * Math.PI * 2, r = radius * Math.cbrt(rand());
+      const k = Math.sqrt(1 - u * u);
+      node.x = centre.x + r * k * Math.cos(phi);
+      node.y = centre.y + r * k * Math.sin(phi);
+      node.z = centre.z + r * u;
+    });
+  }
+
   public applyPhysicsSettings(): void {
     if (!this.graphInstance || !this.state.graphData) return;
     const { dag, physics } = this.nodeStyle;
@@ -475,6 +535,7 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
     if (dag.enabled) {
       this.graphInstance.dagMode(dag.mode).dagLevelDistance(dag.distance);
       this.graphInstance.d3Force('cluster', null);
+      this.graphInstance.d3Force('clusterSpacing', null);
       this.graphInstance.d3Force('link').strength(0);
       this.graphInstance.d3Force('charge').strength(-5000);
       return;
@@ -512,6 +573,8 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
       });
     });
 
+    this.graphInstance.d3Force('clusterSpacing', this.clusterSpacingForce(physics.clusterSpacing));
+
     this.graphInstance.d3Force('link')
       .distance((link: any) => {
         const sSub = link.source.subsystem;
@@ -537,6 +600,6 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
         return physics.links.strength.external;
       });
 
-    this.graphInstance.d3Force('charge').strength(physics.charge);
+    this.graphInstance.d3Force('charge').strength(physics.charge).distanceMax(physics.chargeRange > 0 ? physics.chargeRange : Infinity);
   }
 }

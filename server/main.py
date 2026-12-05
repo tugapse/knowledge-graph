@@ -9,7 +9,8 @@ SRC_DIR = Path(__file__).resolve().parent
 if str(SRC_DIR) not in sys.path:
     sys.path.insert(0, str(SRC_DIR))
 
-from graph_loader import build_production_bundle
+from config_file import CONFIG_FILENAME, find_project_config, load_view_config, write_config_template
+from graph_loader import build_production_bundle, export_site_data, resolve_input_dirs
 from server import run_server
 
 
@@ -27,16 +28,17 @@ def parse_arguments():
         description="KNOWLEDGE GRAPH VISUALIZER HELP",
         epilog=(
             "How to use it:\n"
-            "  1) Point -k to your knowledge directory (required).\n"
-            "  2) Optionally point -d to your docs directory.\n"
+            "  1) Point -k at the folder JARVIS wrote (it holds knowledge/, symbols/ and docs/).\n"
+            "  2) -d and -s override where the docs and symbols are read from.\n"
             "  3) Start the local viewer with -p or just use the default port 8080.\n"
             "  4) Use -b to build the client (npm run build) and a static bundle instead of starting the server.\n"
             "  5) Use -r to specify root paths to strip for cleaner hierarchies (e.g. src/ai).\n\n"
             "Examples:\n"
-            "  python main.py -k ./knowledge -d ./docs\n"
-            "  python main.py -k ./knowledge -d ./docs -p 8080\n"
-            "  python main.py -k ./knowledge -d ./docs -b ./dist -r src/ai\n"
-            "  python main.py -k ./knowledge -r src/ai lib/core"
+            "  python main.py -k ~/Ai-dev/knowledge/my-project\n"
+            "  python main.py -k ~/Ai-dev/knowledge/my-project -p 9000\n"
+            "  python main.py -k ~/Ai-dev/knowledge/my-project -b ./dist -r src/ai\n"
+            "  python main.py -k ./knowledge -d ./docs -s ./symbols\n"
+            "  python main.py -k ~/Ai-dev/knowledge/my-project -c graph-config.json"
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
         add_help=True,
@@ -44,16 +46,47 @@ def parse_arguments():
     parser.add_argument(
         "-k",
         "--knowledge",
-        default="_knowledge",
+        default=".",
         dest="knowledge_dir",
-        help="Path to the knowledge directory to load. This is required.",
+        help="The JARVIS knowledge output (with knowledge/, symbols/, docs/) or its knowledge/ folder. "
+        "Default: the current directory.",
     )
     parser.add_argument(
         "-d",
         "--docs",
-        default="_docs",
+        default=None,
         dest="docs_dir",
-        help="Optional path to the docs directory used for additional context.",
+        help="Markdown docs folder. Default: docs/ next to knowledge/.",
+    )
+    parser.add_argument(
+        "-s",
+        "--symbols",
+        default=None,
+        dest="symbols_dir",
+        help="Symbols folder. Default: symbols/ next to knowledge/.",
+    )
+    parser.add_argument(
+        "-c",
+        "--config",
+        default=None,
+        dest="config_path",
+        help=f"JSON file with viewer settings (colors, sizes, labels, layout...) used as the defaults. "
+        f"Without it, a {CONFIG_FILENAME} in the current folder or in the knowledge folder is used.",
+    )
+    parser.add_argument(
+        "--init-config",
+        dest="init_config",
+        nargs="?",
+        const=CONFIG_FILENAME,
+        default=None,
+        metavar="FILE",
+        help=f"Write a config file with every setting and its default (default: ./{CONFIG_FILENAME}) and exit.",
+    )
+    parser.add_argument(
+        "--force",
+        dest="force",
+        action="store_true",
+        help="With --init-config: overwrite an existing file.",
     )
     parser.add_argument(
         "-p",
@@ -72,6 +105,14 @@ def parse_arguments():
         default=None,
         help="Build a static bundle (client + data.json) into this directory instead of starting the server. "
         "Default when the flag has no value: ./dist/site.",
+    )
+    parser.add_argument(
+        "--export",
+        dest="export_dir",
+        default=None,
+        metavar="DIR",
+        help="Only write data.json and config.json into DIR, for a viewer that is already built there "
+        "(e.g. a copy of the repo's docs/ folder). Needs no npm.",
     )
     parser.add_argument(
         "--skip-client-build",
@@ -98,23 +139,42 @@ def parse_arguments():
 
 def main():
     args = parse_arguments()
+
+    if args.init_config:
+        return 0 if write_config_template(Path(args.init_config).resolve(), force=args.force) else 1
     abs_knowledge_dir = os.path.abspath(args.knowledge_dir)
     abs_docs_dir = os.path.abspath(args.docs_dir) if args.docs_dir else None
+    abs_symbols_dir = os.path.abspath(args.symbols_dir) if args.symbols_dir else None
     abs_build_dir = os.path.abspath(args.build_dir) if args.build_dir else None
     print(f"[Info] Knowledge directory: {abs_knowledge_dir}")
-    print(f"[Info] Docs directory: {abs_docs_dir}")
-    print(f"[Info] Build directory: {abs_build_dir}")
+    if abs_build_dir:
+        print(f"[Info] Build directory: {abs_build_dir}")
 
     if not os.path.exists(abs_knowledge_dir):
         print(f"[Error] Directory does not exist: {abs_knowledge_dir}")
         sys.exit(1)
     
-    if args.build_dir:
-        build_production_bundle(abs_knowledge_dir, abs_docs_dir, abs_build_dir, args.root_paths,
-                                skip_client_build=args.skip_client_build)
+    if args.config_path:
+        abs_config = os.path.abspath(args.config_path)
+    else:
+        knowledge_root = resolve_input_dirs(abs_knowledge_dir)[0].parent
+        found = find_project_config(Path.cwd(), knowledge_root)
+        abs_config = str(found) if found else None
+    view_config = load_view_config(abs_config)  # fails fast on a missing or broken file
+
+    if args.export_dir:
+        export_site_data(abs_knowledge_dir, abs_docs_dir, os.path.abspath(args.export_dir), args.root_paths,
+                         symbols_dir=abs_symbols_dir, view_config=view_config)
         return 0
 
-    run_server(abs_knowledge_dir, abs_docs_dir, args.port, args.root_paths, rebuild_client=args.rebuild_client)
+    if args.build_dir:
+        build_production_bundle(abs_knowledge_dir, abs_docs_dir, abs_build_dir, args.root_paths,
+                                skip_client_build=args.skip_client_build, symbols_dir=abs_symbols_dir,
+                                view_config=view_config)
+        return 0
+
+    run_server(abs_knowledge_dir, abs_docs_dir, args.port, args.root_paths, rebuild_client=args.rebuild_client,
+               symbols_dir=abs_symbols_dir, config_path=abs_config)
     return 0
 
 

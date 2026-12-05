@@ -16,7 +16,7 @@
   border: 1px solid var(--hud-cyan);
   color: var(--hud-cyan);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: var(--fs-base);
   font-weight: 600;
   padding: 4px 10px;
   border-radius: 4px;
@@ -45,7 +45,7 @@
   border: 1px dashed rgba(0, 240, 255, 0.6);
   color: var(--hud-cyan);
   font-family: 'Orbitron', sans-serif;
-  font-size: 12px;
+  font-size: var(--fs-sm);
   font-weight: 700;
   letter-spacing: 1.5px;
   padding: 5px 12px;
@@ -59,7 +59,7 @@
   span {
     color: var(--text-muted);
     font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
+    font-size: var(--fs-xs);
     margin-left: 4px;
   }
 }

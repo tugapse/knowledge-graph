@@ -1,0 +1,95 @@
+{
+  "component": {
+    "name": "AppComponent",
+    "source_path": "/app/app.ts",
+    "doc_path": "/app/app.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "AppComponent serves as the root controller for the application, orchestrating the entire graph visualization lifecycle. It manages data loading by sequentially fetching configuration from 'config.json' and primary data from 'data.json' or 'api/data'. It delegates state management to GraphStateService and utilizes GraphHierarchyService to calculate cluster groups before initializing the graph payload."
+  },
+  "graph_nodes": [
+    {
+      "id": "/app/app.ts#AppComponent",
+      "label": "Class",
+      "name": "AppComponent",
+      "signature": "class AppComponent implements OnInit"
+    },
+    {
+      "id": "/app/app.ts#ngOnInit",
+      "label": "Method",
+      "name": "ngOnInit",
+      "signature": "ngOnInit(): void"
+    },
+    {
+      "id": "/app/app.ts#onResetCamera",
+      "label": "Method",
+      "name": "onResetCamera",
+      "signature": "onResetCamera(): void"
+    },
+    {
+      "id": "/app/app.ts#loadGraphData",
+      "label": "Method",
+      "name": "loadGraphData",
+      "signature": "private loadGraphData(): void"
+    },
+    {
+      "id": "/app/app.ts#loadData",
+      "label": "Method",
+      "name": "loadData",
+      "signature": "private loadData(): void"
+    },
+    {
+      "id": "/app/app.ts#initGraphPayload",
+      "label": "Method",
+      "name": "initGraphPayload",
+      "signature": "private initGraphPayload(data: GraphData): void"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/app/app.ts",
+      "target": "/services/graph-state.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/services/graph-hierarchy.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/services/graph-style.service.json",
+      "relation": "depends_on"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/components/graph-viewport/graph-viewport.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/components/graph-inspector/graph-inspector.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/core/graph.model.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/app/app.ts",
+      "target": "/core/graph-normalize.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core",
+      "@angular/common/http",
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}
