@@ -1,0 +1,11 @@
+/// The whole type scale from one normal-text size. Redeclare it on an element (with a different
+/// base) to resize everything inside it, e.g. the inspector's own zoom.
+@mixin type-scale($base) {
+  --fs-base: #{$base};
+  --fs-2xs: calc(var(--fs-base) * 0.82);
+  --fs-xs: calc(var(--fs-base) * 0.91);
+  --fs-sm: calc(var(--fs-base) * 0.955);
+  --fs-md: calc(var(--fs-base) * 1.09);
+  --fs-lg: calc(var(--fs-base) * 1.18);
+  --fs-xl: calc(var(--fs-base) * 1.36);
+}

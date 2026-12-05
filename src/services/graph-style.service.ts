@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
-import { DEFAULT_GRAPH_CONFIG } from '../core/graph.config';
+import DEFAULT_STYLE from '../core/default-style.json';
 import { ColorHexRgb, ColorRgb, GraphConfig } from '../core/graph.model';
 
 export type NodeTypeKey = 'module' | 'class' | 'function' | 'service' | 'interface' | 'default';
@@ -11,6 +11,10 @@ export type LinkTypeKey = 'imports' | 'calls' | 'inherits' | 'uses' | 'default';
  * plus physics/layout. Colors are stored as hex. Persisted to localStorage.
  */
 export interface GraphStyleConfig {
+  ui: {
+    /** Normal text size of the panels in px; the whole type scale derives from it. */
+    textSize: number;
+  };
   scene: {
     background: string;
     focusedNodeColor: string;
@@ -73,74 +77,15 @@ const STORAGE_KEY = 'kg.nodeStyle.v2';
 /** Older saves: everything carries over except link opacity/width, whose defaults got brighter. */
 const LEGACY_STORAGE_KEYS = ['kg.nodeStyle.v1'];
 
-const rgbToHex = ({ r, g, b }: ColorRgb): string =>
-  '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-
 export const hexToRgb = (hex: string): ColorRgb => {
   const m = /^#?([0-9a-f]{6})$/i.exec(hex.trim());
   const n = m ? parseInt(m[1], 16) : 0x64748b;
   return { r: (n >> 16) & 255, g: (n >> 8) & 255, b: n & 255 };
 };
 
+/** The built-in defaults live in default-style.json, which `run.sh --init-config` also writes out. */
 function buildDefaults(): GraphStyleConfig {
-  const c = DEFAULT_GRAPH_CONFIG.colors;
-  const levelColors: Record<number, string> = {};
-  Object.entries(c.levels).forEach(([lvl, col]) => (levelColors[+lvl] = col.hex));
-
-  return {
-    scene: { background: '#030a13', focusedNodeColor: '#ffffff' },
-    nodeColors: {
-      module: rgbToHex(c.nodes.module),
-      class: rgbToHex(c.nodes.class),
-      function: rgbToHex(c.nodes.function),
-      service: rgbToHex(c.nodes.service),
-      interface: rgbToHex(c.nodes.interface),
-      default: rgbToHex(c.nodes.default)
-    },
-    levelColors,
-    sizes: { focused: 14, highlighted: 7, semiHighlighted: 5.2, searchMatch: 10, module: 7, default: 3.8 },
-    resolution: 18,
-    opacities: {
-      sameCluster: c.opacities.nodes.sameCluster,
-      sameRoot: c.opacities.nodes.sameRoot,
-      unrelated: c.opacities.nodes.unrelated
-    },
-    linkColors: {
-      imports: rgbToHex(c.links.imports),
-      calls: rgbToHex(c.links.calls),
-      inherits: rgbToHex(c.links.inherits),
-      uses: '#f472b6',
-      default: rgbToHex(c.links.default)
-    },
-    linkOpacities: {
-      idle: 0.5,
-      focused: 1,
-      internalCluster: 0.8,
-      siblingCluster: 0.4,
-      unrelated: 0.14
-    },
-    linkWidths: { base: 1.2, highlighted: 3, searchMatch: 1.8 },
-    particles: {
-      idleCount: 2,
-      highlightedCount: 4,
-      searchCount: 2,
-      width: 1.5,
-      highlightedWidth: 2.5,
-      speed: 0.005,
-      highlightedSpeed: 0.012
-    },
-    labels: {
-      pillFontSize: 13,
-      badgeFontSize: 14,
-      activeScale: 1.2,
-      activeOpacity: 1.0,
-      childOpacity: 0.88,
-      fadedOpacity: 0.4,
-      maxPills: DEFAULT_GRAPH_CONFIG.labels.clusterMaxPills
-    },
-    dag: structuredClone(DEFAULT_GRAPH_CONFIG.dag),
-    physics: structuredClone(DEFAULT_GRAPH_CONFIG.physics)
-  };
+  return structuredClone(DEFAULT_STYLE as unknown as GraphStyleConfig);
 }
 
 /** Deep-merge saved values over defaults so settings added later still get a value. */
@@ -155,9 +100,26 @@ function mergeDeep<T>(base: T, patch: unknown): T {
   return out;
 }
 
+/** The parts of `value` that differ from `base` (undefined when nothing does). */
+function diffDeep(value: unknown, base: unknown): unknown {
+  if (typeof value === 'object' && value !== null && typeof base === 'object' && base !== null) {
+    const out: Record<string, unknown> = {};
+    Object.keys(value as object).forEach(k => {
+      const d = diffDeep((value as any)[k], (base as any)[k]);
+      if (d !== undefined) out[k] = d;
+    });
+    return Object.keys(out).length ? out : undefined;
+  }
+  return value === base ? undefined : value;
+}
+
 @Injectable({ providedIn: 'root' })
 export class GraphStyleService {
-  readonly defaults = buildDefaults();
+  /**
+   * What "reset" goes back to: the built-in defaults with the server's config file
+   * (`--config`) merged over them. Only the user's changes from these are saved.
+   */
+  defaults = buildDefaults();
 
   private styleSub = new BehaviorSubject<GraphStyleConfig>(this.load());
   readonly style$: Observable<GraphStyleConfig> = this.styleSub.asObservable();
@@ -188,9 +150,22 @@ export class GraphStyleService {
     } catch {
       /* storage unavailable */
     }
-    const fresh = buildDefaults();
+    const fresh = structuredClone(this.defaults);
     this.resolve(fresh);
     this.styleSub.next(fresh);
+  }
+
+  /**
+   * Applies the config file the server was started with: its values become the defaults, and
+   * the settings changed in this browser's style panel stay on top of them.
+   */
+  applyFileDefaults(patch: unknown): void {
+    if (!patch || typeof patch !== 'object' || !Object.keys(patch).length) return;
+    const userChanges = diffDeep(this.styleSub.value, this.defaults);
+    this.defaults = mergeDeep(buildDefaults(), patch);
+    const next = mergeDeep(this.defaults, userChanges);
+    this.resolve(next);
+    this.styleSub.next(next);
   }
 
   nodeColor(type: NodeTypeKey): ColorRgb {
@@ -206,6 +181,10 @@ export class GraphStyleService {
   }
 
   private resolve(s: GraphStyleConfig): void {
+    if (typeof document !== 'undefined') {
+      document.documentElement.style.setProperty('--ui-text', `${s.ui.textSize}px`);
+    }
+
     this.nodeRgb = {} as Record<NodeTypeKey, ColorRgb>;
     (Object.keys(s.nodeColors) as NodeTypeKey[]).forEach(k => (this.nodeRgb[k] = hexToRgb(s.nodeColors[k])));
 
@@ -241,9 +220,10 @@ export class GraphStyleService {
     }
   }
 
+  /** Only what differs from the defaults is kept, so later default / config file changes still apply. */
   private save(s: GraphStyleConfig): void {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(s));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(diffDeep(s, this.defaults) ?? {}));
     } catch {
       /* storage unavailable or full — style still applies for this session */
     }

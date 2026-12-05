@@ -27,6 +27,23 @@ export interface LinkColorMap {
   [key: string]: ColorRgb;
 }
 
+/** One entry of the JARVIS symbols file (empty fields are dropped by the loader). */
+export interface SymbolInfo {
+  name: string;
+  label: string;
+  parent?: string;
+  signature?: string;
+  description?: string;
+  params?: Record<string, string>;
+  returns?: string;
+  raises?: string[];
+  side_effects?: string;
+  calls?: string[];
+  /** call name -> graph node id, for calls the loader resolved to another file. */
+  call_targets?: Record<string, string>;
+  docstring_drift?: string;
+}
+
 // Keep GraphNode compatible with whatever 3d-force-graph accepts
 export interface GraphNode {
   id: string;
@@ -47,13 +64,14 @@ export interface GraphNode {
   fz?: number;
   index?: number;
   signature?: string;
+  source_path?: string;
   semantic_summary?: string;
-  keywords?: string[];
-  human_overview?: string;
-  side_effects?: string;
   raw_markdown?: string;
   environment_variables?: string[];
   external_dependencies?: string[];
+  has_side_effects?: boolean;
+  symbols?: SymbolInfo[];
+  symbol_count?: number;
   [key: string]: any;
 }
 
@@ -115,6 +133,15 @@ export interface GraphConfig {
       alpha: number;
       stopRadiusBase: number;
       stopRadiusScale: number;
+    };
+    /**
+     * Keeps nodes of the same cluster apart: no two closer than base + √(cluster size) × perSqrtNode,
+     * so bigger clusters spread out more. strength = how hard overlaps are pushed apart (0 = off).
+     */
+    clusterSpacing: {
+      base: number;
+      perSqrtNode: number;
+      strength: number;
     };
     links: {
       distance: {

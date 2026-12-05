@@ -1,11 +1,12 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy, ChangeDetectorRef, HostListener, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
 import { Subscription } from 'rxjs';
 import { GraphStateService, NeighborRelation } from '../../services/graph-state.service';
 import { GraphHierarchyService } from '../../services/graph-hierarchy.service';
 import { DEFAULT_GRAPH_CONFIG } from '../../core/graph.config';
-import { GraphNode, ClusterGroup } from '../../core/graph.model';
+import { GraphNode, ClusterGroup, SymbolInfo } from '../../core/graph.model';
+import { DocSections, docSectionsOf, slugify } from '../../core/doc-sections';
 import { GraphStyleService, LinkTypeKey } from '../../services/graph-style.service';
 import { createNodeResolver, refSegments } from '../../core/graph-normalize';
 
@@ -15,8 +16,23 @@ const PANEL_WIDTH_KEY = 'kg.inspector.width';
 const COLLAPSED_SECTIONS_KEY = 'kg.inspector.collapsed';
 const HIDDEN_RELATIONS_KEY = 'kg.inspector.hiddenRelations';
 const SHOW_EXTERNAL_KEY = 'kg.inspector.showExternal';
+const HIDDEN_KINDS_KEY = 'kg.inspector.hiddenKinds';
+const ZOOM_KEY = 'kg.inspector.zoom';
+const ZOOM_STEP = 0.1;
 /** Strongest coupling first; unknown relation types sort after these. */
-const RELATION_ORDER = ['extends', 'inherits', 'calls', 'imports', 'depends_on', 'uses'];
+const RELATION_ORDER = ['extends', 'inherits', 'calls', 'imports', 'depends_on', 'see', 'uses'];
+/** Symbol kinds in display order; unknown kinds go last. */
+const KIND_ORDER = ['Class', 'Enum', 'Type', 'Constructor', 'Method', 'Property', 'Function', 'staticmethod', 'classmethod', 'Constant', 'Variable'];
+const KIND_COLORS: Record<string, string> = {
+  Class: '#c084fc', Enum: '#c084fc', Type: '#38bdf8', Constructor: '#fbbf24', Method: '#00ffaa',
+  staticmethod: '#00ffaa', classmethod: '#00ffaa', Property: '#5eead4', Function: '#00f0ff',
+  Constant: '#f472b6', Variable: '#f9a8d4'
+};
+
+export interface SymbolGroup {
+  symbol: SymbolInfo;
+  children: SymbolInfo[];
+}
 const DEFAULT_PANEL_WIDTH = 640;
 const MIN_PANEL_WIDTH = 420;
 const MAX_PANEL_WIDTH = 1100;
@@ -30,7 +46,7 @@ const MAX_PANEL_WIDTH = 1100;
   changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class GraphInspectorComponent implements OnInit, OnDestroy {
-  activeTab: 'specs' | 'docs' = 'specs';
+  activeTab: 'overview' | 'symbols' | 'docs' = 'overview';
   panelTitle = 'COMPONENT INSPECTOR';
   isCollapsed = false;
   canGoBack = false;
@@ -49,6 +65,26 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
   activeNeighbors: NeighborRelation[] = [];
   /** Rendered markdown docs, with links annotated to point at graph nodes/clusters. */
   docsHtml: SafeHtml | string = '';
+  /** The focused node's doc, split into the JARVIS sections. */
+  doc: DocSections | null = null;
+
+  /** Symbols tab state. */
+  symbols: SymbolInfo[] = [];
+  symbolTree: SymbolGroup[] = [];
+  symbolKinds: { label: string; count: number }[] = [];
+  symbolQuery = '';
+  hiddenKinds = new Set<string>(this.readStoredList(HIDDEN_KINDS_KEY));
+  openSymbols = new Set<string>();
+  flashSymbol: string | null = null;
+  driftCount = 0;
+  clusterTotals = { symbols: 0, sideEffects: 0, documented: 0 };
+
+  private inlineCache = new Map<string, SafeHtml>();
+
+  /** Inspector-only text zoom, on top of the global text size. */
+  readonly minZoom = 0.7;
+  readonly maxZoom = 2;
+  zoom = this.readZoom();
 
   private resolverNodes: GraphNode[] | null = null;
   private nodeResolver: ReturnType<typeof createNodeResolver> | null = null;
@@ -71,7 +107,7 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     { label: 'IMPORTS', key: 'imports' },
     { label: 'CALLS / EXTENDS', key: 'calls' },
     { label: 'INHERITS / DEPENDS_ON', key: 'inherits' },
-    { label: 'USES (FROM DOCS)', key: 'uses' },
+    { label: 'SEE (FROM DOCS)', key: 'uses' },
     { label: 'DEFAULT / OTHER', key: 'default' }
   ];
 
@@ -86,7 +122,8 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     private hierarchy: GraphHierarchyService,
     private cdr: ChangeDetectorRef,
     private sanitizer: DomSanitizer,
-    private styleService: GraphStyleService
+    private styleService: GraphStyleService,
+    private host: ElementRef<HTMLElement>
   ) {}
 
   ngOnInit(): void {
@@ -113,7 +150,7 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
         this.focusedCluster = cluster;
         if (cluster) {
           this.isCollapsed = false;
-          this.activeTab = 'specs'; // clusters have no docs
+          this.activeTab = 'overview'; // clusters have no symbols or docs
         }
         this.updateClusterView();
         this.cdr.markForCheck();
@@ -150,7 +187,7 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     );
   }
 
-  onFocusNode(nodeId: string): void {
+  onFocusNode(nodeId: string, symbol: string | null = null): void {
     const nodes = this.state.graphData?.nodes || [];
     const node =
       nodes.find(n => n.id === nodeId) ||
@@ -161,14 +198,14 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     if (this.focusedNode && this.focusedNode.id !== node.id) {
       this.historyStack.push(this.focusedNode.id);
     }
-    this.state.selectNode(node);
+    this.state.selectNode(node, symbol);
     this.canGoBack = this.historyStack.length > 0;
   }
 
   /** Doc links were annotated in renderDocs(); route them to a node or cluster. */
   @HostListener('click', ['$event'])
   onMarkdownClick(event: MouseEvent): void {
-    const anchor = (event.target as HTMLElement).closest('.markdown-rendered a') as HTMLAnchorElement | null;
+    const anchor = (event.target as HTMLElement).closest('.md-links a') as HTMLAnchorElement | null;
     if (!anchor) return;
 
     const { kgNode, kgCluster, kgKind } = anchor.dataset;
@@ -181,6 +218,41 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
       if (this.focusedNode) this.historyStack.push(this.focusedNode.id);
       this.canGoBack = this.historyStack.length > 0;
       this.onFocusCluster(kgCluster);
+    }
+  }
+
+  zoomBy(steps: number): void {
+    const next = Math.round((this.zoom + steps * ZOOM_STEP) * 10) / 10;
+    this.setZoom(Math.min(this.maxZoom, Math.max(this.minZoom, next)));
+  }
+
+  resetZoom(): void {
+    this.setZoom(1);
+  }
+
+  /** Ctrl/Cmd + / − / 0 while focus is inside the inspector resize its text, not the page. */
+  @HostListener('keydown', ['$event'])
+  onZoomKey(event: KeyboardEvent): void {
+    if (!(event.ctrlKey || event.metaKey)) return;
+    if (event.key === '+' || event.key === '=') this.zoomBy(1);
+    else if (event.key === '-') this.zoomBy(-1);
+    else if (event.key === '0') this.resetZoom();
+    else return;
+    event.preventDefault();
+  }
+
+  private setZoom(z: number): void {
+    this.zoom = z;
+    this.store(ZOOM_KEY, z);
+    this.cdr.markForCheck();
+  }
+
+  private readZoom(): number {
+    try {
+      const z = Number(localStorage.getItem(ZOOM_KEY));
+      return z >= 0.7 && z <= 2 ? z : 1;
+    } catch {
+      return 1;
     }
   }
 
@@ -342,6 +414,9 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
       }
       this.breadcrumbs = [];
       this.docsHtml = '';
+      this.doc = null;
+      this.symbols = [];
+      this.symbolTree = [];
       return;
     }
 
@@ -353,7 +428,208 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     }));
     this.parentClusterName = levels.length > 1 ? levels.slice(0, -1).join(' / ') : levels[0];
 
+    this.doc = this.focusedNode.raw_markdown ? docSectionsOf(this.focusedNode) : null;
+    this.symbols = this.focusedNode.symbols || [];
+    this.driftCount = this.symbols.filter(s => s.docstring_drift).length;
+    this.symbolKinds = this.countKinds(this.symbols);
+    this.openSymbols.clear();
+    this.symbolQuery = '';
+    this.inlineCache.clear();
+
+    const target = this.state.focusedSymbol;
+    if (target && this.symbols.some(s => s.name === target)) {
+      this.revealSymbol(target);
+    } else {
+      this.rebuildSymbolTree();
+      if (this.activeTab === 'symbols' && !this.symbols.length) this.activeTab = 'overview';
+      if (this.activeTab === 'docs' && !this.focusedNode.raw_markdown) this.activeTab = 'overview';
+    }
+
     this.renderDocs(this.focusedNode);
+  }
+
+  // ---------- Symbols ----------
+
+  kindColor(label: string): string {
+    return KIND_COLORS[label] || '#94a3b8';
+  }
+
+  kindShort(label: string): string {
+    const map: Record<string, string> = {
+      Constructor: 'INIT', staticmethod: 'STATIC', classmethod: 'CLS', Property: 'PROP', Constant: 'CONST', Variable: 'VAR', Function: 'FUNC', Method: 'METHOD'
+    };
+    return map[label] || label.toUpperCase();
+  }
+
+  /** Name inside its owner: `AgentIO.emit` -> `emit`. */
+  shortName(sym: SymbolInfo): string {
+    return sym.parent && sym.name.startsWith(sym.parent + '.') ? sym.name.slice(sym.parent.length + 1) : sym.name;
+  }
+
+  /** For classes, `parent` is the base class rather than an owner. */
+  baseClass(sym: SymbolInfo): string | null {
+    return sym.parent && !this.isOwnedBy(sym) ? sym.parent : null;
+  }
+
+  paramsOf(sym: SymbolInfo): { name: string; desc: string }[] {
+    return Object.entries(sym.params || {}).map(([name, desc]) => ({ name, desc: String(desc) }));
+  }
+
+  symbolDomId(name: string): string {
+    return 'sym-' + slugify(name);
+  }
+
+  isSymbolOpen(name: string): boolean {
+    return this.openSymbols.has(name);
+  }
+
+  toggleSymbol(name: string): void {
+    this.openSymbols.has(name) ? this.openSymbols.delete(name) : this.openSymbols.add(name);
+  }
+
+  expandAllSymbols(): void {
+    this.symbolTree.forEach(g => [g.symbol, ...g.children].forEach(s => this.openSymbols.add(s.name)));
+  }
+
+  collapseAllSymbols(): void {
+    this.openSymbols.clear();
+  }
+
+  onSymbolQuery(event: Event): void {
+    this.symbolQuery = (event.target as HTMLInputElement).value;
+    this.rebuildSymbolTree();
+  }
+
+  toggleKind(label: string): void {
+    this.hiddenKinds.has(label) ? this.hiddenKinds.delete(label) : this.hiddenKinds.add(label);
+    this.store(HIDDEN_KINDS_KEY, [...this.hiddenKinds]);
+    this.rebuildSymbolTree();
+  }
+
+  showDriftSymbols(): void {
+    const drift = this.symbols.filter(s => s.docstring_drift);
+    if (drift.length) this.revealSymbol(drift[0].name);
+    drift.forEach(s => this.openSymbols.add(s.name));
+  }
+
+  trackGroup(_: number, g: SymbolGroup): string {
+    return g.symbol.name;
+  }
+
+  /** Opens the file a call resolves to, on the called symbol when it can be found there. */
+  openCall(sym: SymbolInfo, call: string): void {
+    const targetId = sym.call_targets?.[call];
+    if (!targetId) return;
+    const target = this.state.graphData?.nodes.find(n => n.id === targetId);
+    const bare = call.split('(')[0];
+    const symbols = target?.symbols || [];
+    const hit =
+      symbols.find(s => s.name === bare) ||
+      symbols.find(s => bare.endsWith('.' + s.name)) ||
+      symbols.find(s => !s.parent && s.name === bare.split('.').pop());
+    this.onFocusNode(targetId, hit?.name ?? null);
+  }
+
+  /** A call to a symbol of this same file (`self._x`, `helper`), as that symbol's name. */
+  localCall(call: string): string | null {
+    const bare = call.split('(')[0].replace(/^(self|cls)\./, '');
+    const hit =
+      this.symbols.find(s => s.name === bare) ||
+      this.symbols.find(s => s.name.endsWith('.' + bare));
+    return hit ? hit.name : null;
+  }
+
+  revealLocal(name: string): void {
+    this.revealSymbol(name);
+  }
+
+  private isOwnedBy(sym: SymbolInfo): boolean {
+    return !!sym.parent && sym.name.startsWith(sym.parent + '.');
+  }
+
+  private countKinds(symbols: SymbolInfo[]): { label: string; count: number }[] {
+    const counts = new Map<string, number>();
+    symbols.forEach(s => counts.set(s.label, (counts.get(s.label) || 0) + 1));
+    const rank = (k: string) => (KIND_ORDER.indexOf(k) + KIND_ORDER.length + 1) % (KIND_ORDER.length + 1);
+    return [...counts.entries()].map(([label, count]) => ({ label, count })).sort((a, b) => rank(a.label) - rank(b.label));
+  }
+
+  /** Groups members under their owning symbol, keeping file order; filters by kind and text. */
+  private rebuildSymbolTree(): void {
+    const q = this.symbolQuery.trim().toLowerCase();
+    const matches = (s: SymbolInfo) =>
+      !this.hiddenKinds.has(s.label) &&
+      (!q || s.name.toLowerCase().includes(q) || (s.description || '').toLowerCase().includes(q) || (s.signature || '').toLowerCase().includes(q));
+
+    const byName = new Map(this.symbols.map(s => [s.name, s]));
+    const groups = new Map<string, SymbolGroup>();
+    const order: SymbolGroup[] = [];
+    const groupFor = (s: SymbolInfo): SymbolGroup => {
+      let g = groups.get(s.name);
+      if (!g) {
+        g = { symbol: s, children: [] };
+        groups.set(s.name, g);
+        order.push(g);
+      }
+      return g;
+    };
+
+    this.symbols.forEach(s => {
+      const owner = this.isOwnedBy(s) ? byName.get(s.parent!) : undefined;
+      if (owner) groupFor(owner).children.push(s);
+      else groupFor(s);
+    });
+
+    this.symbolTree = order
+      .map(g => ({ symbol: g.symbol, children: g.children.filter(matches) }))
+      .filter(g => matches(g.symbol) || g.children.length);
+  }
+
+  /** Switches to SYMBOLS, makes sure `name` is visible and open, scrolls to it and flashes it. */
+  private revealSymbol(name: string): void {
+    const sym = this.symbols.find(s => s.name === name);
+    if (!sym) return;
+    this.activeTab = 'symbols';
+    this.symbolQuery = '';
+    if (this.hiddenKinds.has(sym.label)) this.hiddenKinds.delete(sym.label);
+    this.rebuildSymbolTree();
+    this.openSymbols.add(name);
+    this.flashSymbol = name;
+    this.cdr.markForCheck();
+    setTimeout(() => {
+      this.host.nativeElement.querySelector('#' + CSS.escape(this.symbolDomId(name)))?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }, 50);
+    setTimeout(() => {
+      if (this.flashSymbol === name) {
+        this.flashSymbol = null;
+        this.cdr.markForCheck();
+      }
+    }, 1600);
+  }
+
+  // ---------- Markdown helpers ----------
+
+  /** One line / paragraph of doc markdown, with links routed into the graph. */
+  inline(md: string): SafeHtml {
+    return this.cachedMarkdown('i:' + md, () => marked.parseInline(md, { async: false }) as string);
+  }
+
+  /** A multi-paragraph markdown block. */
+  block(md: string): SafeHtml {
+    return this.cachedMarkdown('b:' + md, () => marked.parse(md, { async: false }) as string);
+  }
+
+  scrollToDoc(slug: string): void {
+    this.host.nativeElement.querySelector('#' + CSS.escape(slug))?.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  private cachedMarkdown(key: string, render: () => string): SafeHtml {
+    let html = this.inlineCache.get(key);
+    if (!html) {
+      html = this.sanitizer.bypassSecurityTrustHtml(this.annotateDocLinks(render()));
+      this.inlineCache.set(key, html);
+    }
+    return html;
   }
 
   private renderDocs(node: GraphNode): void {
@@ -361,7 +637,8 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
       this.docsHtml = '';
       return;
     }
-    Promise.resolve(marked.parse(node.raw_markdown))
+    const withoutTitle = node.raw_markdown.replace(/^\s*#\s+[^\n]*\n/, '');
+    Promise.resolve(marked.parse(withoutTitle))
       .then((html: string) => {
         if (this.focusedNode !== node) return; // selection changed while parsing
         this.docsHtml = this.sanitizer.bypassSecurityTrustHtml(this.annotateDocLinks(html));
@@ -385,6 +662,8 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
         if (/^on/i.test(a.name) || /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
       })
     );
+
+    root.querySelectorAll('h2').forEach(h => (h.id = slugify(h.textContent || '')));
 
     root.querySelectorAll('a[href]').forEach(el => {
       const a = el as HTMLAnchorElement;
@@ -495,6 +774,11 @@ export class GraphInspectorComponent implements OnInit, OnDestroy {
     if (!grp) return;
 
     this.activeClusterGroup = grp;
+    this.clusterTotals = {
+      symbols: grp.reduce((n, node) => n + (node.symbol_count || 0), 0),
+      sideEffects: grp.filter(node => node.has_side_effects).length,
+      documented: grp.filter(node => !!node.raw_markdown).length
+    };
     const lvl = grp.level || 1;
     this.panelTitle = `CLUSTER / LEVEL ${lvl}`;
 

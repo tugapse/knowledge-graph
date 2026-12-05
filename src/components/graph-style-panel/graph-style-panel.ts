@@ -90,7 +90,7 @@ export class GraphStylePanelComponent {
             { path: ['linkColors', 'imports'], label: 'Imports', hint: 'imports' },
             { path: ['linkColors', 'calls'], label: 'Calls', hint: 'calls, extends' },
             { path: ['linkColors', 'inherits'], label: 'Inherits', hint: 'inherits, depends_on' },
-            { path: ['linkColors', 'uses'], label: 'Uses (docs)', hint: 'dependency found only in docs' },
+            { path: ['linkColors', 'uses'], label: 'See (docs)', hint: 'file the docs point to under "Not here"' },
             { path: ['linkColors', 'default'], label: 'Other', hint: 'anything else' }
           ]
         },
@@ -141,6 +141,12 @@ export class GraphStylePanelComponent {
             { path: ['scene', 'background'], label: 'Background' },
             { path: ['scene', 'focusedNodeColor'], label: 'Selected node' }
           ]
+        },
+        {
+          id: 'ui',
+          title: 'INTERFACE',
+          note: 'Text size of the panels; headings and labels scale with it.',
+          sliders: [slider(['ui', 'textSize'], 'Text size (px)', 9, 16, 0.5)]
         }
       ]
     },
@@ -156,6 +162,16 @@ export class GraphStylePanelComponent {
             slider(['physics', 'clusterGravity', 'alpha'], 'Cluster gravity', 0, 0.5, 0.01),
             slider(['physics', 'clusterGravity', 'stopRadiusBase'], 'Stop radius base', 0, 600, 10),
             slider(['physics', 'clusterGravity', 'stopRadiusScale'], 'Stop radius scale', 0, 100, 1)
+          ]
+        },
+        {
+          id: 'spacing',
+          title: 'NODE SPACING IN CLUSTERS',
+          note: 'Minimum distance between nodes of a cluster: base + √nodes × per √node.',
+          sliders: [
+            slider(['physics', 'clusterSpacing', 'base'], 'Base distance', 0, 300, 5),
+            slider(['physics', 'clusterSpacing', 'perSqrtNode'], 'Per √node', 0, 40, 1),
+            slider(['physics', 'clusterSpacing', 'strength'], 'Strength (0 = off)', 0, 2, 0.05)
           ]
         },
         {
@@ -196,6 +212,8 @@ export class GraphStylePanelComponent {
 
   toggle(): void {
     this.isOpen = !this.isOpen;
+    // The config file may have changed the values since this panel was created.
+    if (this.isOpen) this.draft = structuredClone(this.styleService.style);
   }
 
   toggleSection(id: string): void {

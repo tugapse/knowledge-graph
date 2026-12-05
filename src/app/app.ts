@@ -7,6 +7,7 @@ import { GraphViewportComponent } from '../components/graph-viewport/graph-viewp
 import { GraphInspectorComponent } from '../components/graph-inspector/graph-inspector';
 import { GraphHierarchyService } from '../services/graph-hierarchy.service';
 import { GraphStateService } from '../services/graph-state.service';
+import { GraphStyleService } from '../services/graph-style.service';
 import { countConnections, normalizeGraphData } from '../core/graph-normalize';
 
 @Component({
@@ -29,7 +30,8 @@ export class AppComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private state: GraphStateService,
-    private hierarchy: GraphHierarchyService
+    private hierarchy: GraphHierarchyService,
+    private style: GraphStyleService
   ) {
     this.stats$ = this.state.graphData$.pipe(
       map(data => ({
@@ -52,7 +54,18 @@ export class AppComponent implements OnInit {
   }
 
 
+  /** The server's --config file (`{}` without one) is applied before the graph is built. */
   private loadGraphData(): void {
+    this.http.get<unknown>('config.json').subscribe({
+      next: cfg => {
+        this.style.applyFileDefaults(cfg);
+        this.loadData();
+      },
+      error: () => this.loadData() // no config file: built-in defaults
+    });
+  }
+
+  private loadData(): void {
     // Relative URLs so the static bundle works from any sub-path (and behind the dev proxy).
     const primaryUrl = 'data.json';
 

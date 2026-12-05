@@ -1,10 +1,11 @@
 import { GraphData, GraphLink, GraphNode } from './graph.model';
+import { docSectionsOf } from './doc-sections';
 
-/** Relation used for dependencies that only appear in a node's markdown docs. */
-export const DOC_RELATION = 'uses';
+/** Relation for the files a node's docs point to under "## Not here" ("handled by X"). */
+export const DOC_RELATION = 'see';
 
 const PLACEHOLDER_GROUP = 'External/Dependency';
-const SOURCE_EXTENSIONS = /\.(ts|tsx|js|jsx|mjs|cjs)$/;
+const SOURCE_EXTENSIONS = /\.(ts|tsx|js|jsx|mjs|cjs|py)$/;
 const ROOT_PREFIXES = ['src/', 'app/'];
 
 export interface NormalizeReport {
@@ -83,8 +84,8 @@ export function refSegments(href: string): string[] {
  * Cleans the graph produced by the loader:
  *  1. Merges `path` placeholder nodes into their real `path.ts` node (the loader keeps
  *     `.ts` on file ids but not on import targets, so each imported file appears twice).
- *  2. Adds the "Internal" module dependencies listed in each node's markdown that are
- *     missing from `links`, as `uses` relations flagged `inferred: true`.
+ *  2. Adds the files each node's docs point to under "## Not here" that are not linked
+ *     yet, as `see` relations flagged `inferred: true`.
  *  3. Drops self-links and duplicate links created by the merge.
  * Mutates and returns `data`.
  */
@@ -126,22 +127,21 @@ export function normalizeGraphData(data: GraphData): NormalizeReport {
   });
 
   nodes.forEach(node => {
-    const md = node.raw_markdown;
-    if (!md) return;
-    const section = /\*\*Internal:\*\*([\s\S]*?)(?:\n\s*\n|\n\s*[-*]?\s*\*\*|\n#|$)/.exec(md);
-    if (!section) return;
-
-    for (const [, label, href] of section[1].matchAll(/\[([^\]]+)\]\(([^)]+)\)/g)) {
-      const target = resolve(label, href);
-      if (!target) {
-        report.unresolvedDocRefs.push(`${node.id} → ${href}`);
-        continue;
+    if (!node.raw_markdown) return;
+    for (const item of docSectionsOf(node).notHere) {
+      for (const { label, href } of item.links) {
+        if (/^(https?:|mailto:|#)/i.test(href)) continue;
+        const target = resolve(label, href);
+        if (!target) {
+          report.unresolvedDocRefs.push(`${node.id} → ${href}`);
+          continue;
+        }
+        if (target.id === node.id || existingPairs.has(`${node.id}->${target.id}`)) continue;
+        data.links.push({ source: node.id, target: target.id, relation: DOC_RELATION, inferred: true });
+        existingPairs.add(`${node.id}->${target.id}`);
+        existingPairs.add(`${target.id}->${node.id}`);
+        report.addedDocLinks++;
       }
-      if (target.id === node.id || existingPairs.has(`${node.id}->${target.id}`)) continue;
-      data.links.push({ source: node.id, target: target.id, relation: DOC_RELATION, inferred: true });
-      existingPairs.add(`${node.id}->${target.id}`);
-      existingPairs.add(`${target.id}->${node.id}`);
-      report.addedDocLinks++;
     }
   });
 

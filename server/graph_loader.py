@@ -146,35 +146,14 @@ def extract_fs_hierarchy(canonical_id: str, is_external: bool = False) -> dict:
     }
 
 
-def _extract_overview_section(content: str) -> str:
-    match = re.search(r"## 1\. Overview & Purpose(.*?)(?=\n## 2\.|\Z)", content, re.DOTALL)
-    if not match:
-        return ""
-    lines = [line for line in match.group(1).strip().splitlines() if not line.strip().startswith("|")]
-    return "\n".join(lines).strip()
-
-
-def _extract_side_effects(content: str) -> str:
-    match = re.search(
-        r"(?is)(?:^|\n)\s*[-*]?\s*\*\*Side Effects:\*\*(.*?)(?=(?:\n\s*[-*]?\s*\*\*|\n## |\Z))",
-        content,
-    )
-    return match.group(1).strip() if match else ""
-
-
-def extract_markdown_summary(md_path: Optional[Path]) -> dict:
+def read_markdown(md_path: Optional[Path]) -> str:
     if not md_path or not md_path.exists():
-        return {}
+        return ""
     try:
-        content = md_path.read_text(encoding="utf-8")
-        return {
-            "human_overview": _extract_overview_section(content),
-            "side_effects": _extract_side_effects(content),
-            "raw_markdown": content,
-        }
+        return md_path.read_text(encoding="utf-8")
     except Exception as e:
         print(f"{RED}[Erro no MD]{NC} {md_path.name}: {e}")
-        return {}
+        return ""
 
 
 def _normalize_doc_rel_path(doc_rel_path: str) -> str:
@@ -194,47 +173,154 @@ def resolve_md_file(base_d_path: Path, doc_rel_path: str, comp_name: str) -> Opt
     clean_path = _normalize_doc_rel_path(doc_rel_path)
     candidates = [base_d_path / clean_path]
     parts = Path(clean_path).parts
-    
+
     if len(parts) > 1:
         candidates.append(base_d_path.joinpath(*parts[1:]))
-        
-    filename = Path(clean_path).name
-    candidates.append(base_d_path / filename)
 
     for candidate in candidates:
         if candidate.exists():
             return candidate
 
-    comp_slug = re.sub(r"(?<!^)(?=[A-Z])", "_", comp_name).lower()
-    search_names = (filename, f"{comp_name}.md", f"{comp_slug}.md")
-    
-    for search_name in search_names:
-        matches = list(base_d_path.glob(f"**/{search_name}"))
-        if matches:
-            return matches[0]
-
     print(f"{YELLOW}[Aviso] Ficheiro markdown não encontrado para componente: {comp_name}{NC}")
     return None
 
 
-def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[str] = None) -> dict:
+def resolve_input_dirs(knowledge: str, docs: Optional[str] = None,
+                       symbols: Optional[str] = None) -> tuple[Path, Optional[Path], Optional[Path]]:
+    """
+    JARVIS writes <root>/knowledge, <root>/symbols and <root>/docs. `knowledge` may be that root or
+    the knowledge folder itself; docs/symbols default to the sibling folders when they exist.
+    """
+    k_path = Path(knowledge)
+    root = k_path if (k_path / "knowledge").is_dir() else k_path.parent
+    if (k_path / "knowledge").is_dir():
+        k_path = k_path / "knowledge"
+
+    def pick(explicit: Optional[str], name: str) -> Optional[Path]:
+        if explicit:
+            return Path(explicit)
+        candidate = root / name
+        return candidate if candidate.is_dir() else None
+
+    return k_path, pick(docs, "docs"), pick(symbols, "symbols")
+
+
+def _json_files(base: Path) -> list[Path]:
+    return [p for p in base.glob("**/*.json") if not p.name.startswith(".")]
+
+
+SYMBOL_FIELDS = ("name", "label", "parent", "signature", "description", "params", "returns",
+                 "raises", "side_effects", "calls", "docstring_drift")
+
+
+def load_symbols(symbols_dir: Optional[Path]) -> dict[str, list[dict]]:
+    """canonical file id -> symbols, with empty fields dropped to keep data.json small."""
+    result: dict[str, list[dict]] = {}
+    if not symbols_dir or not symbols_dir.exists():
+        return result
+    for file_path in _json_files(symbols_dir):
+        try:
+            data = json.loads(file_path.read_text(encoding="utf-8"))
+        except Exception as e:
+            print(f"{RED}[!] Erro ao processar {file_path.name}:{NC} {e}")
+            continue
+        src = data.get("source_path", "") or str(file_path.relative_to(symbols_dir))
+        c_id = canonical_key(src) or Path(src.strip("/")).stem
+        clean = []
+        for sym in data.get("symbols", []) or []:
+            if not isinstance(sym, dict) or not sym.get("name"):
+                continue
+            clean.append({k: sym[k] for k in SYMBOL_FIELDS if sym.get(k) not in (None, "", [], {})})
+        result[c_id] = clean
+    return result
+
+
+def resolve_symbol_calls(symbols_by_file: dict[str, list[dict]]) -> list[dict]:
+    """
+    Turns each symbol's `calls` into file -> file `calls` edges when the name points at exactly one
+    symbol in another file. Resolved names are recorded on the symbol as `call_targets`.
+    Tried in order: the exact symbol name (`Class.method`, `func`); `module.rest` where `module` is a
+    file's stem; the last segment, matched only against top-level symbols.
+    """
+    by_name: dict[str, set[str]] = {}
+    top_level: dict[str, set[str]] = {}
+    by_stem: dict[str, set[str]] = {}
+    names_in_file: dict[str, set[str]] = {}
+    for file_id, syms in symbols_by_file.items():
+        stem = file_id.rsplit("/", 1)[-1]
+        if stem:
+            by_stem.setdefault(stem, set()).add(file_id)
+        names_in_file[file_id] = {s["name"] for s in syms}
+        for s in syms:
+            by_name.setdefault(s["name"], set()).add(file_id)
+            if not s.get("parent"):
+                top_level.setdefault(s["name"], set()).add(file_id)
+
+    def resolve(call: str, own: str) -> Optional[str]:
+        call = call.strip().split("(")[0]
+        if not call or call.startswith(("self.", "cls.", "super")):
+            return None
+        hits = by_name.get(call, set())
+        if own in hits:
+            return None
+        if len(hits) == 1:
+            return next(iter(hits))
+        if "." in call:
+            # Fully dotted path: ai.cli.base.add_actions -> file ai/cli/base, symbol add_actions.
+            parts = call.split(".")
+            for i in range(len(parts) - 1, 0, -1):
+                file_id = canonical_key("/".join(parts[:i]))
+                rest = ".".join(parts[i:])
+                if file_id != own and rest in names_in_file.get(file_id, set()):
+                    return file_id
+            head, rest = call.split(".", 1)
+            in_module = {f for f in by_stem.get(head, set()) if f != own and rest in names_in_file.get(f, set())}
+            if len(in_module) == 1:
+                return next(iter(in_module))
+            last = call.rsplit(".", 1)[-1]
+            hits = top_level.get(last, set())
+            if own not in hits and len(hits) == 1:
+                return next(iter(hits))
+        return None
+
+    edges: dict[tuple[str, str], dict] = {}
+    for file_id, syms in symbols_by_file.items():
+        for s in syms:
+            targets = {}
+            for call in s.get("calls", []):
+                if not isinstance(call, str):
+                    continue
+                target = resolve(call, file_id)
+                if target:
+                    targets[call] = target
+                    edges.setdefault((file_id, target), {"source": file_id, "target": target, "relation": "calls"})
+            if targets:
+                s["call_targets"] = targets
+    return list(edges.values())
+
+
+def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[str] = None,
+                    symbols_dir: str = None) -> dict:
     # Configura dinamicamente os root paths no início da extração
     configure_root_prefixes(root_paths)
-    
-    base_k_path = Path(knowledge_dir)
-    base_d_path = Path(docs_dir) if docs_dir else None
+
+    base_k_path, base_d_path, base_s_path = resolve_input_dirs(knowledge_dir, docs_dir, symbols_dir)
 
     if not base_k_path.exists():
-        print(f"{RED}[!] Diretório '{knowledge_dir}' não encontrado.{NC}")
+        print(f"{RED}[!] Diretório '{base_k_path}' não encontrado.{NC}")
         return {"nodes": [], "links": []}
 
     nodes_map = {}
     edges_list = []
     alias_lookup = {}
 
-    json_files = list(base_k_path.glob("**/*.json"))
+    json_files = _json_files(base_k_path)
     print(f"\n{CYAN}=== A PROCESSAR E CANONICALIZAR O GRAFO ==={NC}")
-    print(f"[*] Ficheiros JSON brutos: {len(json_files)}")
+    print(f"[*] Knowledge: {base_k_path} ({len(json_files)} ficheiros)")
+    print(f"[*] Symbols:   {base_s_path or '-'}")
+    print(f"[*] Docs:      {base_d_path or '-'}")
+
+    symbols_by_file = load_symbols(base_s_path)
 
     for file_path in json_files:
         try:
@@ -242,31 +328,35 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
                 data = json.load(f)
 
             comp = data.get("component", {})
-            vec = data.get("vector_memory", {})
-            metadata = data.get("metadata", {})
+            vec = data.get("vector_memory", {}) or {}
+            # A few generated files nest these under vector_memory by mistake.
+            metadata = data.get("metadata") or vec.get("metadata") or {}
+            graph_edges = data.get("graph_edges") or vec.get("graph_edges") or []
             raw_path = comp.get("source_path", str(file_path))
-            c_id = canonical_key(raw_path) or canonical_key(file_path.stem)
-            comp_name = comp.get("name", Path(c_id).name)
+            # The root package's __init__ canonicalises to "": keep it as a node of its own.
+            c_id = canonical_key(raw_path) or Path(raw_path.strip("/")).stem or file_path.stem
+            comp_name = comp.get("name") or Path(c_id).name
+            for ext in KNOWN_EXTENSIONS + (".ts", ".tsx", ".js"):
+                if comp_name.endswith(ext) and len(comp_name) > len(ext):
+                    comp_name = comp_name[: -len(ext)]
             doc_rel_path = comp.get("doc_path", "")
 
             alias_lookup[raw_path] = c_id
             alias_lookup[str(file_path)] = c_id
             alias_lookup[c_id.replace("/", ".")] = c_id
-            if comp_name:
-                alias_lookup[comp_name] = c_id
 
-            md_info = {}
+            raw_markdown = ""
             if base_d_path and doc_rel_path:
-                found_md = resolve_md_file(base_d_path, doc_rel_path, comp_name)
-                if found_md and found_md.exists():
-                    md_info = extract_markdown_summary(found_md)
+                raw_markdown = read_markdown(resolve_md_file(base_d_path, doc_rel_path, comp_name))
 
             node_hierarchy = extract_fs_hierarchy(c_id)
+            symbols = symbols_by_file.get(c_id, [])
 
             if c_id not in nodes_map:
                 nodes_map[c_id] = {
                     "id": c_id,
                     "name": comp_name or c_id.split("/")[-1],
+                    "source_path": raw_path,
                     "group": comp.get("type", "module"),
                     "subsystem": node_hierarchy["subsystem"],
                     "subsystem_path": node_hierarchy["subsystem_path"],
@@ -274,12 +364,12 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
                     "level_2": node_hierarchy["level_2"],
                     "level_3": node_hierarchy["level_3"],
                     "semantic_summary": vec.get("semantic_summary", ""),
-                    "keywords": vec.get("vector_summary_keywords", []),
-                    "human_overview": md_info.get("human_overview", ""),
-                    "side_effects": md_info.get("side_effects", ""),
-                    "raw_markdown": md_info.get("raw_markdown", ""),
+                    "raw_markdown": raw_markdown,
                     "environment_variables": metadata.get("environment_variables", []),
-                    "external_dependencies": metadata.get("external_dependencies", [])
+                    "external_dependencies": metadata.get("external_dependencies", []),
+                    "has_side_effects": bool(metadata.get("has_side_effects", False)),
+                    "symbols": symbols,
+                    "symbol_count": len(symbols),
                 }
 
             # --- PROCESSA E CRIA NÓS/ARESTAS PARA AS EXTERNAL DEPENDENCIES ---
@@ -288,7 +378,7 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
                     continue
                 # Prefixo para garantir que não colide com ficheiros do projeto
                 ext_id = f"@external/{ext_dep}"
-                
+
                 if ext_id not in nodes_map:
                     nodes_map[ext_id] = {
                         "id": ext_id,
@@ -300,40 +390,11 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
                         "level_2": None,
                         "level_3": None,
                     }
-                
+
                 alias_lookup[ext_id] = ext_id
                 edges_list.append({"src": raw_path, "tgt": ext_id, "rel": "depends_on"})
-            # ------------------------------------------------------------------
 
-            for sub_node in data.get("graph_nodes", []):
-                raw_sub_id = sub_node.get("id")
-                sub_c_id = canonical_key(raw_sub_id)
-                sub_name = sub_node.get("name")
-                
-                if raw_sub_id:
-                    alias_lookup[raw_sub_id] = sub_c_id
-                    if comp_name and sub_name:
-                        alias_lookup[f"{c_id}.{sub_name}"] = sub_c_id
-                
-                if sub_name:
-                    alias_lookup[f"{c_id}.{sub_name}"] = sub_c_id
-                    alias_lookup[f"{c_id}/{sub_name}"] = sub_c_id
-
-                if sub_c_id not in nodes_map:
-                    sub_hierarchy = extract_fs_hierarchy(sub_c_id)
-                    nodes_map[sub_c_id] = {
-                        "id": sub_c_id,
-                        "name": sub_name,
-                        "group": sub_node.get("label", "Entity"),
-                        "subsystem": sub_hierarchy["subsystem"],
-                        "subsystem_path": sub_hierarchy["subsystem_path"],
-                        "level_1": sub_hierarchy["level_1"],
-                        "level_2": sub_hierarchy["level_2"],
-                        "level_3": sub_hierarchy["level_3"],
-                        "signature": sub_node.get("signature", ""),
-                    }
-
-            for edge in data.get("graph_edges", []):
+            for edge in graph_edges:
                 src = edge.get("source")
                 target = edge.get("target")
                 rel = edge.get("relation")
@@ -342,6 +403,11 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
 
         except Exception as e:
             print(f"{RED}[!] Erro ao processar {file_path.name}:{NC} {e}")
+
+    call_edges = [e for e in resolve_symbol_calls(symbols_by_file)
+                  if e["source"] in nodes_map and e["target"] in nodes_map]
+    for e in call_edges:
+        edges_list.append({"src": e["source"], "tgt": e["target"], "rel": "calls"})
 
     resolved_links = []
     edges_seen = set()
@@ -387,19 +453,37 @@ def load_graph_data(knowledge_dir: str, docs_dir: str = None, root_paths: list[s
     all_nodes = list(nodes_map.values())
     connected_count = sum(1 for node in all_nodes if node["id"] in connected_ids)
     orphan_count = len(all_nodes) - connected_count
+    symbol_total = sum(len(s) for s in symbols_by_file.values())
 
     print(f"\n{CYAN}--- ESTATÍSTICAS DE CONECTIVIDADE ---{NC}")
     print(f"Total de nós:           {len(all_nodes)}")
     print(f"{GREEN}Nós conectados:         {connected_count}{NC}")
     print(f"{YELLOW}Nós órfãos (isolados):   {orphan_count}{NC}")
     print(f"Arestas consolidadas:   {len(resolved_links)}")
+    print(f"Símbolos:               {symbol_total}")
+    print(f"Arestas 'calls':        {len(call_edges)}")
     print(f"{CYAN}-------------------------------------{NC}\n")
 
     return {"nodes": all_nodes, "links": resolved_links}
 
 
+def export_site_data(knowledge_dir: str, docs_dir: str, output_dir: str, root_paths: list[str] = None,
+                     symbols_dir: str = None, view_config: dict = None) -> Path:
+    """Writes data.json and config.json into `output_dir` (an existing viewer build), nothing else."""
+    out_path = Path(output_dir).resolve()
+    out_path.mkdir(parents=True, exist_ok=True)
+    graph_data = load_graph_data(knowledge_dir, docs_dir, root_paths, symbols_dir)
+    (out_path / "data.json").write_text(json.dumps(graph_data, ensure_ascii=False), encoding="utf-8")
+    (out_path / "config.json").write_text(json.dumps(view_config or {}, indent=2), encoding="utf-8")
+    print(f"{GREEN}[OK]{NC} Wrote {out_path / 'data.json'} and config.json")
+    if not (out_path / "index.html").exists():
+        print(f"{YELLOW}[!]{NC} No index.html in {out_path}: copy a viewer build there "
+              f"(the repo's docs/ folder, or the output of -b).")
+    return out_path
+
+
 def build_production_bundle(knowledge_dir: str, docs_dir: str, output_dir: str, root_paths: list[str] = None,
-                            skip_client_build: bool = False):
+                            skip_client_build: bool = False, symbols_dir: str = None, view_config: dict = None):
     from frontend import build_frontend, ensure_frontend
 
     out_path = Path(output_dir).resolve()
@@ -414,10 +498,14 @@ def build_production_bundle(knowledge_dir: str, docs_dir: str, output_dir: str, 
     shutil.copytree(client_dist, out_path, dirs_exist_ok=True)
     print(f"{GREEN}[OK]{NC} Copied client from {client_dist}")
 
-    graph_data = load_graph_data(knowledge_dir, docs_dir, root_paths)
+    graph_data = load_graph_data(knowledge_dir, docs_dir, root_paths, symbols_dir)
     json_dest = out_path / "data.json"
     with open(json_dest, "w", encoding="utf-8") as f:
         json.dump(graph_data, f, ensure_ascii=False)
     print(f"{GREEN}[OK]{NC} Wrote {json_dest}")
+
+    config_dest = out_path / "config.json"
+    config_dest.write_text(json.dumps(view_config or {}, indent=2), encoding="utf-8")
+    print(f"{GREEN}[OK]{NC} Wrote {config_dest}")
 
     print(f"\n{GREEN}✔ Build finished: {out_path}{NC}")
