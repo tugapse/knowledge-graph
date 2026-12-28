@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import DEFAULT_STYLE from '../core/default-style.json';
 import { ColorHexRgb, ColorRgb, GraphConfig } from '../core/graph.model';
+import { EngineQualityConfig } from '../engine/graph-quality';
 
 export type NodeTypeKey = 'module' | 'class' | 'function' | 'service' | 'interface' | 'default';
 export type LinkTypeKey = 'imports' | 'calls' | 'inherits' | 'uses' | 'default';
@@ -15,6 +16,7 @@ export interface GraphStyleConfig {
     /** Normal text size of the panels in px; the whole type scale derives from it. */
     textSize: number;
   };
+  engine: EngineQualityConfig;
   scene: {
     background: string;
     focusedNodeColor: string;

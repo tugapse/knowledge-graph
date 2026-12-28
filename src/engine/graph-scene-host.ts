@@ -8,27 +8,65 @@ import {
   DependencyManager,
   DirectionalLight,
   Engine,
+  FogType,
   Light,
   PostProcessVolume,
+  PostQuality,
+  RenderQuality,
   Resources,
   Scene,
   SceneEntity,
+  ToneMapping,
 } from 'omega-game-engine';
 import { ClusterGroup, GraphData, GraphNode } from '../core/graph.model';
 import { GraphHierarchyService } from '../services/graph-hierarchy.service';
 import { GraphStyleConfig, GraphStyleService, hexToRgb } from '../services/graph-style.service';
 import { GraphCameraController, Vec3Like } from './graph-camera-controller';
+import { GraphHaloLayer } from './graph-halo-layer';
 import { GraphLayout } from './graph-layout';
 import { GraphLinkLayer } from './graph-link-layer';
 import { GraphNodeLayer } from './graph-node-layer';
+import { GraphOmegaUi } from './graph-omega-ui';
 import { GraphParticleLayer } from './graph-particle-layer';
 import { GraphPicker } from './graph-picker';
+import {
+  EngineAntiAliasingMode,
+  EngineQualityConfig,
+  EngineQualityPreset,
+  EngineToneMappingMode,
+  PRESET_SPHERE_RESOLUTION,
+} from './graph-quality';
 import { GraphSceneHostCallbacks, IGraphSceneHost } from './graph-scene-host.token';
 import { GraphSelectionSnapshot, GraphVisualAnimator } from './graph-visual-state';
+import { GraphStarfieldLayer } from './graph-starfield-layer';
+
+const QUALITY_MAP: Record<EngineQualityPreset, RenderQuality> = {
+  low: RenderQuality.Low,
+  medium: RenderQuality.Medium,
+  high: RenderQuality.High,
+  ultra: RenderQuality.Ultra,
+};
+
+const AA_MAP: Record<EngineAntiAliasingMode, AntiAliasing> = {
+  none: AntiAliasing.None,
+  fxaa: AntiAliasing.Fxaa,
+  msaa: AntiAliasing.Msaa,
+};
+
+const TM_MAP: Record<EngineToneMappingMode, ToneMapping> = {
+  none: ToneMapping.None,
+  reinhard: ToneMapping.Reinhard,
+  aces: ToneMapping.ACES,
+};
+
+function srgbToLinear(c: number): number {
+  return Math.pow(Math.max(0, Math.min(1, c)), 2.2);
+}
 
 /**
- * Owns the omega-game-engine lifecycle (WebGL2 context, scene, lights, post-processing,
- * instanced node/link/particle layers, d3-force-3d layout, orbit camera, and picking).
+ * Owns the omega-game-engine lifecycle (WebGL2 context, scene, lights, fog, post-processing,
+ * instanced node/link/particle/halo/starfield layers, native Omega UI, d3-force-3d layout,
+ * orbit camera, and picking).
  */
 export class GraphSceneHost implements IGraphSceneHost {
   private canvas: HTMLCanvasElement;
@@ -37,15 +75,20 @@ export class GraphSceneHost implements IGraphSceneHost {
   private scene: Scene;
   private camera: Camera;
   private cameraController: GraphCameraController;
+  private postVolume!: PostProcessVolume;
   private layout: GraphLayout;
   private animator: GraphVisualAnimator;
   private nodeLayer: GraphNodeLayer;
   private linkLayer: GraphLinkLayer;
   private particleLayer: GraphParticleLayer;
+  private haloLayer: GraphHaloLayer;
+  private starfieldLayer: GraphStarfieldLayer;
+  private omegaUi: GraphOmegaUi;
   private picker: GraphPicker;
   private resizeObserver: ResizeObserver;
 
   private data: GraphData | null = null;
+  private hoveredNode: GraphNode | null = null;
   private selection: GraphSelectionSnapshot = {
     focusedNode: null,
     selectionIntensity: 0,
@@ -58,6 +101,7 @@ export class GraphSceneHost implements IGraphSceneHost {
 
   private rafId: number | null = null;
   private lastFrameMs = 0;
+  private elapsedSeconds = 0;
   private geometryDirty = true;
   private disposed = false;
 
@@ -89,7 +133,7 @@ export class GraphSceneHost implements IGraphSceneHost {
 
     this.scene = new Scene();
     this.scene.setGlRenderingContext(gl);
-    this.scene.renderPipeline.settings.antiAliasing = AntiAliasing.Fxaa;
+    this.scene.isRunning = true;
 
     // Camera + Orbit behaviour
     this.camera = new Camera();
@@ -107,26 +151,46 @@ export class GraphSceneHost implements IGraphSceneHost {
     Camera.setMainCamera(this.camera);
 
     this.cameraController = new GraphCameraController(this.camera, orbit, this.container);
-    this.applyBackground(this.styleService.style.scene.background);
 
-    // Soft three-point-style lighting for lit node spheres
+    // Three-point lighting + Post-processing
     this.setupLights();
     this.setupPostProcessing();
 
     // Instanced render layers
     this.animator = new GraphVisualAnimator();
     this.layout = new GraphLayout();
+    this.starfieldLayer = new GraphStarfieldLayer(gl, this.scene);
     this.nodeLayer = new GraphNodeLayer(gl, this.scene, this.styleService.style.resolution);
     this.linkLayer = new GraphLinkLayer(gl, this.scene);
     this.particleLayer = new GraphParticleLayer(gl, this.scene);
+    this.haloLayer = new GraphHaloLayer(gl, this.scene);
+
+    // Native Omega Engine HUD + Quality panel
+    this.omegaUi = new GraphOmegaUi(
+      gl,
+      this.scene,
+      this.canvas,
+      this.styleService.style.engine,
+      (nextEngine, fromPreset) => this.handleUiQualityChange(nextEngine, fromPreset),
+    );
+
+    this.applyBackgroundAndFog(this.styleService.style.scene.background, this.styleService.style.engine);
+    this.applyEngineQuality(this.styleService.style.engine);
 
     this.engine.loadScene(this.scene);
 
     this.picker = new GraphPicker(this.canvas, this.camera, this.animator, {
       onNodeClick: callbacks.onNodeClick,
       onBackgroundClick: callbacks.onBackgroundClick,
-      onNodeHover: callbacks.onNodeHover,
+      onNodeHover: (node, clientX, clientY) => {
+        if (this.hoveredNode?.id !== node?.id) {
+          this.hoveredNode = node;
+          this.geometryDirty = true;
+        }
+        callbacks.onNodeHover(node, clientX, clientY);
+      },
       onUserInteract: () => this.cameraController.cancelFlight(),
+      isOverUi: (x, y) => this.omegaUi.containsClientPoint(x, y),
     });
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -139,6 +203,7 @@ export class GraphSceneHost implements IGraphSceneHost {
 
   setGraphData(data: GraphData, groups: Record<string, ClusterGroup>): void {
     this.data = data;
+    this.hoveredNode = null;
     this.animator.clear();
     this.layout.setData(data, groups, this.styleService.style);
     this.picker.setNodes(data.nodes);
@@ -152,7 +217,9 @@ export class GraphSceneHost implements IGraphSceneHost {
   }
 
   applyStyle(style: GraphStyleConfig, rebuildLayout: boolean, groups?: Record<string, ClusterGroup>): void {
-    this.applyBackground(style.scene.background);
+    this.applyBackgroundAndFog(style.scene.background, style.engine);
+    this.applyEngineQuality(style.engine);
+    this.omegaUi.setConfig(style.engine);
     this.nodeLayer.setResolution(style.resolution);
     if (rebuildLayout) {
       this.layout.applySettings(style, groups);
@@ -170,7 +237,13 @@ export class GraphSceneHost implements IGraphSceneHost {
   }
 
   getScreenCoords(x: number, y: number, z: number): { x: number; y: number } | null {
-    return this.cameraController.worldToScreen(x, y, z);
+    const screen = this.cameraController.worldToScreen(x, y, z);
+    if (!screen) return null;
+    // Hide HTML badges/pills that would draw on top of the open Omega UI quality panel.
+    if (this.omegaUi.isPanelOpen && this.omegaUi.containsCanvasPoint(screen.x, screen.y, 12)) {
+      return null;
+    }
+    return screen;
   }
 
   dispose(): void {
@@ -188,24 +261,35 @@ export class GraphSceneHost implements IGraphSceneHost {
     this.canvas.remove();
   }
 
+  private handleUiQualityChange(nextEngine: EngineQualityConfig, fromPreset: boolean): void {
+    const current = this.styleService.style;
+    const nextStyle: GraphStyleConfig = {
+      ...current,
+      engine: nextEngine,
+      resolution: fromPreset ? PRESET_SPHERE_RESOLUTION[nextEngine.preset] : current.resolution,
+    };
+    this.styleService.update(nextStyle);
+  }
+
   private setupLights(): void {
     const ambient = new Light('AmbientLight');
-    ambient.color = new Color(0.55, 0.62, 0.72, 1);
+    ambient.color = new Color(0.45, 0.52, 0.64, 1);
     this.scene.addEntity(ambient);
 
     const keyLight = new DirectionalLight('KeyLight');
-    keyLight.color = new Color(1.0, 1.0, 1.0, 1);
+    keyLight.color = new Color(1.05, 1.05, 1.1, 1);
     keyLight.castShadows = false;
-    keyLight.transform.setLocalPosition(200, 350, 300);
+    keyLight.transform.setLocalPosition(240, 380, 320);
     keyLight.transform.lookAt([0, 0, 0]);
     this.scene.addEntity(keyLight);
 
-    const fillLight = new DirectionalLight('FillLight');
-    fillLight.color = new Color(0.35, 0.5, 0.7, 1);
-    fillLight.castShadows = false;
-    fillLight.transform.setLocalPosition(-250, -180, -220);
-    fillLight.transform.lookAt([0, 0, 0]);
-    this.scene.addEntity(fillLight);
+    // Cool cyan rim light to separate spheres crisply from the deep-space backdrop.
+    const rimLight = new DirectionalLight('RimLight');
+    rimLight.color = new Color(0.28, 0.62, 0.85, 1);
+    rimLight.castShadows = false;
+    rimLight.transform.setLocalPosition(-280, -160, -260);
+    rimLight.transform.lookAt([0, 0, 0]);
+    this.scene.addEntity(rimLight);
   }
 
   private setupPostProcessing(): void {
@@ -213,16 +297,53 @@ export class GraphSceneHost implements IGraphSceneHost {
     const volume = new PostProcessVolume();
     volume.isGlobal = true;
     volume.bloom.enabled = true;
-    volume.bloom.threshold = 0.85;
-    volume.bloom.intensity = 0.32;
-    volume.bloom.scatter = 0.55;
+    volume.bloom.threshold = 0.76;
+    volume.bloom.intensity = 0.38;
+    volume.bloom.softness = 0.6;
+    volume.bloom.scatter = 0.62;
+    volume.vignette.enabled = true;
+    volume.vignette.intensity = 0.16;
+    volume.vignette.smoothness = 0.65;
+    volume.vignette.roundness = 0.75;
     postEntity.addBehaviour(volume);
     this.scene.addEntity(postEntity);
+    this.postVolume = volume;
   }
 
-  private applyBackground(hex: string): void {
+  private applyEngineQuality(cfg: EngineQualityConfig): void {
+    this.scene.applyQuality(QUALITY_MAP[cfg.preset] ?? RenderQuality.High);
+    const settings = this.scene.renderPipeline.settings;
+    settings.shadowsEnabled = false;
+    settings.antiAliasing = AA_MAP[cfg.antiAliasing] ?? AntiAliasing.Fxaa;
+    settings.toneMapping = TM_MAP[cfg.toneMapping] ?? ToneMapping.ACES;
+    settings.renderScale.value = Math.max(0.5, Math.min(1.5, cfg.renderScale));
+    settings.dynamicResolution = cfg.dynamicResolution;
+    settings.postEffects = cfg.bloomEnabled
+      ? cfg.preset === 'low' || cfg.preset === 'medium'
+        ? PostQuality.Light
+        : PostQuality.Full
+      : PostQuality.Essential;
+
+    this.postVolume.bloom.enabled = cfg.bloomEnabled;
+    this.postVolume.bloom.intensity = cfg.bloomIntensity;
+    this.postVolume.bloom.threshold = cfg.bloomThreshold;
+
+    this.starfieldLayer.setEnabled(cfg.starfieldEnabled);
+  }
+
+  private applyBackgroundAndFog(hex: string, engineCfg: EngineQualityConfig): void {
     const { r, g, b } = hexToRgb(hex);
-    this.camera.background = [r / 255, g / 255, b / 255, 1];
+    const sr = r / 255;
+    const sg = g / 255;
+    const sb = b / 255;
+    this.camera.background = [sr, sg, sb, 1];
+
+    const fog = this.scene.sceneFog;
+    fog.enabled = engineCfg.fogEnabled;
+    fog.colorFromSky = false;
+    fog.fogType = FogType.EXPONENTIAL;
+    fog.density = engineCfg.fogDensity;
+    fog.color = new Color(srgbToLinear(sr), srgbToLinear(sg), srgbToLinear(sb), 1);
   }
 
   private retargetVisuals(): void {
@@ -253,6 +374,7 @@ export class GraphSceneHost implements IGraphSceneHost {
 
     const dt = Math.min(0.1, Math.max(0.001, (nowMs - this.lastFrameMs) / 1000));
     this.lastFrameMs = nowMs;
+    this.elapsedSeconds += dt;
 
     const moved = this.layout.tick(nowMs);
     const faded = this.animator.step(nowMs);
@@ -260,17 +382,24 @@ export class GraphSceneHost implements IGraphSceneHost {
     this.cameraController.update(nowMs);
 
     if (this.data && (moved || faded || this.geometryDirty)) {
-      this.nodeLayer.update(this.data.nodes, this.animator, this.selection.focusedNode?.id ?? null);
+      this.nodeLayer.update(
+        this.data.nodes,
+        this.animator,
+        this.selection.focusedNode?.id ?? null,
+        this.hoveredNode?.id ?? null,
+      );
       this.linkLayer.update(this.data.links, this.animator);
       this.geometryDirty = false;
     }
 
     if (this.data) {
       this.particleLayer.update(dt);
+      this.haloLayer.update(this.selection.focusedNode, this.hoveredNode, this.animator, this.elapsedSeconds);
     }
 
     this.engine.update(dt);
     this.engine.render();
+    this.omegaUi.updateStats(dt);
 
     this.rafId = requestAnimationFrame(this.frame);
   };
