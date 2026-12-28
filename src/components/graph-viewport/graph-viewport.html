@@ -1,3 +1,21 @@
 <div #graphCanvas class="graph-viewport-canvas"></div>
+@if (hovered) {
+  <div class="node-tooltip" [style.transform]="'translate3d(' + hovered.x + 'px, ' + hovered.y + 'px, 0)'">
+    <div class="node-tooltip-title">{{ hovered.node.name || hovered.node.id }}</div>
+    <div class="node-tooltip-meta">
+      SUBSYSTEM: <span class="node-tooltip-strong">{{ hovered.node.subsystem }}</span>
+      // TYPE: <span class="node-tooltip-accent">{{ hovered.node.group || 'unknown' }}</span>
+    </div>
+    <div class="node-tooltip-meta">
+      LINKS: <span class="node-tooltip-strong">{{ hovered.node.connectionCount }}</span>
+      @if (hovered.node['symbol_count']) {
+        // SYMBOLS: <span class="node-tooltip-strong">{{ hovered.node['symbol_count'] }}</span>
+      }
+      @if (hovered.node['has_side_effects']) {
+        // <span class="node-tooltip-warn">SIDE EFFECTS</span>
+      }
+    </div>
+  </div>
+}
 <app-graph-hud [viewport]="this" [title]="title"></app-graph-hud>
 <app-graph-style-panel></app-graph-style-panel>
