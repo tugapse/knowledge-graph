@@ -2,6 +2,19 @@
   "ui": {
     "textSize": 12
   },
+  "engine": {
+    "preset": "high",
+    "antiAliasing": "fxaa",
+    "toneMapping": "aces",
+    "bloomEnabled": true,
+    "bloomIntensity": 0.38,
+    "bloomThreshold": 0.76,
+    "fogEnabled": true,
+    "fogDensity": 0.00045,
+    "starfieldEnabled": true,
+    "renderScale": 1.0,
+    "dynamicResolution": false
+  },
   "scene": {
     "background": "#030a13",
     "focusedNodeColor": "#ffffff"

@@ -10,6 +10,7 @@ export interface GraphPickerCallbacks {
   onBackgroundClick: () => void;
   onNodeHover: (node: GraphNode | null, clientX: number, clientY: number) => void;
   onUserInteract: () => void;
+  isOverUi?: (clientX: number, clientY: number) => boolean;
 }
 
 /**
@@ -91,6 +92,7 @@ export class GraphPicker {
   }
 
   private onPointerDown = (e: PointerEvent): void => {
+    if (this.callbacks.isOverUi?.(e.clientX, e.clientY)) return;
     this.callbacks.onUserInteract();
     if (e.button === 0) {
       this.pointerDownPos = { x: e.clientX, y: e.clientY };
@@ -98,6 +100,14 @@ export class GraphPicker {
   };
 
   private onPointerMove = (e: PointerEvent): void => {
+    if (this.callbacks.isOverUi?.(e.clientX, e.clientY)) {
+      if (this.lastHoveredId !== null) {
+        this.lastHoveredId = null;
+        this.callbacks.onNodeHover(null, e.clientX, e.clientY);
+      }
+      this.canvas.style.cursor = 'pointer';
+      return;
+    }
     if (e.buttons !== 0) {
       if (this.lastHoveredId !== null) {
         this.lastHoveredId = null;
@@ -124,6 +134,7 @@ export class GraphPicker {
     this.pointerDownPos = null;
     this.canvas.style.cursor = 'grab';
 
+    if (this.callbacks.isOverUi?.(e.clientX, e.clientY)) return;
     if (Math.hypot(dx, dy) > CLICK_DRAG_THRESHOLD_PX) return;
 
     const hit = this.pickAt(e.clientX, e.clientY);

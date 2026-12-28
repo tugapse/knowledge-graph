@@ -52,7 +52,12 @@ export class GraphNodeLayer {
     this.transparentRenderer.replaceMesh(this.buildSphere(res));
   }
 
-  update(nodes: GraphNode[], animator: GraphVisualAnimator, focusedNodeId: string | null): void {
+  update(
+    nodes: GraphNode[],
+    animator: GraphVisualAnimator,
+    focusedNodeId: string | null,
+    hoveredNodeId: string | null = null,
+  ): void {
     const needed = nodes.length * FULL_INSTANCE_FLOATS;
     if (this.opaqueBuffer.length < needed) {
       this.opaqueBuffer = new Float32Array(needed);
@@ -69,13 +74,15 @@ export class GraphNodeLayer {
       if (typeof x !== 'number' || typeof y !== 'number' || typeof z !== 'number') continue;
 
       const color = animator.getNodeColor(node.id);
-      const radius = animator.getNodeRadius(node.id);
-      // Slight HDR boost on the focused node so subtle bloom makes it pop cleanly.
-      const boost = focusedNodeId && node.id === focusedNodeId ? 1.25 : 1.0;
+      const isFocused = !!focusedNodeId && node.id === focusedNodeId;
+      const isHovered = !!hoveredNodeId && node.id === hoveredNodeId;
+      const radius = animator.getNodeRadius(node.id) * (isHovered && !isFocused ? 1.18 : 1.0);
+      // Slight HDR boost on focused/hovered nodes so ACES + bloom makes them stand out cleanly.
+      const boost = isFocused ? 1.35 : isHovered ? 1.22 : 1.02;
       const r = (color.r / 255) * boost;
       const g = (color.g / 255) * boost;
       const b = (color.b / 255) * boost;
-      const a = color.a;
+      const a = isHovered ? Math.max(color.a, 0.99) : color.a;
 
       if (a >= OPAQUE_THRESHOLD) {
         packFullInstance(this.opaqueBuffer, opaqueCount++, x, y, z, 0, 0, 0, 1, radius, radius, radius, r, g, b, 1);
@@ -122,9 +129,10 @@ export class GraphNodeLayer {
 
     const material = new LitMaterial();
     material.color = new Color(1, 1, 1, 1);
-    material.roughness = 0.58;
-    material.metallic = 0.05;
-    material.specularStrength = 0.25;
+    material.roughness = 0.45;
+    material.metallic = 0.12;
+    material.specularStrength = 0.35;
+    material.normalMapStrength = 0;
 
     const shader = new LitShader(gl, material);
     renderer.shader = shader;

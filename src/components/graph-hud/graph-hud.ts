@@ -377,8 +377,43 @@ export class GraphHudComponent implements OnInit, OnDestroy {
       });
     }
 
+    if (this.projectionsUnchanged(badges, pills)) return;
+
     this.visibleBadges = badges;
     this.visiblePills = pills;
     this.cdr.detectChanges();
+  }
+
+  private projectionsUnchanged(badges: ProjectedBadge[], pills: ProjectedPill[]): boolean {
+    if (badges.length !== this.visibleBadges.length || pills.length !== this.visiblePills.length) {
+      return false;
+    }
+    for (let i = 0; i < badges.length; i++) {
+      const a = badges[i], b = this.visibleBadges[i];
+      if (
+        a.id !== b.id ||
+        Math.abs(a.x - b.x) > 0.35 ||
+        Math.abs(a.y - b.y) > 0.35 ||
+        a.opacity !== b.opacity ||
+        a.scale !== b.scale ||
+        a.fontSize !== b.fontSize
+      ) {
+        return false;
+      }
+    }
+    for (let i = 0; i < pills.length; i++) {
+      const a = pills[i], b = this.visiblePills[i];
+      if (
+        a.id !== b.id ||
+        Math.abs(a.x - b.x) > 0.35 ||
+        Math.abs(a.y - b.y) > 0.35 ||
+        a.opacity !== b.opacity ||
+        a.scale !== b.scale ||
+        a.isTarget !== b.isTarget
+      ) {
+        return false;
+      }
+    }
+    return true;
   }
 }
