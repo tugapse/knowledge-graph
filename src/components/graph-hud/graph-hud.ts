@@ -15,7 +15,7 @@ import { ClusterGroup, GraphNode } from '../../core/graph.model';
 import { GraphViewportComponent } from '../graph-viewport/graph-viewport';
 import { GraphSearchComponent } from '../graph-search/graph-search';
 import { GraphStyleService } from '../../services/graph-style.service';
-import { declutterBadges, filterOverlappingPills } from '../../engine/label-declutter';
+import { declutterBadges, declutterPills } from '../../engine/label-declutter';
 
 export const DEFAULT_HUD_TITLE = 'KNOWLEDGE GRAPH // EXPLORER';
 
@@ -394,7 +394,10 @@ export class GraphHudComponent implements OnInit, OnDestroy {
       });
     }
 
-    const pills = filterOverlappingPills(rawPills, badgeBoxes, this.styleService.style.labels.pillFontSize);
+    // Only active/child cluster badges act as soft obstacles for node pills;
+    // faded ancestor badges passing behind during orbit should not push active pills around.
+    const activeBadgeBoxes = badgeBoxes.filter((_, i) => badges[i].opacity > FADED_OPACITY);
+    const pills = declutterPills(rawPills, activeBadgeBoxes, this.styleService.style.labels.pillFontSize);
 
     if (this.projectionsUnchanged(badges, pills)) return;
 
