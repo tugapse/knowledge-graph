@@ -7,6 +7,45 @@ and this project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.ht
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-29
+
+### Added
+
+- **Omega Engine 3D renderer**: replaced `3d-force-graph` / Three.js with `omega-game-engine` (`^9.13.0`),
+  using WebGL2 instanced rendering for nodes, links, directional particles, glow halos, and a deep-space
+  starfield, paired with `d3-force-3d` for physics and DAG layouts.
+- **Native Engine Quality UI**: added a floating `QUALITY // FPS` pill and `ENGINE QUALITY` panel
+  rendered with `omega-game-engine`'s native `UiCanvas`, exposing `low` / `medium` / `high` / `ultra`
+  presets, anti-aliasing (`OFF` / `FXAA` / `MSAA 4X`), tone mapping (`NONE` / `REINHARD` / `ACES`),
+  bloom glow, depth fog, starfield toggle, render scale, dynamic resolution, and live FPS / draw /
+  triangle stats. Quality settings are persisted with the style config.
+- **Hierarchical 3D cluster packing**: bottom-up widescreen Fibonacci-sphere packing with
+  affinity-guided relaxation and sphere separation prevents cluster blobs and scales spacing
+  automatically with cluster size and depth (computed on load and when layout settings change).
+- **2D label decluttering**: overlapping cluster badges and node pills are gently nudged apart in
+  screen space so labels stay readable and clickable without popping in and out while orbiting.
+
+### Changed
+
+- **Link and particle focus rules**: idle connections are kept very subtle; active links and
+  directional particles light up when selecting a node or a compact cluster (up to 2 direct child
+  sub-clusters), avoiding hairballs on large parent clusters.
+- **Hierarchical cluster node opacity**: when a cluster is selected, its direct nodes stay fully
+  opaque, nested child clusters halve opacity per level (`0.5^depth`), sibling clusters drop to
+  `0.25`, and unrelated clusters use the background faded opacity.
+- **Navigation and framing**: sharper camera controls, widescreen cluster proportions, auto-framing
+  around the inspector panel, and hover elevation for HUD labels.
+
+### Fixed
+
+- Filtered orphan links referencing missing nodes before starting `d3-force-3d`, preventing layout
+  aborts and frozen physics controls on datasets with stale links.
+- Removed `forceCenter()` tug-of-war in cluster mode so heavily skewed graphs stay balanced.
+- Kept mouse-wheel zoom and right/middle-drag pan working at all times, even when hovering HTML
+  labels or after clicking badges/inspector panels blurs the WebGL canvas.
+- Prevented node labels from disappearing and reappearing while rotating the camera by replacing
+  hard overlap culling with bounded 2D soft decluttering.
+
 ## [2.1.1] - 2026-12-05
 
 ### Fixed
