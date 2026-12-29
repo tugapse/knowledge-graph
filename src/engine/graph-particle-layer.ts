@@ -76,15 +76,15 @@ export class GraphParticleLayer {
         phases.push(prevPhases && i < prevPhases.length ? prevPhases[i] : i / spec.count);
       }
 
-      // Slight HDR boost so particles catch the subtle bloom.
+      // HDR boost so particles catch ACES bloom and clearly show dependency flow.
       next.push({
         link,
         count: spec.count,
-        radius: Math.max(0.25, spec.width * 0.85),
+        radius: Math.max(0.35, spec.width * 1.15),
         speed: spec.speed,
-        r: (spec.color.r / 255) * 1.3,
-        g: (spec.color.g / 255) * 1.3,
-        b: (spec.color.b / 255) * 1.3,
+        r: (spec.color.r / 255) * 1.55,
+        g: (spec.color.g / 255) * 1.55,
+        b: (spec.color.b / 255) * 1.55,
         phases,
       });
     }
