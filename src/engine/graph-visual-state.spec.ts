@@ -16,7 +16,7 @@ import {
 const emptySelection = (): GraphSelectionSnapshot => ({
   focusedNode: null,
   focusedCluster: null,
-  focusedClusterIsLeaf: false,
+  focusedClusterShowsLinks: false,
   selectionIntensity: 0,
   highlightNodes: new Set(),
   semiHighlightNodes: new Set(),
@@ -92,11 +92,11 @@ describe('graph-visual-state', () => {
     const b: GraphNode = { id: 'e/b', subsystem: 'EDITOR', _levels: ['EDITOR'] };
     const link: GraphLink = { source: a, target: b, relation: 'calls' };
 
-    // Parent cluster with sub-clusters selected: link stays faded, base width, 0 particles.
+    // Large parent cluster (> 2 child sub-clusters) selected: link stays faded, base width, 0 particles.
     const parentClusterSel: GraphSelectionSnapshot = {
       ...emptySelection(),
       focusedCluster: 'EDITOR',
-      focusedClusterIsLeaf: false,
+      focusedClusterShowsLinks: false,
       selectionIntensity: 0.9,
       searchMatchingNodes: new Set(['e/a', 'e/b']),
     };
@@ -104,14 +104,14 @@ describe('graph-visual-state', () => {
     expect(calculateLinkWidth(link, parentClusterSel, style)).toBe(style.linkWidths.base);
     expect(calculateLinkParticles(link, parentClusterSel, style, hierarchy).count).toBe(0);
 
-    // Leaf cluster (only direct nodes, no sub-clusters) selected: internal links become active.
-    const leafClusterSel: GraphSelectionSnapshot = {
+    // Compact cluster (<= 2 child sub-clusters) selected: internal links become active.
+    const compactClusterSel: GraphSelectionSnapshot = {
       ...parentClusterSel,
-      focusedClusterIsLeaf: true,
+      focusedClusterShowsLinks: true,
     };
-    expect(calculateLinkColor(link, leafClusterSel, style, hierarchy).a).toBeGreaterThan(style.linkOpacities.idle);
-    expect(calculateLinkWidth(link, leafClusterSel, style)).toBeGreaterThan(style.linkWidths.base);
-    expect(calculateLinkParticles(link, leafClusterSel, style, hierarchy).count).toBe(style.particles.searchCount);
+    expect(calculateLinkColor(link, compactClusterSel, style, hierarchy).a).toBeGreaterThan(style.linkOpacities.idle);
+    expect(calculateLinkWidth(link, compactClusterSel, style)).toBeGreaterThan(style.linkWidths.base);
+    expect(calculateLinkParticles(link, compactClusterSel, style, hierarchy).count).toBe(style.particles.searchCount);
 
     // Node selected: its direct link becomes fully active.
     const nodeSel: GraphSelectionSnapshot = {
