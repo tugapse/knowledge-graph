@@ -1,4 +1,4 @@
-import { ClusterGroup, GraphConfig } from '../core/graph.model';
+import { ClusterGroup, GraphConfig, GraphLink, GraphNode } from '../core/graph.model';
 
 export interface Vec3 {
   x: number;
@@ -16,21 +16,89 @@ interface PlacedChild {
 }
 
 const GOLDEN_ANGLE = Math.PI * (3 - Math.sqrt(5));
-const RELAX_ITERATIONS = 10;
+const RELAX_ITERATIONS = 36;
 
 /**
- * Computes hierarchical 3D cluster target centers bottom-up so that larger clusters
- * (more nodes and/or larger sub-clusters) automatically get proportionally more room
- * between siblings and parents, preventing overlapping "blobs" in large codebases.
+ * Computes hierarchical 3D cluster target centers bottom-up so that:
+ * 1. Larger clusters (more nodes and/or larger sub-clusters) get proportionally more space.
+ * 2. Sibling clusters that share many links are pulled next to each other during placement,
+ *    drastically shortening cross-cluster edges and reducing visual tangles.
+ * Runs only on data load and style/physics changes (zero per-frame cost).
  */
 export function layoutClusterHierarchy(
   clusterGroups: Record<string, ClusterGroup>,
   hierarchyObj: Record<string, any>,
   orbits: GraphConfig['physics']['orbits'],
+  links: GraphLink[] = [],
 ): void {
   const footprints = new Map<string, number>();
+  const nodeLevels = indexNodeLevels(clusterGroups);
   computeFootprints(hierarchyObj, clusterGroups, orbits, 1, '', footprints);
-  placeChildren(hierarchyObj, clusterGroups, footprints, orbits, { x: 0, y: 0, z: 0 }, 1, '', 0);
+  placeChildren(hierarchyObj, clusterGroups, footprints, orbits, links, nodeLevels, { x: 0, y: 0, z: 0 }, 1, '', 0);
+}
+
+function indexNodeLevels(clusterGroups: Record<string, ClusterGroup>): Map<string, string[]> {
+  const map = new Map<string, string[]>();
+  for (const grp of Object.values(clusterGroups)) {
+    for (const node of grp) {
+      if (!map.has(node.id) && node._levels) {
+        map.set(node.id, node._levels);
+      }
+    }
+  }
+  return map;
+}
+
+function endpointId(target: string | GraphNode): string {
+  return typeof target === 'object' ? target.id : target;
+}
+
+/**
+ * Builds an undirected affinity count matrix between sibling keys at `level` under `currentPath`.
+ */
+function buildSiblingAffinity(
+  orderedKeys: string[],
+  level: number,
+  currentPath: string,
+  links: GraphLink[],
+  nodeLevels: Map<string, string[]>,
+): { matrix: Float32Array; totals: Float32Array; n: number } {
+  const n = orderedKeys.length;
+  const matrix = new Float32Array(n * n);
+  const totals = new Float32Array(n);
+  if (n < 2 || links.length === 0) return { matrix, totals, n };
+
+  const keyIndex = new Map<string, number>();
+  orderedKeys.forEach((k, i) => keyIndex.set(k, i));
+
+  const parentPrefix = currentPath ? currentPath.split(' / ') : [];
+  const depthIdx = level - 1;
+
+  for (const link of links) {
+    const sLvls = nodeLevels.get(endpointId(link.source));
+    const tLvls = nodeLevels.get(endpointId(link.target));
+    if (!sLvls || !tLvls || sLvls.length <= depthIdx || tLvls.length <= depthIdx) continue;
+
+    let sameParent = true;
+    for (let p = 0; p < parentPrefix.length; p++) {
+      if (sLvls[p] !== parentPrefix[p] || tLvls[p] !== parentPrefix[p]) {
+        sameParent = false;
+        break;
+      }
+    }
+    if (!sameParent) continue;
+
+    const a = keyIndex.get(sLvls[depthIdx]);
+    const b = keyIndex.get(tLvls[depthIdx]);
+    if (a === undefined || b === undefined || a === b) continue;
+
+    matrix[a * n + b] += 1;
+    matrix[b * n + a] += 1;
+    totals[a] += 1;
+    totals[b] += 1;
+  }
+
+  return { matrix, totals, n };
 }
 
 function computeFootprints(
@@ -82,6 +150,8 @@ function placeChildren(
   clusterGroups: Record<string, ClusterGroup>,
   footprints: Map<string, number>,
   orbits: GraphConfig['physics']['orbits'],
+  links: GraphLink[],
+  nodeLevels: Map<string, string[]>,
   parentCenter: Vec3,
   level: number,
   currentPath: string,
@@ -94,7 +164,7 @@ function placeChildren(
   const scaleR = orbits.scale[level] ?? 4;
   const gap = Math.max(24, baseR * 0.35);
 
-  // Interleave largest and smallest children for balanced visual distribution around the shell.
+  // Interleave largest and smallest children for balanced initial distribution around the shell.
   const sorted = keys
     .map((key) => {
       const fullPath = currentPath ? `${currentPath} / ${key}` : key;
@@ -143,7 +213,7 @@ function placeChildren(
       dz = Math.sin(a);
     } else {
       // Fibonacci sphere slightly flattened on Y for widescreen framing.
-      const t = 1 - ((2 * i + 1) / count);
+      const t = 1 - (2 * i + 1) / count;
       const yFlat = t * 0.72;
       const radial = Math.sqrt(Math.max(0.01, 1 - t * t));
       const theta = parentAngle + i * GOLDEN_ANGLE;
@@ -161,17 +231,70 @@ function placeChildren(
     };
   });
 
-  // Pairwise sphere separation so no two sibling clusters overlap regardless of size ratio.
-  // Also enforce a shell-proportional floor so small siblings spread evenly instead of clumping
-  // together when one sibling (e.g. a 770-node cluster) is much larger than the rest.
+  // Affinity-guided relaxation: pull heavily coupled sibling clusters closer while enforcing
+  // strict non-overlapping sphere separation so hubs sit beside the clusters they talk to most.
+  const { matrix: affinity, totals, n } = buildSiblingAffinity(
+    ordered.map((o) => o.key),
+    level,
+    currentPath,
+    links,
+    nodeLevels,
+  );
+  let maxTotalAffinity = 0;
+  for (let i = 0; i < n; i++) {
+    if (totals[i] > maxTotalAffinity) maxTotalAffinity = totals[i];
+  }
+
   const evenSpreadGap = placed.length > 2 ? (shellR / Math.sqrt(placed.length)) * 1.4 : 0;
+
   for (let iter = 0; iter < RELAX_ITERATIONS; iter++) {
+    const cool = 1 - iter / RELAX_ITERATIONS;
+
+    // 1. Affinity attraction between connected sibling clusters (annealed so final passes only separate).
+    if (maxTotalAffinity > 0 && iter < RELAX_ITERATIONS - 8) {
+      const pullScale = 0.055 * cool;
+      for (let i = 0; i < n; i++) {
+        const a = placed[i];
+        // Pull high-connectivity hub clusters gently toward the parent center.
+        if (totals[i] > 0) {
+          const hubPull = (totals[i] / maxTotalAffinity) * 0.045 * cool;
+          a.x += (parentCenter.x - a.x) * hubPull;
+          a.y += (parentCenter.y - a.y) * hubPull;
+          a.z += (parentCenter.z - a.z) * hubPull;
+        }
+        for (let j = i + 1; j < n; j++) {
+          const w = affinity[i * n + j];
+          if (w <= 0) continue;
+          const b = placed[j];
+          const minDist = a.footprint + b.footprint + gap;
+          const dx = b.x - a.x;
+          const dy = b.y - a.y;
+          const dz = b.z - a.z;
+          const d = Math.hypot(dx, dy, dz);
+          if (d <= minDist * 1.05) continue;
+          const strength = Math.min(0.28, Math.log1p(w) * pullScale);
+          const pull = ((d - minDist) / d) * strength;
+          a.x += dx * pull;
+          a.y += dy * pull;
+          a.z += dz * pull;
+          b.x -= dx * pull;
+          b.y -= dy * pull;
+          b.z -= dz * pull;
+        }
+      }
+    }
+
+    // 2. Pairwise sphere separation so no two sibling clusters overlap.
     let moved = false;
-    for (let i = 0; i < placed.length; i++) {
+    for (let i = 0; i < n; i++) {
       const a = placed[i];
-      for (let j = i + 1; j < placed.length; j++) {
+      for (let j = i + 1; j < n; j++) {
         const b = placed[j];
-        const minDist = Math.max(a.footprint + b.footprint + gap, evenSpreadGap);
+        // Connected siblings only need their footprint + gap; unconnected ones keep evenSpreadGap.
+        const connected = affinity[i * n + j] > 0;
+        const minDist = connected
+          ? a.footprint + b.footprint + gap
+          : Math.max(a.footprint + b.footprint + gap, evenSpreadGap);
         let dx = b.x - a.x;
         let dy = b.y - a.y;
         let dz = b.z - a.z;
@@ -196,7 +319,7 @@ function placeChildren(
         moved = true;
       }
     }
-    if (!moved) break;
+    if (!moved && iter >= RELAX_ITERATIONS - 8) break;
   }
 
   // Re-center siblings around parentCenter so each parent sits cleanly at its children's centroid.
@@ -227,7 +350,7 @@ function placeChildren(
     const subObj = hierarchyObj[p.key];
     if (typeof subObj === 'object' && Object.keys(subObj).length > 0) {
       const angle = Math.atan2(p.z - parentCenter.z, p.x - parentCenter.x);
-      placeChildren(subObj, clusterGroups, footprints, orbits, center, level + 1, p.fullPath, angle);
+      placeChildren(subObj, clusterGroups, footprints, orbits, links, nodeLevels, center, level + 1, p.fullPath, angle);
     }
   }
 }

@@ -255,7 +255,7 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
       this.physicsRebuildTimer = null;
       const data = this.state.graphData;
       if (!data || !this.host) return;
-      const groups = this.hierarchy.buildClusterGroups(data.nodes);
+      const groups = this.hierarchy.buildClusterGroups(data.nodes, data.links);
       this.state.setClusterGroups(groups);
       this.host.applyStyle(this.styleService.style, true, groups);
     }, 80);

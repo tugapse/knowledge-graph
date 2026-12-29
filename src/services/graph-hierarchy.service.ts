@@ -53,7 +53,7 @@ export class GraphHierarchyService {
     }
   }
 
-  buildClusterGroups(nodes: GraphNode[]): Record<string, ClusterGroup> {
+  buildClusterGroups(nodes: GraphNode[], links: GraphLink[] = []): Record<string, ClusterGroup> {
     const clusterGroups: Record<string, ClusterGroup> = {};
     const hierarchy: Record<string, any> = {};
 
@@ -111,16 +111,17 @@ export class GraphHierarchyService {
       });
     });
 
-    this.calculateClusterCenters(clusterGroups, hierarchy);
+    this.calculateClusterCenters(clusterGroups, hierarchy, links);
     return clusterGroups;
   }
 
   calculateClusterCenters(
     clusterGroups: Record<string, ClusterGroup>,
     hierarchyObj: Record<string, any>,
+    links: GraphLink[] = [],
   ): void {
     if (this.style.style.dag.enabled) return;
-    layoutClusterHierarchy(clusterGroups, hierarchyObj, this.style.style.physics.orbits);
+    layoutClusterHierarchy(clusterGroups, hierarchyObj, this.style.style.physics.orbits, links);
   }
 
   getNodeBaseColor(node: GraphNode): ColorRgb {

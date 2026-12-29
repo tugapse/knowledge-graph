@@ -170,6 +170,7 @@ export function calculateLinkColor(
   sel: GraphSelectionSnapshot,
   style: GraphStyleConfig,
   hierarchy: GraphHierarchyService,
+  clusterDensityScale = 1,
 ): Rgba {
   const base = hierarchy.getLinkBaseColor(link);
   const sId = getEndpointId(link.source);
@@ -181,7 +182,7 @@ export function calculateLinkColor(
   if (sel.highlightLinks.has(link)) return rgba(base, lerp(op.idle, op.focused, I));
   const matchFactor = searchLinkFactor(link, sel);
   if (matchFactor > 0) {
-    const targetAlpha = Math.max(op.unrelated, op.internalCluster * matchFactor);
+    const targetAlpha = Math.max(op.unrelated, op.internalCluster * matchFactor * clusterDensityScale);
     return rgba(base, lerp(op.idle, targetAlpha, I));
   }
   if (sel.semiHighlightNodes.has(sId) && sel.semiHighlightNodes.has(tId)) {
@@ -297,8 +298,21 @@ export class GraphVisualAnimator {
       this.nodeRadii.set(node.id, calculateNodeRadius(node, sel, style));
     }
 
+    // When a very large cluster is focused (hundreds of direct links), attenuate link opacity
+    // smoothly so the web stays readable while small clusters keep full brightness.
+    let clusterDensityScale = 1;
+    if (sel.focusedCluster && sel.searchMatchingNodes.size > 0) {
+      let directCount = 0;
+      for (const link of data.links) {
+        if (searchLinkFactor(link, sel) >= 1) directCount++;
+      }
+      if (directCount > 80) {
+        clusterDensityScale = Math.max(0.42, Math.sqrt(80 / directCount));
+      }
+    }
+
     for (const link of data.links) {
-      const targetColor = calculateLinkColor(link, sel, style, hierarchy);
+      const targetColor = calculateLinkColor(link, sel, style, hierarchy, clusterDensityScale);
       const existingColor = this.linkColors.get(link);
       if (existingColor) {
         existingColor.from = copyRgba(existingColor.cur);
