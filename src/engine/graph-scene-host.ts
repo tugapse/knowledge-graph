@@ -92,7 +92,7 @@ export class GraphSceneHost implements IGraphSceneHost {
   private selection: GraphSelectionSnapshot = {
     focusedNode: null,
     focusedCluster: null,
-    focusedClusterIsLeaf: false,
+    focusedClusterShowsLinks: false,
     selectionIntensity: 0,
     highlightNodes: new Set(),
     semiHighlightNodes: new Set(),
