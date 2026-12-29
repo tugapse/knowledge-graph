@@ -212,14 +212,15 @@ function placeChildren(
       dy = (i % 2 === 0 ? 1 : -1) * 0.25;
       dz = Math.sin(a);
     } else {
-      // Fibonacci sphere slightly flattened on Y for widescreen framing.
+      // Widescreen-proportioned Fibonacci sphere so 15–30 sibling clusters use horizontal
+      // monitor space cleanly instead of stacking vertically in the centre.
       const t = 1 - (2 * i + 1) / count;
       const yFlat = t * 0.72;
       const radial = Math.sqrt(Math.max(0.01, 1 - t * t));
       const theta = parentAngle + i * GOLDEN_ANGLE;
-      dx = Math.cos(theta) * radial;
+      dx = Math.cos(theta) * radial * 1.45;
       dy = yFlat;
-      dz = Math.sin(theta) * radial;
+      dz = Math.sin(theta) * radial * 0.9;
     }
 
     const len = Math.hypot(dx, dy, dz) || 1;

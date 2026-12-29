@@ -59,10 +59,10 @@ export class GraphCameraController {
   ) {
     this.orbit.minDistance = 20;
     this.orbit.maxDistance = 16000;
-    this.orbit.damping = 0.18;
-    this.orbit.orbitSpeed = 0.006;
-    this.orbit.panSpeed = 0.0016;
-    this.orbit.zoomSpeed = 0.0012;
+    this.orbit.damping = 0.22;
+    this.orbit.orbitSpeed = 0.0065;
+    this.orbit.panSpeed = 0.0018;
+    this.orbit.zoomSpeed = 0.0016;
     this.orbit.setTarget(DEFAULT_LOOK_AT.x, DEFAULT_LOOK_AT.y, DEFAULT_LOOK_AT.z, true);
     this.orbit.setOrbit(0, 0, DEFAULT_POS.z, true);
   }
@@ -213,7 +213,9 @@ export class GraphCameraController {
     const height = viewRect.height;
     if (panelLeft <= 0 || panelLeft >= width || height <= 0) return { pos, lookAt };
 
-    const shiftPx = width / 2 - panelLeft / 2;
+    // Leave a small visual margin (24px) left of the inspector edge so cluster badges don't clip.
+    const usableRight = Math.max(0, panelLeft - 24);
+    const shiftPx = width / 2 - usableRight / 2;
     const fx = lookAt.x - pos.x;
     const fy = lookAt.y - pos.y;
     const fz = lookAt.z - pos.z;

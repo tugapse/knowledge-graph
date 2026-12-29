@@ -24,10 +24,10 @@ export interface DeclutterPillItem {
   scale: number;
 }
 
-const MAX_BADGE_SHIFT_PX = 64;
-const BADGE_RELAX_ITERS = 6;
-const PAD_X = 8;
-const PAD_Y = 5;
+const MAX_BADGE_SHIFT_PX = 96;
+const BADGE_RELAX_ITERS = 12;
+const PAD_X = 10;
+const PAD_Y = 6;
 
 function estimateBadgeBox(b: DeclutterBadgeItem): ScreenBox {
   const labelLen = b.shortName.length + String(b.count).length + 4;
