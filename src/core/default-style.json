@@ -7,10 +7,10 @@
     "antiAliasing": "fxaa",
     "toneMapping": "aces",
     "bloomEnabled": true,
-    "bloomIntensity": 0.38,
-    "bloomThreshold": 0.76,
+    "bloomIntensity": 0.45,
+    "bloomThreshold": 0.68,
     "fogEnabled": true,
-    "fogDensity": 0.00045,
+    "fogDensity": 0.00016,
     "starfieldEnabled": true,
     "renderScale": 1.0,
     "dynamicResolution": false

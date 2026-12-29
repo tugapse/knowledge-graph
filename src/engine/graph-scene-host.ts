@@ -273,11 +273,11 @@ export class GraphSceneHost implements IGraphSceneHost {
 
   private setupLights(): void {
     const ambient = new Light('AmbientLight');
-    ambient.color = new Color(0.45, 0.52, 0.64, 1);
+    ambient.color = new Color(0.22, 0.26, 0.34, 1);
     this.scene.addEntity(ambient);
 
     const keyLight = new DirectionalLight('KeyLight');
-    keyLight.color = new Color(1.05, 1.05, 1.1, 1);
+    keyLight.color = new Color(1.0, 1.0, 1.05, 1);
     keyLight.castShadows = false;
     keyLight.transform.setLocalPosition(240, 380, 320);
     keyLight.transform.lookAt([0, 0, 0]);
@@ -285,7 +285,7 @@ export class GraphSceneHost implements IGraphSceneHost {
 
     // Cool cyan rim light to separate spheres crisply from the deep-space backdrop.
     const rimLight = new DirectionalLight('RimLight');
-    rimLight.color = new Color(0.28, 0.62, 0.85, 1);
+    rimLight.color = new Color(0.22, 0.58, 0.88, 1);
     rimLight.castShadows = false;
     rimLight.transform.setLocalPosition(-280, -160, -260);
     rimLight.transform.lookAt([0, 0, 0]);
@@ -297,12 +297,12 @@ export class GraphSceneHost implements IGraphSceneHost {
     const volume = new PostProcessVolume();
     volume.isGlobal = true;
     volume.bloom.enabled = true;
-    volume.bloom.threshold = 0.76;
-    volume.bloom.intensity = 0.38;
-    volume.bloom.softness = 0.6;
-    volume.bloom.scatter = 0.62;
+    volume.bloom.threshold = 0.68;
+    volume.bloom.intensity = 0.45;
+    volume.bloom.softness = 0.55;
+    volume.bloom.scatter = 0.65;
     volume.vignette.enabled = true;
-    volume.vignette.intensity = 0.16;
+    volume.vignette.intensity = 0.14;
     volume.vignette.smoothness = 0.65;
     volume.vignette.roundness = 0.75;
     postEntity.addBehaviour(volume);
@@ -316,6 +316,8 @@ export class GraphSceneHost implements IGraphSceneHost {
     settings.shadowsEnabled = false;
     settings.antiAliasing = AA_MAP[cfg.antiAliasing] ?? AntiAliasing.Fxaa;
     settings.toneMapping = TM_MAP[cfg.toneMapping] ?? ToneMapping.ACES;
+    settings.saturation.value = cfg.toneMapping === 'aces' ? 1.24 : 1.12;
+    settings.contrast.value = 1.08;
     settings.renderScale.value = Math.max(0.5, Math.min(1.5, cfg.renderScale));
     settings.dynamicResolution = cfg.dynamicResolution;
     settings.postEffects = cfg.bloomEnabled

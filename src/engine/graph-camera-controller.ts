@@ -21,7 +21,7 @@ interface CameraFlight {
   toDist: number;
 }
 
-const DEFAULT_POS: Vec3Like = { x: 0, y: 0, z: 800 };
+const DEFAULT_POS: Vec3Like = { x: 0, y: 0, z: 940 };
 const DEFAULT_LOOK_AT: Vec3Like = { x: 0, y: 0, z: 0 };
 
 function normalizeAngleDelta(from: number, to: number): number {
