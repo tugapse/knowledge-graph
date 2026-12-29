@@ -91,6 +91,7 @@ export class GraphSceneHost implements IGraphSceneHost {
   private hoveredNode: GraphNode | null = null;
   private selection: GraphSelectionSnapshot = {
     focusedNode: null,
+    focusedCluster: null,
     selectionIntensity: 0,
     highlightNodes: new Set(),
     semiHighlightNodes: new Set(),

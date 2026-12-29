@@ -54,6 +54,7 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
 
   private selection: GraphSelectionSnapshot = {
     focusedNode: null,
+    focusedCluster: null,
     selectionIntensity: 0,
     highlightNodes: new Set<string>(),
     semiHighlightNodes: new Set<string>(),
@@ -174,6 +175,13 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
     this.subscriptions.add(
       this.state.focusedNode$.subscribe((node) => {
         this.selection = { ...this.selection, focusedNode: node };
+        this.queueSelectionUpdate();
+      }),
+    );
+
+    this.subscriptions.add(
+      this.state.focusedCluster$.subscribe((cluster) => {
+        this.selection = { ...this.selection, focusedCluster: cluster };
         this.queueSelectionUpdate();
       }),
     );
