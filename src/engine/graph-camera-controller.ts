@@ -51,6 +51,10 @@ export class GraphCameraController {
   private readonly tmpWorld = vec3.create();
   private homePos: Vec3Like = { ...DEFAULT_POS };
   private homeLookAt: Vec3Like = { ...DEFAULT_LOOK_AT };
+  private readonly wheelZoomSpeed = 0.0016;
+  private readonly panSensitivity = 0.0018;
+  private lastZoomMs = 0;
+  private targetZoomDist = DEFAULT_POS.z;
 
   constructor(
     public readonly camera: Camera,
@@ -61,10 +65,37 @@ export class GraphCameraController {
     this.orbit.maxDistance = 16000;
     this.orbit.damping = 0.22;
     this.orbit.orbitSpeed = 0.0065;
-    this.orbit.panSpeed = 0.0018;
-    this.orbit.zoomSpeed = 0.0016;
+    this.orbit.panSpeed = this.panSensitivity;
+    // Zoom is handled directly by GraphCameraController.zoomBy so it always works
+    // even after clicking HTML labels/inspector (when canvas loses focus).
+    this.orbit.zoomSpeed = 0;
     this.orbit.setTarget(DEFAULT_LOOK_AT.x, DEFAULT_LOOK_AT.y, DEFAULT_LOOK_AT.z, true);
     this.orbit.setOrbit(0, 0, DEFAULT_POS.z, true);
+  }
+
+  /** Applies smooth exponential scroll-wheel zoom regardless of canvas focus or hovered labels. */
+  zoomBy(deltaY: number): void {
+    if (deltaY === 0) return;
+    this.cancelFlight();
+    const now = performance.now();
+    const baseDist = now - this.lastZoomMs < 220 ? this.targetZoomDist : this.orbit.distance;
+    const factor = Math.exp(deltaY * this.wheelZoomSpeed);
+    this.targetZoomDist = Math.max(this.orbit.minDistance, Math.min(this.orbit.maxDistance, baseDist * factor));
+    this.lastZoomMs = now;
+    this.orbit.setOrbit(this.orbit.yaw, this.orbit.pitch, this.targetZoomDist, false);
+  }
+
+  /** Applies screen-space pan (used when right/middle-dragging starting over an HTML label). */
+  panBy(dxPx: number, dyPx: number): void {
+    if (dxPx === 0 && dyPx === 0) return;
+    this.cancelFlight();
+    const scale = this.orbit.distance * this.panSensitivity;
+    const right = this.camera.transform.right;
+    const up = this.camera.transform.up;
+    const nx = this.orbit.target[0] + right[0] * dxPx * scale + up[0] * dyPx * scale;
+    const ny = this.orbit.target[1] + right[1] * dxPx * scale + up[1] * dyPx * scale;
+    const nz = this.orbit.target[2] + right[2] * dxPx * scale + up[2] * dyPx * scale;
+    this.orbit.setTarget(nx, ny, nz, false);
   }
 
   /** Frames the given 3D positions so the entire graph fits comfortably on initial load. */
