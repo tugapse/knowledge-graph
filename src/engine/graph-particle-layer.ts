@@ -22,6 +22,7 @@ interface ParticleTrack {
   r: number;
   g: number;
   b: number;
+  a: number;
   phases: number[];
 }
 
@@ -76,15 +77,20 @@ export class GraphParticleLayer {
         phases.push(prevPhases && i < prevPhases.length ? prevPhases[i] : i / spec.count);
       }
 
-      // HDR boost so particles catch ACES bloom and clearly show dependency flow.
+      const isIdle = sel.selectionIntensity === 0.0;
+      const boost = isIdle ? 0.9 : 1.55;
+      const radiusScale = isIdle ? 0.72 : 1.15;
+      const alpha = isIdle ? 0.32 : 0.95;
+
       next.push({
         link,
         count: spec.count,
-        radius: Math.max(0.35, spec.width * 1.15),
+        radius: Math.max(0.25, spec.width * radiusScale),
         speed: spec.speed,
-        r: (spec.color.r / 255) * 1.55,
-        g: (spec.color.g / 255) * 1.55,
-        b: (spec.color.b / 255) * 1.55,
+        r: (spec.color.r / 255) * boost,
+        g: (spec.color.g / 255) * boost,
+        b: (spec.color.b / 255) * boost,
+        a: alpha,
         phases,
       });
     }
@@ -152,7 +158,7 @@ export class GraphParticleLayer {
           tr.r,
           tr.g,
           tr.b,
-          0.95,
+          tr.a,
         );
       }
     }
