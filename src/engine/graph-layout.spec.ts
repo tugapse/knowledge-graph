@@ -73,4 +73,20 @@ describe('graph-layout', () => {
     layout.dispose();
     expect(layout.isActive).toBe(false);
   });
+
+  it('ignores orphan links whose endpoints do not exist in nodes', () => {
+    const styleService = new GraphStyleService();
+    const hierarchy = new GraphHierarchyService(styleService);
+    const data: GraphData = {
+      nodes: [{ id: 'src/core/a.ts', group: 'module' }],
+      links: [{ source: 'src/core/a.ts', target: 'missing/node', relation: 'imports' }],
+    };
+    const groups = hierarchy.buildClusterGroups(data.nodes);
+    const layout = new GraphLayout();
+
+    expect(() => layout.setData(data, groups, styleService.defaults)).not.toThrow();
+    expect(layout.isActive).toBe(true);
+    expect(layout.tick(performance.now())).toBe(true);
+    layout.dispose();
+  });
 });

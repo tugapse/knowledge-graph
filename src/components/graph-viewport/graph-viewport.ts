@@ -250,6 +250,6 @@ export class GraphViewportComponent implements OnInit, OnDestroy {
       const groups = this.hierarchy.buildClusterGroups(data.nodes);
       this.state.setClusterGroups(groups);
       this.host.applyStyle(this.styleService.style, true, groups);
-    }, 250);
+    }, 80);
   }
 }
