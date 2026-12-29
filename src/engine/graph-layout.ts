@@ -18,15 +18,47 @@ const ALPHA_DECAY = 0.012;
 
 /**
  * Starts every node near its cluster's centre instead of all at the origin, so the layout settles
- * with a short adjustment rather than a big explosion. Deterministic per node id, so the first
- * frames look the same on every load. Nodes that already have a position keep it.
+ * with a short adjustment rather than a big explosion. When links are provided, nodes are gently
+ * biased toward the side of their cluster facing the external clusters they connect to, reducing
+ * crossing edges from frame 0. Deterministic per node id. Nodes that already have a position keep it.
  */
 export function seedNodePositions(
   nodes: GraphNode[],
   groups: Record<string, ClusterGroup>,
   clusterGravity: GraphStyleConfig['physics']['clusterGravity'],
+  links: GraphLink[] = [],
 ): void {
   const { stopRadiusBase, stopRadiusScale } = clusterGravity;
+
+  // Precompute each node's average pull direction toward external neighbor clusters.
+  const nodeById = new Map<string, GraphNode>();
+  for (const n of nodes) nodeById.set(n.id, n);
+
+  const biasDir = new Map<string, { x: number; y: number; z: number; count: number }>();
+  for (const link of links) {
+    const s = nodeById.get(getEndpointId(link.source));
+    const t = nodeById.get(getEndpointId(link.target));
+    if (!s || !t || !s.subsystem || !t.subsystem || s.subsystem === t.subsystem) continue;
+    const sc = groups[s.subsystem]?.targetCenter;
+    const tc = groups[t.subsystem]?.targetCenter;
+    if (!sc || !tc) continue;
+
+    const dx = tc.x - sc.x;
+    const dy = tc.y - sc.y;
+    const dz = tc.z - sc.z;
+    const len = Math.hypot(dx, dy, dz);
+    if (len < 1e-4) continue;
+    const ux = dx / len, uy = dy / len, uz = dz / len;
+
+    const sb = biasDir.get(s.id) ?? { x: 0, y: 0, z: 0, count: 0 };
+    sb.x += ux; sb.y += uy; sb.z += uz; sb.count++;
+    biasDir.set(s.id, sb);
+
+    const tb = biasDir.get(t.id) ?? { x: 0, y: 0, z: 0, count: 0 };
+    tb.x -= ux; tb.y -= uy; tb.z -= uz; tb.count++;
+    biasDir.set(t.id, tb);
+  }
+
   for (const node of nodes) {
     if (typeof node.x === 'number' && typeof node.y === 'number' && typeof node.z === 'number') {
       continue;
@@ -44,9 +76,25 @@ export function seedNodePositions(
     const phi = rand() * Math.PI * 2;
     const r = radius * Math.cbrt(rand());
     const k = Math.sqrt(1 - u * u);
-    node.x = centre.x + r * k * Math.cos(phi);
-    node.y = centre.y + r * k * Math.sin(phi);
-    node.z = centre.z + r * u;
+    let ox = r * k * Math.cos(phi);
+    let oy = r * k * Math.sin(phi);
+    let oz = r * u;
+
+    const bias = biasDir.get(node.id);
+    if (bias && bias.count > 0) {
+      const bLen = Math.hypot(bias.x, bias.y, bias.z);
+      if (bLen > 1e-4) {
+        // Shift toward the side facing connected clusters (45% of cluster radius).
+        const shift = radius * 0.45;
+        ox = ox * 0.6 + (bias.x / bLen) * shift;
+        oy = oy * 0.6 + (bias.y / bLen) * shift;
+        oz = oz * 0.6 + (bias.z / bLen) * shift;
+      }
+    }
+
+    node.x = centre.x + ox;
+    node.y = centre.y + oy;
+    node.z = centre.z + oz;
   }
 }
 
@@ -132,7 +180,7 @@ export class GraphLayout {
       (l) => nodeIds.has(getEndpointId(l.source)) && nodeIds.has(getEndpointId(l.target)),
     );
 
-    seedNodePositions(data.nodes, groups, style.physics.clusterGravity);
+    seedNodePositions(data.nodes, groups, style.physics.clusterGravity, this.validLinks);
 
     if (this.simulation) {
       this.simulation.stop();

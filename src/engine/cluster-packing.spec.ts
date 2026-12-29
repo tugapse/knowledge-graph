@@ -55,4 +55,38 @@ describe('cluster-packing', () => {
     const distSmallToSmall = Math.hypot(s2.x - s1.x, s2.y - s1.y, s2.z - s1.z);
     expect(distBigToSmall).toBeGreaterThan(distSmallToSmall);
   });
+
+  it('places strongly connected sibling clusters closer than unconnected ones', () => {
+    const styleService = new GraphStyleService();
+    const hierarchy = new GraphHierarchyService(styleService);
+
+    const nodes: { id: string; group: string }[] = [];
+    for (const name of ['alpha', 'beta', 'gamma', 'delta', 'epsilon', 'zeta']) {
+      for (let i = 0; i < 6; i++) {
+        nodes.push({ id: `src/app/${name}/f${i}.ts`, group: 'class' });
+      }
+    }
+    for (let i = 0; i < 6; i++) nodes.push({ id: `src/other/sub/f${i}.ts`, group: 'class' });
+
+    // Heavy links between alpha and zeta only.
+    const links: { source: string; target: string }[] = [];
+    for (let i = 0; i < 6; i++) {
+      for (let j = 0; j < 6; j++) {
+        links.push({ source: `src/app/alpha/f${i}.ts`, target: `src/app/zeta/f${j}.ts` });
+      }
+    }
+
+    const groupsNoLinks = hierarchy.buildClusterGroups(structuredClone(nodes), []);
+    const groupsWithLinks = hierarchy.buildClusterGroups(structuredClone(nodes), links);
+
+    const dist = (g: typeof groupsNoLinks, a: string, b: string) => {
+      const pa = g[a].targetCenter!;
+      const pb = g[b].targetCenter!;
+      return Math.hypot(pb.x - pa.x, pb.y - pa.y, pb.z - pa.z);
+    };
+
+    const before = dist(groupsNoLinks, 'APP / ALPHA', 'APP / ZETA');
+    const after = dist(groupsWithLinks, 'APP / ALPHA', 'APP / ZETA');
+    expect(after).toBeLessThan(before);
+  });
 });

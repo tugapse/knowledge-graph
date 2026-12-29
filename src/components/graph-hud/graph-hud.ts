@@ -15,6 +15,7 @@ import { ClusterGroup, GraphNode } from '../../core/graph.model';
 import { GraphViewportComponent } from '../graph-viewport/graph-viewport';
 import { GraphSearchComponent } from '../graph-search/graph-search';
 import { GraphStyleService } from '../../services/graph-style.service';
+import { declutterBadges, filterOverlappingPills } from '../../engine/label-declutter';
 
 export const DEFAULT_HUD_TITLE = 'KNOWLEDGE GRAPH // EXPLORER';
 
@@ -32,6 +33,7 @@ interface ProjectedBadge {
   color: string;
   textShadow: string;
   fontSize: string;
+  fontSizePx: number;
 }
 
 interface ProjectedPill {
@@ -313,6 +315,7 @@ export class GraphHudComponent implements OnInit, OnDestroy {
 
       if (isVisible) {
         const colors = this.styleService.levelColor(lvl);
+        const fontSizePx = lvl === 1 ? badgeFontSize : lvl === 2 ? badgeFontSize - 2 : Math.max(9, badgeFontSize - 1 - lvl);
         badges.push({
           id: name,
           name,
@@ -326,13 +329,26 @@ export class GraphHudComponent implements OnInit, OnDestroy {
           borderColor: `rgba(${colors.rgb}, 0.75)`,
           color: colors.hex,
           textShadow: `0 0 8px rgba(${colors.rgb}, 0.4)`,
-          fontSize: `${lvl === 1 ? badgeFontSize : lvl === 2 ? badgeFontSize - 2 : Math.max(9, badgeFontSize - 1 - lvl)}px`
+          fontSize: `${fontSizePx}px`,
+          fontSizePx
         });
       }
     });
 
+    // Separate overlapping cluster badges in 2D screen space so every label is readable & clickable.
+    const badgeBoxes = declutterBadges(badges);
+
+    // When a parent cluster with child sub-clusters is focused (no specific node selected),
+    // only show pills for its direct child nodes so the sub-cluster badges stay uncluttered.
+    const hasChildSubClusters =
+      !this.focusedNode &&
+      !!this.focusedClusterPrefix &&
+      Object.keys(this.clusterGroups).some(
+        (k) => k.startsWith(this.focusedClusterPrefix + ' / ')
+      );
+
     // Pills projection
-    const pills: ProjectedPill[] = [];
+    const rawPills: ProjectedPill[] = [];
     let nodesToLabel = new Set<string>();
     const activeNodeSet = this.highlightNodes.size > 0
       ? this.highlightNodes
@@ -348,10 +364,11 @@ export class GraphHudComponent implements OnInit, OnDestroy {
     const maxPills = Math.max(1, this.styleService.style.labels.maxPills);
 
     for (const nodeId of candidates) {
-      if (pills.length >= maxPills) break;
+      if (rawPills.length >= maxPills) break;
       if (nodesToLabel.has(nodeId)) continue;
       const node = this.nodeById.get(nodeId);
       if (!node || typeof node.x !== 'number' || typeof node.y !== 'number' || typeof node.z !== 'number') continue;
+      if (hasChildSubClusters && node.subsystem !== this.focusedClusterPrefix) continue;
 
       const screenPos = this.viewport.getScreenCoords(node.x, node.y, node.z);
       if (!screenPos) continue;
@@ -366,7 +383,7 @@ export class GraphHudComponent implements OnInit, OnDestroy {
         ? 0.2 + 0.8 * this.selectionIntensity
         : isActive || isDirectNeighbor ? ACTIVE_OPACITY : isChild ? CHILD_OPACITY : FADED_OPACITY;
 
-      pills.push({
+      rawPills.push({
         id: node.id,
         name: node.name || node.id.split('/').pop()?.split('#').pop() || '',
         x: screenPos.x,
@@ -376,6 +393,8 @@ export class GraphHudComponent implements OnInit, OnDestroy {
         scale: isActive && activeClusterKey !== null ? ACTIVE_SCALE : 1
       });
     }
+
+    const pills = filterOverlappingPills(rawPills, badgeBoxes, this.styleService.style.labels.pillFontSize);
 
     if (this.projectionsUnchanged(badges, pills)) return;
 

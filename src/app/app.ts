@@ -87,7 +87,7 @@ export class AppComponent implements OnInit {
         (report.unresolvedDocRefs.length ? `, ${report.unresolvedDocRefs.length} doc refs not in graph` : '')
     );
 
-    const clusterGroups = this.hierarchy.buildClusterGroups(data.nodes);
+    const clusterGroups = this.hierarchy.buildClusterGroups(data.nodes, data.links);
     countConnections(data);
     this.state.setClusterGroups(clusterGroups);
     this.state.setGraphData(data);
