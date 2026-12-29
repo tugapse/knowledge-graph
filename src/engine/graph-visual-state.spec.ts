@@ -10,6 +10,7 @@ import {
   calculateLinkParticles,
   calculateLinkWidth,
   calculateNodeRadius,
+  clusterNodeOpacity,
   nodeValToRadius,
 } from './graph-visual-state';
 
@@ -124,5 +125,23 @@ describe('graph-visual-state', () => {
     expect(calculateLinkColor(link, nodeSel, style, hierarchy).a).toBeCloseTo(style.linkOpacities.focused, 3);
     expect(calculateLinkWidth(link, nodeSel, style)).toBeCloseTo(style.linkWidths.highlighted, 3);
     expect(calculateLinkParticles(link, nodeSel, style, hierarchy).count).toBe(style.particles.highlightedCount);
+  });
+
+  it('computes hierarchical node opacities when a cluster is focused', () => {
+    const direct: GraphNode = { id: 'e/root', subsystem: 'EDITOR / ASSETS', _levels: ['EDITOR', 'ASSETS'] };
+    const childL1: GraphNode = { id: 'e/a/exp', subsystem: 'EDITOR / ASSETS / EXPLORER', _levels: ['EDITOR', 'ASSETS', 'EXPLORER'] };
+    const childL2: GraphNode = { id: 'e/a/exp/ui', subsystem: 'EDITOR / ASSETS / EXPLORER / UI', _levels: ['EDITOR', 'ASSETS', 'EXPLORER', 'UI'] };
+    const sibling: GraphNode = { id: 'e/scene', subsystem: 'EDITOR / SCENE', _levels: ['EDITOR', 'SCENE'] };
+    const unrelated: GraphNode = { id: 'core/a', subsystem: 'CORE', _levels: ['CORE'] };
+
+    // Focused on L2 cluster EDITOR / ASSETS
+    expect(clusterNodeOpacity(direct, 'EDITOR / ASSETS', 0.08)).toBe(1.0);
+    expect(clusterNodeOpacity(childL1, 'EDITOR / ASSETS', 0.08)).toBe(0.5);
+    expect(clusterNodeOpacity(childL2, 'EDITOR / ASSETS', 0.08)).toBe(0.25);
+    expect(clusterNodeOpacity(sibling, 'EDITOR / ASSETS', 0.08)).toBe(0.25);
+    expect(clusterNodeOpacity(unrelated, 'EDITOR / ASSETS', 0.08)).toBe(0.08);
+
+    // Focused on L1 cluster EDITOR: other L1 clusters (CORE) are siblings -> 0.25
+    expect(clusterNodeOpacity(unrelated, 'EDITOR', 0.08)).toBe(0.25);
   });
 });
