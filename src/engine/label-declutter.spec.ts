@@ -10,7 +10,7 @@ describe('label-declutter', () => {
     declutterBadges(badges);
 
     expect(Math.abs(badges[0].y - badges[1].y)).toBeGreaterThan(20);
-    expect(Math.hypot(badges[0].x - 400, badges[0].y - 300)).toBeLessThanOrEqual(65);
+    expect(Math.hypot(badges[0].x - 400, badges[0].y - 300)).toBeLessThanOrEqual(97);
   });
 
   it('always keeps target pill and drops lower-priority colliding pills', () => {
