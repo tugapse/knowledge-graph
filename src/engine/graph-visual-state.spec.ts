@@ -6,9 +6,10 @@ import {
   FADE_MS,
   GraphSelectionSnapshot,
   GraphVisualAnimator,
+  calculateLinkColor,
   calculateLinkParticles,
+  calculateLinkWidth,
   calculateNodeRadius,
-  clusterLinkDepthFactor,
   nodeValToRadius,
 } from './graph-visual-state';
 
@@ -81,23 +82,36 @@ describe('graph-visual-state', () => {
     expect(animator.isAnimating).toBe(false);
   });
 
-  it('halves link prominence for each nested sub-cluster level below the focused cluster', () => {
-    const direct: GraphNode = { id: 'e/root', subsystem: 'EDITOR', _levels: ['EDITOR'] };
-    const subA1: GraphNode = { id: 'e/a/1', subsystem: 'EDITOR / ASSETS', _levels: ['EDITOR', 'ASSETS'] };
-    const subA2: GraphNode = { id: 'e/a/2', subsystem: 'EDITOR / ASSETS', _levels: ['EDITOR', 'ASSETS'] };
-    const subB1: GraphNode = { id: 'e/b/1', subsystem: 'EDITOR / SCENE', _levels: ['EDITOR', 'SCENE'] };
-    const deep1: GraphNode = { id: 'e/i/t/1', subsystem: 'EDITOR / INSPECTORS / TERRAIN', _levels: ['EDITOR', 'INSPECTORS', 'TERRAIN'] };
-    const deep2: GraphNode = { id: 'e/i/t/2', subsystem: 'EDITOR / INSPECTORS / TERRAIN', _levels: ['EDITOR', 'INSPECTORS', 'TERRAIN'] };
+  it('keeps links faded until a specific node is selected, then activates only its links', () => {
+    const styleService = new GraphStyleService();
+    const hierarchy = new GraphHierarchyService(styleService);
+    const style = styleService.defaults;
 
-    // Direct child node <-> sub-cluster: full (1.0)
-    expect(clusterLinkDepthFactor({ source: direct, target: subA1 }, 'EDITOR')).toBe(1);
-    // Different direct sub-clusters (ASSETS <-> SCENE): full (1.0)
-    expect(clusterLinkDepthFactor({ source: subA1, target: subB1 }, 'EDITOR')).toBe(1);
-    // 1 level deep inside a child sub-cluster (ASSETS <-> ASSETS): halved (0.5)
-    expect(clusterLinkDepthFactor({ source: subA1, target: subA2 }, 'EDITOR')).toBe(0.5);
-    // 2 levels deep inside a grandchild sub-cluster (INSPECTORS / TERRAIN): quartered (0.25)
-    expect(clusterLinkDepthFactor({ source: deep1, target: deep2 }, 'EDITOR')).toBe(0.25);
-    // Drilling into EDITOR / INSPECTORS promotes TERRAIN links from 0.25 to 0.5
-    expect(clusterLinkDepthFactor({ source: deep1, target: deep2 }, 'EDITOR / INSPECTORS')).toBe(0.5);
+    const a: GraphNode = { id: 'e/a', subsystem: 'EDITOR', _levels: ['EDITOR'] };
+    const b: GraphNode = { id: 'e/b', subsystem: 'EDITOR', _levels: ['EDITOR'] };
+    const link: GraphLink = { source: a, target: b, relation: 'calls' };
+
+    // Cluster selected (no node focused): link stays faded, base width, 0 particles.
+    const clusterSel: GraphSelectionSnapshot = {
+      ...emptySelection(),
+      focusedCluster: 'EDITOR',
+      selectionIntensity: 0.9,
+      searchMatchingNodes: new Set(['e/a', 'e/b']),
+    };
+    expect(calculateLinkColor(link, clusterSel, style, hierarchy).a).toBeLessThanOrEqual(style.linkOpacities.idle);
+    expect(calculateLinkWidth(link, clusterSel, style)).toBe(style.linkWidths.base);
+    expect(calculateLinkParticles(link, clusterSel, style, hierarchy).count).toBe(0);
+
+    // Node selected: its direct link becomes fully active.
+    const nodeSel: GraphSelectionSnapshot = {
+      ...emptySelection(),
+      focusedNode: a,
+      selectionIntensity: 1,
+      highlightNodes: new Set(['e/a', 'e/b']),
+      highlightLinks: new Set([link]),
+    };
+    expect(calculateLinkColor(link, nodeSel, style, hierarchy).a).toBeCloseTo(style.linkOpacities.focused, 3);
+    expect(calculateLinkWidth(link, nodeSel, style)).toBeCloseTo(style.linkWidths.highlighted, 3);
+    expect(calculateLinkParticles(link, nodeSel, style, hierarchy).count).toBe(style.particles.highlightedCount);
   });
 });
