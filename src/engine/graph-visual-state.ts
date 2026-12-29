@@ -65,6 +65,47 @@ function parseRgbList(rgb: string, a: number): Rgba {
   return { r, g, b, a };
 }
 
+/**
+ * Computes target node opacity when a cluster is focused (no specific node selected):
+ * - Direct child nodes of `focusedCluster`: `1.0` (fully opaque)
+ * - Descendant nodes in nested sub-clusters: halved per level (`0.5`, `0.25`, `0.125`, ...)
+ * - Sibling clusters (same parent as `focusedCluster`, or other L1 clusters when L1 is focused): `0.25` (1/4)
+ * - Unrelated branches: `unrelatedOpacity`
+ */
+export function clusterNodeOpacity(
+  node: GraphNode,
+  focusedCluster: string,
+  unrelatedOpacity: number,
+): number {
+  const sub = node.subsystem || '';
+  if (sub === focusedCluster) return 1.0;
+
+  const prefix = focusedCluster + ' / ';
+  if (sub.startsWith(prefix)) {
+    const baseDepth = focusedCluster.split(' / ').length;
+    const nodeDepth = (node._levels || sub.split(' / ')).length;
+    const extraDepth = Math.max(1, nodeDepth - baseDepth);
+    return Math.max(unrelatedOpacity, Math.pow(0.5, extraDepth));
+  }
+
+  // Check if this node belongs to a sibling cluster (shares the same parent path).
+  const focusedParts = focusedCluster.split(' / ');
+  const nodeParts = node._levels || (sub ? sub.split(' / ') : []);
+  if (focusedParts.length === 1) {
+    // Top-level cluster focused: every other L1 cluster is a sibling (1/4 opacity).
+    return 0.25;
+  }
+
+  const parentDepth = focusedParts.length - 1;
+  let sameParent = nodeParts.length >= parentDepth;
+  for (let i = 0; i < parentDepth && sameParent; i++) {
+    if (nodeParts[i] !== focusedParts[i]) sameParent = false;
+  }
+  if (sameParent) return 0.25;
+
+  return unrelatedOpacity;
+}
+
 export function calculateNodeColor(
   node: GraphNode,
   sel: GraphSelectionSnapshot,
@@ -76,6 +117,15 @@ export function calculateNodeColor(
   const op = style.opacities;
   const I = sel.selectionIntensity;
   if (I === 0.0) return rgba(base, 1);
+
+  if (sel.focusedCluster && !sel.focusedNode) {
+    const targetAlpha = clusterNodeOpacity(node, sel.focusedCluster, op.unrelated);
+    const alpha = 1 - (1 - targetAlpha) * I;
+    if (sel.searchMatchingNodes.has(node.id)) {
+      return parseRgbList(styleService.levelColor(1).rgb, alpha);
+    }
+    return rgba(base, alpha);
+  }
 
   if (sel.searchMatchingNodes.size > 0) {
     if (sel.searchMatchingNodes.has(node.id)) return parseRgbList(styleService.levelColor(1).rgb, 1);
