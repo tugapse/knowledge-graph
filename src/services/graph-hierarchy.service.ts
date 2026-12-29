@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GraphNode, ClusterGroup, ColorRgb, GraphLink, ColorHexRgb } from '../core/graph.model';
+import { layoutClusterHierarchy } from '../engine/cluster-packing';
 import { GraphStyleService } from './graph-style.service';
 
 
@@ -117,40 +118,9 @@ export class GraphHierarchyService {
   calculateClusterCenters(
     clusterGroups: Record<string, ClusterGroup>,
     hierarchyObj: Record<string, any>,
-    parentCenter = { x: 0, y: 0, z: 0 },
-    currentLevel = 1,
-    currentPath = '',
-    parentAngle = 0
   ): void {
     if (this.style.style.dag.enabled) return;
-
-    const keys = Object.keys(hierarchyObj).filter(Boolean);
-    keys.forEach((key, i) => {
-      const fullPath = currentPath ? `${currentPath} / ${key}` : key;
-      const nodeCount = clusterGroups[fullPath] ? clusterGroups[fullPath].length : 1;
-
-      const orbits = this.style.style.physics.orbits;
-      const baseR = orbits.base[currentLevel] || 10;
-      const scaleR = orbits.scale[currentLevel] || 2;
-      const r = baseR + Math.sqrt(nodeCount) * scaleR;
-
-      const a = parentAngle + (2 * Math.PI * i) / keys.length;
-      const yOffset = currentLevel === 1 ? (80 + Math.sqrt(nodeCount) * 10) : (50 / (currentLevel - 1));
-
-      const c = {
-        x: parentCenter.x + r * Math.cos(a),
-        y: parentCenter.y + ((i % 2 === 0 ? 1 : -1) * yOffset),
-        z: parentCenter.z + r * Math.sin(a)
-      };
-
-      if (clusterGroups[fullPath]) {
-        clusterGroups[fullPath].targetCenter = c;
-      }
-
-      if (typeof hierarchyObj[key] === 'object' && Object.keys(hierarchyObj[key]).length > 0) {
-        this.calculateClusterCenters(clusterGroups, hierarchyObj[key], c, currentLevel + 1, fullPath, a);
-      }
-    });
+    layoutClusterHierarchy(clusterGroups, hierarchyObj, this.style.style.physics.orbits);
   }
 
   getNodeBaseColor(node: GraphNode): ColorRgb {
