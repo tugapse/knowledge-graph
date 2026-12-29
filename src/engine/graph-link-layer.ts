@@ -17,8 +17,8 @@ const UP = vec3.fromValues(0, 1, 0);
 const tmpDir = vec3.create();
 const tmpQuat = quat.create();
 
-/** Scales linkWidth slider values so links remain crisp and continuous at overview distances. */
-const LINK_WIDTH_SCALE = 0.55;
+/** Scales linkWidth slider values so idle links are delicate while highlighted links stand out. */
+const LINK_WIDTH_SCALE = 0.42;
 
 /**
  * Renders all graph links as instanced cylinders oriented between their source and target nodes.
@@ -80,8 +80,8 @@ export class GraphLinkLayer {
       const color = animator.getLinkColor(link);
       if (color.a <= 0.005) continue;
 
-      // Mild gamma compensation so idle links stay subtle without disappearing into sub-pixel dots.
-      const linearAlpha = Math.pow(color.a, 1.3);
+      // Gamma curve: keeps low idle opacities very subtle over dense graphs while preserving full brightness at 1.0.
+      const linearAlpha = Math.pow(color.a, 1.85);
       const width = Math.max(0.1, animator.getLinkWidth(link) * LINK_WIDTH_SCALE);
       vec3.set(tmpDir, dx / len, dy / len, dz / len);
       quat.rotationTo(tmpQuat, UP, tmpDir);
