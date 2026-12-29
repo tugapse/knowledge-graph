@@ -106,6 +106,8 @@ export class GraphSceneHost implements IGraphSceneHost {
   private elapsedSeconds = 0;
   private geometryDirty = true;
   private disposed = false;
+  private overlayPanning = false;
+  private lastPanPos = { x: 0, y: 0 };
 
   constructor(
     private readonly container: HTMLElement,
@@ -199,6 +201,14 @@ export class GraphSceneHost implements IGraphSceneHost {
     this.resizeObserver.observe(this.container);
     this.resize();
 
+    // Handle wheel zoom and right/middle-drag pan globally over the viewport (including
+    // over HTML cluster badges & node pills, and even when the canvas does not have focus).
+    window.addEventListener('wheel', this.onGlobalWheel, { passive: false });
+    window.addEventListener('mousedown', this.onGlobalMouseDown);
+    window.addEventListener('mousemove', this.onGlobalMouseMove);
+    window.addEventListener('mouseup', this.onGlobalMouseUp);
+    window.addEventListener('contextmenu', this.onGlobalContextMenu);
+
     this.lastFrameMs = performance.now();
     this.rafId = requestAnimationFrame(this.frame);
   }
@@ -256,6 +266,11 @@ export class GraphSceneHost implements IGraphSceneHost {
       cancelAnimationFrame(this.rafId);
       this.rafId = null;
     }
+    window.removeEventListener('wheel', this.onGlobalWheel);
+    window.removeEventListener('mousedown', this.onGlobalMouseDown);
+    window.removeEventListener('mousemove', this.onGlobalMouseMove);
+    window.removeEventListener('mouseup', this.onGlobalMouseUp);
+    window.removeEventListener('contextmenu', this.onGlobalContextMenu);
     this.resizeObserver.disconnect();
     this.picker.dispose();
     this.cameraController.dispose();
@@ -263,6 +278,51 @@ export class GraphSceneHost implements IGraphSceneHost {
     this.engine.destroy();
     this.canvas.remove();
   }
+
+  /** True when a DOM target belongs to a scrollable/interactive side panel rather than the 3D viewport. */
+  private isInsidePanel(target: EventTarget | null): boolean {
+    if (!(target instanceof Element)) return false;
+    return !!target.closest('.inspector-panel, .style-panel, .search-container, .hud-header, .hud-footer');
+  }
+
+  private onGlobalWheel = (e: WheelEvent): void => {
+    if (this.isInsidePanel(e.target)) return;
+    if (this.omegaUi.containsClientPoint(e.clientX, e.clientY)) return;
+    const rect = this.container.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+    e.preventDefault();
+    this.cameraController.zoomBy(e.deltaY);
+  };
+
+  private onGlobalMouseDown = (e: MouseEvent): void => {
+    // Only handle right/middle pan started over HTML HUD labels (canvas handles its own directly).
+    if (e.button !== 1 && e.button !== 2) return;
+    if (e.target === this.canvas || this.isInsidePanel(e.target)) return;
+    if (this.omegaUi.containsClientPoint(e.clientX, e.clientY)) return;
+    const rect = this.container.getBoundingClientRect();
+    if (e.clientX < rect.left || e.clientX > rect.right || e.clientY < rect.top || e.clientY > rect.bottom) return;
+    e.preventDefault();
+    this.overlayPanning = true;
+    this.lastPanPos = { x: e.clientX, y: e.clientY };
+  };
+
+  private onGlobalMouseMove = (e: MouseEvent): void => {
+    if (!this.overlayPanning) return;
+    const dx = e.clientX - this.lastPanPos.x;
+    const dy = e.clientY - this.lastPanPos.y;
+    this.lastPanPos = { x: e.clientX, y: e.clientY };
+    this.cameraController.panBy(dx, dy);
+  };
+
+  private onGlobalMouseUp = (): void => {
+    this.overlayPanning = false;
+  };
+
+  private onGlobalContextMenu = (e: MouseEvent): void => {
+    if (e.target instanceof Element && e.target.closest('.hud-cluster-badge, .hud-floating-pill')) {
+      e.preventDefault();
+    }
+  };
 
   private handleUiQualityChange(nextEngine: EngineQualityConfig, fromPreset: boolean): void {
     const current = this.styleService.style;
