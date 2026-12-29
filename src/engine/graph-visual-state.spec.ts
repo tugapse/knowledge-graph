@@ -8,11 +8,13 @@ import {
   GraphVisualAnimator,
   calculateLinkParticles,
   calculateNodeRadius,
+  clusterLinkDepthFactor,
   nodeValToRadius,
 } from './graph-visual-state';
 
 const emptySelection = (): GraphSelectionSnapshot => ({
   focusedNode: null,
+  focusedCluster: null,
   selectionIntensity: 0,
   highlightNodes: new Set(),
   semiHighlightNodes: new Set(),
@@ -77,5 +79,25 @@ describe('graph-visual-state', () => {
     animator.step(1000 + FADE_MS);
     expect(animator.getNodeColor('b').a).toBeCloseTo(styleService.defaults.opacities.unrelated, 3);
     expect(animator.isAnimating).toBe(false);
+  });
+
+  it('halves link prominence for each nested sub-cluster level below the focused cluster', () => {
+    const direct: GraphNode = { id: 'e/root', subsystem: 'EDITOR', _levels: ['EDITOR'] };
+    const subA1: GraphNode = { id: 'e/a/1', subsystem: 'EDITOR / ASSETS', _levels: ['EDITOR', 'ASSETS'] };
+    const subA2: GraphNode = { id: 'e/a/2', subsystem: 'EDITOR / ASSETS', _levels: ['EDITOR', 'ASSETS'] };
+    const subB1: GraphNode = { id: 'e/b/1', subsystem: 'EDITOR / SCENE', _levels: ['EDITOR', 'SCENE'] };
+    const deep1: GraphNode = { id: 'e/i/t/1', subsystem: 'EDITOR / INSPECTORS / TERRAIN', _levels: ['EDITOR', 'INSPECTORS', 'TERRAIN'] };
+    const deep2: GraphNode = { id: 'e/i/t/2', subsystem: 'EDITOR / INSPECTORS / TERRAIN', _levels: ['EDITOR', 'INSPECTORS', 'TERRAIN'] };
+
+    // Direct child node <-> sub-cluster: full (1.0)
+    expect(clusterLinkDepthFactor({ source: direct, target: subA1 }, 'EDITOR')).toBe(1);
+    // Different direct sub-clusters (ASSETS <-> SCENE): full (1.0)
+    expect(clusterLinkDepthFactor({ source: subA1, target: subB1 }, 'EDITOR')).toBe(1);
+    // 1 level deep inside a child sub-cluster (ASSETS <-> ASSETS): halved (0.5)
+    expect(clusterLinkDepthFactor({ source: subA1, target: subA2 }, 'EDITOR')).toBe(0.5);
+    // 2 levels deep inside a grandchild sub-cluster (INSPECTORS / TERRAIN): quartered (0.25)
+    expect(clusterLinkDepthFactor({ source: deep1, target: deep2 }, 'EDITOR')).toBe(0.25);
+    // Drilling into EDITOR / INSPECTORS promotes TERRAIN links from 0.25 to 0.5
+    expect(clusterLinkDepthFactor({ source: deep1, target: deep2 }, 'EDITOR / INSPECTORS')).toBe(0.5);
   });
 });
