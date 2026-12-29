@@ -218,8 +218,15 @@ export class GraphStateService {
     const avgY = sumY / nodeCount;
     const avgZ = sumZ / nodeCount;
 
+    let maxRadius = 0;
+    grp.forEach(n => {
+      const r = Math.hypot((n.x || 0) - avgX, (n.y || 0) - avgY, (n.z || 0) - avgZ);
+      if (r > maxRadius) maxRadius = r;
+    });
+
     const targetY = avgY + (badgeYOffset[lvl] || 10);
-    const dist = (baseDistance[lvl] || 20) + Math.sqrt(nodeCount) * distanceScale;
+    const heuristicDist = (baseDistance[lvl] || 20) + Math.sqrt(nodeCount) * distanceScale;
+    const dist = Math.max(heuristicDist, maxRadius * 1.9);
 
     this.triggerCameraMove(
       { x: avgX, y: targetY, z: avgZ + dist },
