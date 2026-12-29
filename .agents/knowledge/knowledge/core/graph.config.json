@@ -1,0 +1,31 @@
+{
+  "component": {
+    "name": "graph.config.ts",
+    "source_path": "/core/graph.config.ts",
+    "doc_path": "/core/graph.config.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component defines the default configuration structure for camera settings used in graph visualization. It exports a constant object, DEFAULT_GRAPH_CONFIG, which provides baseline parameters such as badge Y offsets and base distances for different cluster sizes. This configuration serves as a default state provider, intended to be overridden by user-specific project settings."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/graph.config.ts#DEFAULT_GRAPH_CONFIG",
+      "label": "Constant",
+      "name": "DEFAULT_GRAPH_CONFIG",
+      "signature": "Pick<GraphConfig, 'camera'>"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/graph.config.ts",
+      "target": "/core/graph.model.md",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

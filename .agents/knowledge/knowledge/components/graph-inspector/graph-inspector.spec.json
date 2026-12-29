@@ -1,0 +1,45 @@
+{
+  "component": {
+    "name": "graph-inspector.spec.ts",
+    "source_path": "/components/graph-inspector/graph-inspector.spec.ts",
+    "doc_path": "/components/graph-inspector/graph-inspector.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component file serves as a unit test suite for the GraphInspectorComponent, verifying its correct instantiation within an Angular testing environment. It utilizes TestBed.configureTestingModule to set up the necessary testing module and fixture. The primary logic asserts that the component instance is truthy after setup, ensuring basic functionality is present without introducing runtime side effects."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-inspector/graph-inspector.spec.ts#GraphInspectorComponent",
+      "label": "Class",
+      "name": "GraphInspectorComponent",
+      "signature": "N/A"
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "signature": "async () => {}"
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "() => {}"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-inspector/graph-inspector.spec.ts",
+      "target": "/components/graph-inspector/graph-inspector.spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core/testing"
+    ],
+    "has_side_effects": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "source_path": "/environments/environment.ts",
+  "symbols": [
+    {
+      "id": "environments/environment.ts#environment",
+      "label": "Variable",
+      "name": "environment",
+      "parent": "",
+      "signature": "export const environment = { production: false };",
+      "description": "A constant object that holds configuration flags for the application runtime. It specifies the operational mode, such as whether the application is running in a production context.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

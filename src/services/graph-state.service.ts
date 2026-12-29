@@ -25,6 +25,10 @@ export class GraphStateService {
   private focusedNodeSub = new BehaviorSubject<GraphNode | null>(null);
   readonly focusedNode$: Observable<GraphNode | null> = this.focusedNodeSub.asObservable();
 
+  /** Symbol (name) to reveal in the inspector's SYMBOLS tab for the focused node. */
+  private focusedSymbolSub = new BehaviorSubject<string | null>(null);
+  readonly focusedSymbol$: Observable<string | null> = this.focusedSymbolSub.asObservable();
+
   private focusedClusterSub = new BehaviorSubject<string | null>(null);
   readonly focusedCluster$: Observable<string | null> = this.focusedClusterSub.asObservable();
 
@@ -91,11 +95,18 @@ export class GraphStateService {
     this.cameraTargetSub.next({ pos, lookAt, duration, avoidPanel });
   }
 
-  selectNode(node: GraphNode | null): void {
+  get focusedSymbol(): string | null {
+    return this.focusedSymbolSub.value;
+  }
+
+  /** Selects `node`; with `symbol`, the inspector opens that symbol in its SYMBOLS tab. */
+  selectNode(node: GraphNode | null, symbol: string | null = null): void {
     if (!node) {
       this.clearSelection();
       return;
     }
+    // Set before the node is emitted, so the inspector sees both together.
+    this.focusedSymbolSub.next(symbol);
 
     const data = this.graphDataSub.value;
     const groups = this.clusterGroupsSub.value;
@@ -207,13 +218,21 @@ export class GraphStateService {
     const avgY = sumY / nodeCount;
     const avgZ = sumZ / nodeCount;
 
+    let maxRadius = 0;
+    grp.forEach(n => {
+      const r = Math.hypot((n.x || 0) - avgX, (n.y || 0) - avgY, (n.z || 0) - avgZ);
+      if (r > maxRadius) maxRadius = r;
+    });
+
     const targetY = avgY + (badgeYOffset[lvl] || 10);
-    const dist = (baseDistance[lvl] || 20) + Math.sqrt(nodeCount) * distanceScale;
+    const heuristicDist = (baseDistance[lvl] || 20) + Math.sqrt(nodeCount) * distanceScale;
+    const dist = Math.max(heuristicDist, maxRadius * 1.9);
 
     this.triggerCameraMove(
       { x: avgX, y: targetY, z: avgZ + dist },
       { x: avgX, y: targetY, z: avgZ },
-      1100
+      1100,
+      true // the inspector opens for clusters too: frame them in the free space beside it
     );
   }
 
@@ -231,6 +250,7 @@ export class GraphStateService {
   }
 
   clearSelection(): void {
+    this.focusedSymbolSub.next(null);
     this.focusedNodeSub.next(null);
     this.focusedClusterSub.next(null);
     this.highlightNodesSub.next(new Set());

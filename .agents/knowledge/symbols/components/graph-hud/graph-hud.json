@@ -1,0 +1,326 @@
+{
+  "source_path": "/components/graph-hud/graph-hud.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-hud/graph-hud.ts#DEFAULT_HUD_TITLE",
+      "label": "Constant",
+      "name": "DEFAULT_HUD_TITLE",
+      "parent": "",
+      "signature": "export const DEFAULT_HUD_TITLE = 'KNOWLEDGE GRAPH // EXPLORER';",
+      "description": "A constant string used as the default title for the Knowledge Graph HUD component when no specific title is provided.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ProjectedBadge",
+      "label": "Type",
+      "name": "ProjectedBadge",
+      "parent": "",
+      "signature": "interface ProjectedBadge { id: string; name: string; shortName: string; count: number; level: number; x: number; y: number; opacity: number; scale: number; borderColor: string; color: string; textShadow: string; fontSize: string; }",
+      "description": "Defines the structure for a badge element rendered on the HUD, containing positional, visual, and descriptive data.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#ProjectedPill",
+      "label": "Type",
+      "name": "ProjectedPill",
+      "parent": "",
+      "signature": "interface ProjectedPill { id: string; name: string; x: number; y: number; isTarget: boolean; opacity: number; scale: number; }",
+      "description": "Defines the structure for a descriptive pill element rendered on the HUD, containing positional and state information.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent",
+      "label": "Class",
+      "name": "GraphHudComponent",
+      "parent": "",
+      "signature": "export class GraphHudComponent implements OnInit, OnDestroy {",
+      "description": "Manages the rendering and state synchronization for the graph HUD, displaying badges and descriptive pills over the graph visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to state services and uses requestAnimationFrame for continuous rendering updates.",
+      "calls": [
+        "GraphStateService.setSearchMatchingNodes",
+        "GraphStateService.selectNode",
+        "GraphStateService.selectCluster",
+        "GraphViewportComponent.resetCamera",
+        "GraphStyleService.style.labels.pillFontSize",
+        "cdr.markForCheck",
+        "cdr.detectChanges"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.displayTitle",
+      "label": "Property",
+      "name": "GraphHudComponent.displayTitle",
+      "parent": "GraphHudComponent",
+      "signature": "get displayTitle(): string {",
+      "description": "Returns the component's title, defaulting to 'KNOWLEDGE GRAPH // EXPLORER' if the input title is null or empty.",
+      "params": {},
+      "returns": "the provided title or DEFAULT_HUD_TITLE",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.switchTab",
+      "label": "Method",
+      "name": "GraphHudComponent.switchTab",
+      "parent": "GraphHudComponent",
+      "signature": "switchTab(tabId: string): void {",
+      "description": "Changes the active tab within the inspector panel by setting the internal activeTab state and marking the component for change detection.",
+      "params": {
+        "tabId": "The ID of the tab to switch to"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal activeTab state and triggers Angular change detection.",
+      "calls": [
+        "cdr.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.toggleInspectorPanel",
+      "label": "Method",
+      "name": "GraphHudComponent.toggleInspectorPanel",
+      "parent": "GraphHudComponent",
+      "signature": "toggleInspectorPanel(): void {",
+      "description": "Toggles the collapsed state of the inspector panel by inverting the internal state and marking the component for change detection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal isInspectorCollapsed state and triggers Angular change detection.",
+      "calls": [
+        "cdr.markForCheck"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onSearchInput",
+      "label": "Method",
+      "name": "GraphHudComponent.onSearchInput",
+      "parent": "GraphHudComponent",
+      "signature": "onSearchInput(event: Event): void {",
+      "description": "Processes user input from a search field by extracting the query, filtering the graph nodes based on the query matching ID, name, group, or subsystem, and updating the search matching set in the state service.",
+      "params": {
+        "event": "The DOM event from the search input field"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal searchQuery state and calls GraphStateService.setSearchMatchingNodes.",
+      "calls": [
+        "state.setSearchMatchingNodes"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.resetCamera",
+      "label": "Method",
+      "name": "GraphHudComponent.resetCamera",
+      "parent": "GraphHudComponent",
+      "signature": "resetCamera(): void {",
+      "description": "Instructs the bound GraphViewportComponent to reset its camera view, provided the viewport component is available.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "viewport.resetCamera"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.goBackInspectorSelection",
+      "label": "Method",
+      "name": "GraphHudComponent.goBackInspectorSelection",
+      "parent": "GraphHudComponent",
+      "signature": "goBackInspectorSelection(): void {",
+      "description": "Clears the currently selected node within the graph state by calling the state service's selectNode method with a null value.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "state.selectNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.pillFontSize",
+      "label": "Property",
+      "name": "GraphHudComponent.pillFontSize",
+      "parent": "GraphHudComponent",
+      "signature": "get pillFontSize(): number {",
+      "description": "Returns the configured font size for pills, retrieved from the GraphStyleService.",
+      "params": {},
+      "returns": "the configured font size",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "styleService.style.labels.pillFontSize"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.rankPills",
+      "label": "Method",
+      "name": "GraphHudComponent.rankPills",
+      "parent": "GraphHudComponent",
+      "signature": "private rankPills(set: Set<string>, clusterKey: string | null): string[] {",
+      "description": "Determines the priority order for nodes when more nodes wish to be labeled than the maximum allowed. It prioritizes nodes based on depth within the cluster (active cluster first, then sub-clusters level by level) and then by degree (most connected first). It caches the result based on the provided set and cluster key.",
+      "params": {
+        "set": "A set of node IDs to be ranked",
+        "clusterKey": "The key of the active cluster, or null if none is active"
+      },
+      "returns": "an array of node IDs sorted by priority",
+      "raises": [],
+      "side_effects": "Mutates the internal pillRanking state to cache the result.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.ngOnInit",
+      "label": "Method",
+      "name": "GraphHudComponent.ngOnInit",
+      "parent": "GraphHudComponent",
+      "signature": "ngOnInit(): void {",
+      "description": "Initializes the component by setting up subscriptions to various state streams from GraphStateService (clusterGroups$, graphData$, focusedNode$, focusedCluster$, highlightNodes$, searchMatchingNodes$, selectionIntensity) and starts the continuous projection rendering loop.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Subscribes to multiple state observables and initiates the projection loop.",
+      "calls": [
+        "state.clusterGroups$.subscribe",
+        "state.graphData$.subscribe",
+        "state.focusedNode$.subscribe",
+        "state.focusedCluster$.subscribe",
+        "state.highlightNodes$.subscribe",
+        "state.searchMatchingNodes$.subscribe",
+        "state.selectionIntensity$.subscribe",
+        "startProjectionLoop"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.ngOnDestroy",
+      "label": "Method",
+      "name": "GraphHudComponent.ngOnDestroy",
+      "parent": "GraphHudComponent",
+      "signature": "ngOnDestroy(): void {",
+      "description": "Cleans up resources by unsubscribing from all state subscriptions and cancels the requestAnimationFrame loop to prevent memory leaks.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Unsubscribes from RxJS subscriptions and cancels the animation frame.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.trackById",
+      "label": "Method",
+      "name": "GraphHudComponent.trackById",
+      "parent": "GraphHudComponent",
+      "signature": "trackById(_: number, item: { id: string }): string {",
+      "description": "A tracking function used by Angular's change detection mechanism to uniquely identify items based on their ID.",
+      "params": {
+        "_": "The index number",
+        "item": "An object containing an 'id' string"
+      },
+      "returns": "the item's ID string",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onClusterClick",
+      "label": "Method",
+      "name": "GraphHudComponent.onClusterClick",
+      "parent": "GraphHudComponent",
+      "signature": "onClusterClick(clusterName: string, event: MouseEvent): void {",
+      "description": "Handles a click event on a cluster by stopping propagation, and then instructs the state service to select that cluster, providing specific camera offsets and distance scaling parameters.",
+      "params": {
+        "clusterName": "The name of the cluster clicked",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state via GraphStateService.selectCluster.",
+      "calls": [
+        "state.selectCluster"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.onNodeClick",
+      "label": "Method",
+      "name": "GraphHudComponent.onNodeClick",
+      "parent": "GraphHudComponent",
+      "signature": "onNodeClick(nodeId: string, event: MouseEvent): void {",
+      "description": "Handles a click event on a node by stopping propagation, finding the corresponding node object, and instructing the state service to select that specific node.",
+      "params": {
+        "nodeId": "The ID of the node clicked",
+        "event": "The MouseEvent object"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the state via GraphStateService.selectNode.",
+      "calls": [
+        "state.selectNode"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.startProjectionLoop",
+      "label": "Method",
+      "name": "GraphHudComponent.startProjectionLoop",
+      "parent": "GraphHudComponent",
+      "signature": "private startProjectionLoop(): void {",
+      "description": "Initiates the continuous rendering loop by running the projection logic outside of Angular's change detection zone using requestAnimationFrame. This ensures high-frequency updates do not trigger unnecessary change detection cycles.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Starts a recurring animation frame loop.",
+      "calls": [
+        "ngZone.runOutsideAngular",
+        "requestAnimationFrame"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-hud/graph-hud.ts#GraphHudComponent.updateProjections",
+      "label": "Method",
+      "name": "GraphHudComponent.updateProjections",
+      "parent": "GraphHudComponent",
+      "signature": "private updateProjections(): void {",
+      "description": "Calculates and updates the visible badges and pills based on the current state of the graph, viewport, and styling. It projects cluster averages to screen coordinates for badges and ranks nodes based on selection/search criteria to determine pill visibility and position.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates visibleBadges and visiblePills arrays and triggers Angular change detection via cdr.detectChanges().",
+      "calls": [
+        "viewport.getScreenCoords",
+        "cdr.detectChanges"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

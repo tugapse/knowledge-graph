@@ -1,0 +1,85 @@
+{
+  "source_path": "/core/doc-sections.spec.ts",
+  "symbols": [
+    {
+      "id": "/core/doc-sections.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('parseDocSections', () => {",
+      "description": "Groups related tests together under a specific name, allowing multiple 'it' blocks to share context.",
+      "params": {
+        "name": "The name of the test suite (e.g., 'parseDocSections')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('splits the title and source path out of the H1', () => {",
+      "description": "Defines a single, isolated test case within a test suite. It executes the provided callback and asserts the expected outcome.",
+      "params": {
+        "name": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#expect",
+      "label": "Function",
+      "name": "expect",
+      "parent": "",
+      "signature": "expect(doc.title).toBe('AgentIO');",
+      "description": "Creates an expectation object used to assert conditions on a value. It checks if the actual value meets the criteria specified by the assertion method (e.g., .toBe(), .toHaveLength()).",
+      "params": {
+        "value": "The value or expression to be tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('docSectionsOf', () => {",
+      "description": "Groups related tests together under a specific name, allowing multiple 'it' blocks to share context.",
+      "params": {
+        "name": "The name of the test suite (e.g., 'docSectionsOf')"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('caches per node and re-parses when the markdown changes', () => {",
+      "description": "Defines a single, isolated test case within a test suite. It executes the provided callback and asserts the expected outcome.",
+      "params": {
+        "name": "The description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

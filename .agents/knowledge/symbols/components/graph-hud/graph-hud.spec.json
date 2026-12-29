@@ -1,0 +1,56 @@
+{
+  "source_path": "/components/graph-hud/graph-hud.spec.ts",
+  "symbols": [
+    {
+      "id": "components/graph-hud/graph-hud.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('GraphHudComponent', () => { ... })",
+      "description": "Groups related tests for the GraphHudComponent. This function executes a block of tests that verify the component's basic instantiation and functionality within an isolated testing environment.",
+      "params": {
+        "GraphHudComponent": "The name of the component being tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "components/graph-hud/graph-hud.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Sets up the testing environment before each test case runs. It configures the Angular testing module, creates a component fixture, and waits for the component to stabilize.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "configures the testing module and creates a component fixture",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "components/graph-hud/graph-hud.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create', () => { ... })",
+      "description": "Defines a single test case. This specific test verifies that the instantiated component instance is truthy, confirming successful creation.",
+      "params": {
+        "should create": "A description of the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "expect"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

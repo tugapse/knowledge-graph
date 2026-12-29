@@ -49,7 +49,7 @@
   outline: none;
   color: #fff;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 13px;
+  font-size: var(--fs-base);
 
   &::placeholder {
     color: #64748b;
@@ -67,7 +67,7 @@
   border: 1px solid transparent;
   border-radius: 3px;
   color: var(--text-muted);
-  font-size: 16px;
+  font-size: var(--fs-lg);
   line-height: 1;
   cursor: pointer;
 
@@ -86,7 +86,7 @@ kbd,
   height: 18px;
   padding: 0 4px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   color: #94a3b8;
   background: rgba(15, 23, 42, 0.85);
   border: 1px solid #334155;
@@ -135,7 +135,7 @@ kbd,
 
 .head-count {
   font-family: 'Orbitron', sans-serif;
-  font-size: 10px;
+  font-size: var(--fs-2xs);
   font-weight: 700;
   letter-spacing: 1.5px;
   color: #38bdf8;
@@ -150,7 +150,7 @@ kbd,
   display: flex;
   align-items: center;
   gap: 4px;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   color: var(--text-muted);
   white-space: nowrap;
 
@@ -216,32 +216,43 @@ kbd,
 
 .result-name {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 14px;
+  font-size: var(--fs-md);
   font-weight: 600;
   color: #f1f5f9;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
 
-  mark {
-    background: rgba(0, 240, 255, 0.18);
-    color: var(--hud-cyan);
-    border-radius: 2px;
-    padding: 0 1px;
-  }
+.result-name mark,
+.result-detail mark {
+  background: rgba(0, 240, 255, 0.18);
+  color: var(--hud-cyan);
+  border-radius: 2px;
+  padding: 0 1px;
 }
 
 .match-hint {
   flex-shrink: 0;
-  font-size: 11px;
+  font-size: var(--fs-xs);
   font-style: italic;
   color: var(--text-muted);
 }
 
 .result-path {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 11.5px;
+  font-size: var(--fs-xs);
   color: #64748b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.result-detail {
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: var(--fs-xs);
+  color: #7dd3fc;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -249,7 +260,7 @@ kbd,
 
 .result-summary {
   margin-top: 3px;
-  font-size: 12.5px;
+  font-size: var(--fs-sm);
   line-height: 1.45;
   color: #94a3b8;
   display: -webkit-box;
@@ -274,14 +285,14 @@ kbd,
   border-radius: 10px;
   color: var(--type-color);
   font-family: 'JetBrains Mono', monospace;
-  font-size: 10.5px;
+  font-size: var(--fs-xs);
   white-space: nowrap;
 }
 
 .cluster {
   max-width: 100%;
   font-family: 'Orbitron', monospace;
-  font-size: 9px;
+  font-size: var(--fs-2xs);
   letter-spacing: 1px;
   color: var(--text-muted);
   white-space: nowrap;
@@ -292,7 +303,7 @@ kbd,
 .empty {
   margin: 0;
   padding: 18px 14px;
-  font-size: 13px;
+  font-size: var(--fs-base);
   color: var(--text-muted);
   font-style: italic;
 }

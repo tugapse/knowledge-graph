@@ -8,7 +8,7 @@
       #searchInput
       type="text"
       class="search-input"
-      placeholder="Search nodes, paths, keywords…"
+      placeholder="Search files, symbols, questions…"
       autocomplete="off"
       spellcheck="false"
       role="combobox"
@@ -50,7 +50,7 @@
         [style.--type-color]="r.color"
         (mouseenter)="setActive(i)"
         (mousedown)="$event.preventDefault()"
-        (click)="select(r.node)"
+        (click)="select(r)"
       >
         <span class="type-dot" aria-hidden="true"></span>
         <span class="result-main">
@@ -59,6 +59,7 @@
             <span *ngIf="r.matchedOn" class="match-hint">in {{ r.matchedOn }}</span>
           </span>
           <span class="result-path">{{ r.node.id }}</span>
+          <span *ngIf="r.detailParts" class="result-detail"><ng-container *ngFor="let p of r.detailParts"><mark *ngIf="p.hit">{{ p.text }}</mark><ng-container *ngIf="!p.hit">{{ p.text }}</ng-container></ng-container></span>
           <span *ngIf="r.node.semantic_summary" class="result-summary">{{ r.node.semantic_summary }}</span>
         </span>
         <span class="result-side">
@@ -68,7 +69,7 @@
       </button>
 
       <p *ngIf="!results.length" class="empty">
-        Nothing matches “{{ query.trim() }}”. Try a class name, a file path, or a keyword.
+        Nothing matches “{{ query.trim() }}”. Try a file, a class or function name, or a question like “how do I…”.
       </p>
     </div>
   </div>

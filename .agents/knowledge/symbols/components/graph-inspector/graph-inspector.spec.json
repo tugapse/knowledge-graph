@@ -1,0 +1,57 @@
+{
+  "source_path": "/components/graph-inspector/graph-inspector.spec.ts",
+  "symbols": [
+    {
+      "id": "components/graph-inspector/graph-inspector.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "parent": "",
+      "signature": "describe('GraphInspectorComponent', () => { ... })",
+      "description": "Groups related tests for the GraphInspectorComponent. This function executes the setup and test assertions for the component.",
+      "params": {
+        "GraphInspectorComponent": "The name of the component being tested"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "components/graph-inspector/graph-inspector.spec.ts#beforeEach",
+      "label": "Function",
+      "name": "beforeEach",
+      "parent": "",
+      "signature": "beforeEach(async () => { ... })",
+      "description": "Configures the testing module and creates a component fixture before each test case. It configures the testing module to include GraphInspectorComponent, creates the fixture, and waits for component stability.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Configures the Angular testing module and creates a component fixture.",
+      "calls": [
+        "TestBed.configureTestingModule",
+        "TestBed.createComponent",
+        "fixture.whenStable"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "components/graph-inspector/graph-inspector.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "parent": "",
+      "signature": "it('should create', () => { ... })",
+      "description": "Defines an individual test case. This specific test asserts that the instantiated component instance is truthy, confirming successful creation.",
+      "params": {
+        "should create": "A descriptive string for the test case"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "expect"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

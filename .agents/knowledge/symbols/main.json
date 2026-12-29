@@ -1,0 +1,22 @@
+{
+  "source_path": "/main.ts",
+  "symbols": [
+    {
+      "id": "/main.ts#",
+      "label": "Function",
+      "name": "bootstrapApplication",
+      "parent": "",
+      "signature": "bootstrapApplication(AppComponent, appConfig)",
+      "description": "Initiates the Angular application bootstrap process using the provided root component and configuration object. This function is responsible for launching the entire application instance.",
+      "params": {
+        "AppComponent": "The root component of the application",
+        "appConfig": "The configuration object for the application"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Renders the application in the browser environment",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

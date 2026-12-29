@@ -1,3 +1,5 @@
+@use 'type-scale' as *;
+
 :root {
     --hud-cyan: #00f0ff;
     --hud-cyan-dim: rgba(0, 240, 255, 0.22);
@@ -8,6 +10,10 @@
     --hud-green: #00ffaa;
     --text-main: #f1f5f9;
     --text-muted: #94a3b8;
+
+    /* Normal text size, set from the style panel. The type scale derives from it. */
+    --ui-text: 12px;
+    @include type-scale(var(--ui-text));
 }
 
 * { box-sizing: border-box; }
@@ -24,6 +30,7 @@ body {
     background-color: var(--hud-dark-solid);
     color: var(--text-main);
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-size: var(--fs-base);
     overflow: hidden;
     user-select: none;
     -webkit-font-smoothing: antialiased;
@@ -49,8 +56,8 @@ body {
     z-index: 20; border-bottom: 1px solid var(--hud-cyan-dim);
     font-family: 'Orbitron', monospace; letter-spacing: 1.5px;
 }
-.hud-logo { font-size: 13px; font-weight: 800; color: var(--hud-cyan); text-shadow: 0 0 10px var(--hud-cyan-glow); display: flex; align-items: center; gap: 10px; }
-.hud-status { display: flex; gap: 24px; font-size: 11px; color: #7dd3fc; }
+.hud-logo { font-size: var(--fs-base); font-weight: 800; color: var(--hud-cyan); text-shadow: 0 0 10px var(--hud-cyan-glow); display: flex; align-items: center; gap: 10px; }
+.hud-status { display: flex; gap: 24px; font-size: var(--fs-xs); color: #7dd3fc; }
 .status-item span { color: var(--hud-cyan); font-weight: bold; }
 .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--hud-cyan); box-shadow: 0 0 8px var(--hud-cyan); animation: pulse 1.5s infinite; }
 
@@ -77,8 +84,8 @@ body {
     display: flex; align-items: center; gap: 16px;
     background: var(--hud-dark); border: 1px solid var(--hud-cyan-dim);
     padding: 8px 18px; border-radius: 2px; font-family: 'JetBrains Mono', monospace;
-    font-size: 11px; color: #7dd3fc; box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
+    font-size: var(--fs-xs); color: #7dd3fc; box-shadow: 0 0 15px rgba(0, 240, 255, 0.1);
 }
 
-.markdown-rendered { font-size: 13px; line-height: 1.6; color: var(--text-muted); }
+.markdown-rendered { font-size: var(--fs-base); line-height: 1.6; color: var(--text-muted); }
 #info-panel.is-collapsed { width: 40px; height: 40px; padding: 0; opacity: 0.7; }

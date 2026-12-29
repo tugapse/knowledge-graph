@@ -1,0 +1,62 @@
+{
+  "component": {
+    "name": "graph-normalize.spec.ts",
+    "source_path": "/core/graph-normalize.spec.ts",
+    "doc_path": "/core/graph-normalize.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a comprehensive unit test suite designed to validate the core graph processing utilities of the repository. It specifically tests functions like normalizeGraphData, countConnections, and createNodeResolver to ensure accurate data transformation and relationship mapping. It verifies logic for merging placeholder nodes, inferring documentation links, and correctly counting bidirectional connections across various internal modules."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/graph-normalize.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe(description: string, fn: () => void)"
+    },
+    {
+      "id": "/core/graph-normalize.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it(description: string, fn: () => void)"
+    },
+    {
+      "id": "/core/graph-normalize.spec.ts#expect",
+      "label": "Function",
+      "name": "expect",
+      "signature": "expect(value: any)"
+    },
+    {
+      "id": "/core/graph-normalize.spec.ts#docMd",
+      "label": "Function",
+      "name": "docMd",
+      "signature": "docMd(...notHere: string[]): string"
+    },
+    {
+      "id": "/core/graph-normalize.spec.ts#fixture",
+      "label": "Function",
+      "name": "fixture",
+      "signature": "fixture(): GraphData"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/graph-normalize.spec.ts",
+      "target": "/core/graph-normalize.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/core/graph-normalize.spec.ts",
+      "target": "/core/graph.model.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "vitest"
+    ],
+    "has_side_effects": false
+  }
+}

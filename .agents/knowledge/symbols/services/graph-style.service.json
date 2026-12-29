@@ -1,0 +1,347 @@
+{
+  "source_path": "/services/graph-style.service.ts",
+  "symbols": [
+    {
+      "id": "src/services/graph-style.service.ts#NodeTypeKey",
+      "label": "Type",
+      "name": "NodeTypeKey",
+      "parent": "",
+      "signature": "export type NodeTypeKey = 'module' | 'class' | 'function' | 'service' | 'interface' | 'default';",
+      "description": "Enumerates the possible types of nodes that can exist within the graph visualization.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#LinkTypeKey",
+      "label": "Type",
+      "name": "LinkTypeKey",
+      "parent": "",
+      "signature": "export type LinkTypeKey = 'imports' | 'calls' | 'inherits' | 'uses' | 'default';",
+      "description": "Enumerates the possible types of connections or links that can exist between nodes in the graph.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleConfig",
+      "label": "Interface",
+      "name": "GraphStyleConfig",
+      "parent": "",
+      "signature": "export interface GraphStyleConfig { ui: { textSize: number; }; scene: { background: string; focusedNodeColor: string; }; nodeColors: Record<NodeTypeKey, string>; levelColors: Record<number, string>; sizes: { focused: number; highlighted: number; semiHighlighted: number; searchMatch: number; module: number; default: number; }; resolution: number; opacities: { sameCluster: number; sameRoot: number; unrelated: number; }; linkColors: Record<LinkTypeKey, string>; linkOpacities: { idle: number; focused: number; internalCluster: number; siblingCluster: number; unrelated: number; }; linkWidths: { base: number; highlighted: number; searchMatch: number; }; particles: { idleCount: number; highlightedCount: number; searchCount: number; width: number; highlightedWidth: number; speed: number; highlightedSpeed: number; }; labels: { pillFontSize: number; badgeFontSize: number; activeScale: number; activeOpacity: number; childOpacity: number; fadedOpacity: number; maxPills: number; }; dag: GraphConfig['dag']; physics: GraphConfig['physics']; }",
+      "description": "Defines the complete structure for graph styling, encompassing UI elements, scene appearance, node and link colors, physics parameters, and layout scaling.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#NodeStyleConfig",
+      "label": "Type",
+      "name": "NodeStyleConfig",
+      "parent": "",
+      "signature": "export type NodeStyleConfig = GraphStyleConfig;",
+      "description": "A type alias for GraphStyleConfig, kept for backward compatibility with older imports.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#hexToRgb",
+      "label": "Function",
+      "name": "hexToRgb",
+      "parent": "",
+      "signature": "export const hexToRgb = (hex: string): ColorRgb => { ... };",
+      "description": "Converts a hexadecimal color string into an RGB object structure. If the input string is invalid, it defaults to a specific color (0x64748b).",
+      "params": {
+        "hex": "The hexadecimal color string to convert"
+      },
+      "returns": "An object containing the red, green, and blue integer components of the color.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#buildDefaults",
+      "label": "Function",
+      "name": "buildDefaults",
+      "parent": "",
+      "signature": "function buildDefaults(): GraphStyleConfig { ... }",
+      "description": "Constructs a default GraphStyleConfig object by cloning the application's predefined default style settings loaded from default-style.json.",
+      "params": {},
+      "returns": "A complete GraphStyleConfig object representing the application's base defaults.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#mergeDeep",
+      "label": "Function",
+      "name": "mergeDeep",
+      "parent": "",
+      "signature": "function mergeDeep<T>(base: T, patch: unknown): T { ... }",
+      "description": "Recursively merges properties from a 'patch' object into a 'base' object. If both values are objects, it merges them deeply; otherwise, it uses the patch value if present.",
+      "params": {
+        "base": "The base object to merge into",
+        "patch": "The object containing overrides"
+      },
+      "returns": "A new object containing the merged properties.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#diffDeep",
+      "label": "Function",
+      "name": "diffDeep",
+      "parent": "",
+      "signature": "function diffDeep(value: unknown, base: unknown): unknown { ... }",
+      "description": "Compares two values recursively and returns a new object containing only the properties that differ between the two inputs. Returns undefined if the values are identical.",
+      "params": {
+        "value": "The new value to check",
+        "base": "The original value to compare against"
+      },
+      "returns": "An object containing only the differences, or undefined if no differences exist.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService",
+      "label": "Class",
+      "name": "GraphStyleService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class GraphStyleService { ... }",
+      "description": "Service that manages the lifecycle, loading, updating, and exposing of the graph styling configuration. It loads initial settings from localStorage, merges them with application defaults, and provides a reactive stream of the current configuration.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Reads from and writes to localStorage; modifies the global document element style during resolution.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.defaults",
+      "label": "Property",
+      "name": "GraphStyleService.defaults",
+      "parent": "GraphStyleService",
+      "signature": "defaults = buildDefaults();",
+      "description": "Holds the immutable, built-in default configuration for the graph style, derived from the application's core defaults.",
+      "params": {},
+      "returns": "A GraphStyleConfig object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.style$",
+      "label": "Property",
+      "name": "GraphStyleService.style$",
+      "parent": "GraphStyleService",
+      "signature": "readonly style$: Observable<GraphStyleConfig> = this.styleSub.asObservable();",
+      "description": "Provides a read-only Observable stream that emits the current, resolved GraphStyleConfig whenever it changes.",
+      "params": {},
+      "returns": "An Observable stream of GraphStyleConfig.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.nodeRgb",
+      "label": "Property",
+      "name": "GraphStyleService.nodeRgb",
+      "parent": "GraphStyleService",
+      "signature": "private nodeRgb!: Record<NodeTypeKey, ColorRgb>;",
+      "description": "A cache storing the resolved RGB color values for each specific node type, rebuilt whenever the configuration changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.linkRgb",
+      "label": "Property",
+      "name": "GraphStyleService.linkRgb",
+      "parent": "GraphStyleService",
+      "signature": "private linkRgb!: Record<LinkTypeKey, ColorRgb>;",
+      "description": "A cache storing the resolved RGB color values for each specific link type, rebuilt whenever the configuration changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.levelHexRgb",
+      "label": "Property",
+      "name": "GraphStyleService.levelHexRgb",
+      "parent": "GraphStyleService",
+      "signature": "private levelHexRgb!: Record<number, ColorHexRgb>;",
+      "description": "A cache storing the resolved color information (hex and RGB) for specific numerical levels, rebuilt whenever the configuration changes.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.constructor",
+      "label": "Constructor",
+      "name": "GraphStyleService.constructor",
+      "parent": "GraphStyleService",
+      "signature": "constructor() { ... }",
+      "description": "Initializes the service by immediately resolving the configuration loaded from storage and setting up the initial state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Calls resolve() with the initial loaded state.",
+      "calls": [
+        "GraphStyleService.load",
+        "GraphStyleService.resolve"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.style",
+      "label": "Property",
+      "name": "GraphStyleService.style",
+      "parent": "GraphStyleService",
+      "signature": "get style(): GraphStyleConfig { ... }",
+      "description": "Synchronously returns the current, active GraphStyleConfig object held by the service.",
+      "params": {},
+      "returns": "The current GraphStyleConfig.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.update",
+      "label": "Method",
+      "name": "GraphStyleService.update",
+      "parent": "GraphStyleService",
+      "signature": "update(next: GraphStyleConfig): void { ... }",
+      "description": "Replaces the current configuration with the provided 'next' configuration, triggers a full resolution of colors and styles, emits the new state to subscribers, and persists the change to localStorage.",
+      "params": {
+        "next": "The new GraphStyleConfig to apply"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal state, triggers DOM style updates, and writes to localStorage.",
+      "calls": [
+        "GraphStyleService.resolve",
+        "GraphStyleService.styleSub.next",
+        "GraphStyleService.save"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.reset",
+      "label": "Method",
+      "name": "GraphStyleService.reset",
+      "parent": "GraphStyleService",
+      "signature": "reset(): void { ... }",
+      "description": "Clears all stored style configurations from localStorage (including legacy keys) and reverts the service state to a fresh copy of the application's built-in defaults.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Removes entries from localStorage; updates internal state and DOM styles.",
+      "calls": [
+        "GraphStyleService.resolve",
+        "GraphStyleService.styleSub.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.applyFileDefaults",
+      "label": "Method",
+      "name": "GraphStyleService.applyFileDefaults",
+      "parent": "GraphStyleService",
+      "signature": "applyFileDefaults(patch: unknown): void { ... }",
+      "description": "Merges configuration provided by a server-side config file ('patch') over the current defaults. It preserves any customizations the user has already made in the browser's style panel by merging user changes on top of the newly updated defaults.",
+      "params": {
+        "patch": "The configuration patch object from the server"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the internal defaults and the service state, triggering DOM style updates.",
+      "calls": [
+        "GraphStyleService.diffDeep",
+        "GraphStyleService.mergeDeep",
+        "GraphStyleService.buildDefaults",
+        "GraphStyleService.resolve",
+        "GraphStyleService.styleSub.next"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.nodeColor",
+      "label": "Method",
+      "name": "GraphStyleService.nodeColor",
+      "parent": "GraphStyleService",
+      "signature": "nodeColor(type: NodeTypeKey): ColorRgb { ... }",
+      "description": "Retrieves the pre-resolved RGB color object associated with a specific node type from the internal cache.",
+      "params": {
+        "type": "The NodeTypeKey of the node"
+      },
+      "returns": "The resolved ColorRgb object for the given node type.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.linkColor",
+      "label": "Method",
+      "name": "GraphStyleService.linkColor",
+      "parent": "GraphStyleService",
+      "signature": "linkColor(type: LinkTypeKey): ColorRgb { ... }",
+      "description": "Retrieves the pre-resolved RGB color object associated with a specific link type from the internal cache.",
+      "params": {
+        "type": "The LinkTypeKey of the link"
+      },
+      "returns": "The resolved ColorRgb object for the given link type.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-style.service.ts#GraphStyleService.levelColor",
+      "label": "Method",
+      "name": "GraphStyleService.levelColor",
+      "parent": "GraphStyleService",
+      "signature": "levelColor(level: number): ColorHexRgb { ... }",
+      "description": "Retrieves the resolved color information (hex and RGB) for a given numerical level. If the specific level is not found in the cache, it falls back to returning the color associated with level 10.",
+      "params": {
+        "level": "The numerical level of the node"
+      },
+      "returns": "The ColorHexRgb object for the level, or the level 10 color if unavailable.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

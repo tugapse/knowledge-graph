@@ -1,0 +1,77 @@
+{
+  "component": {
+    "name": "GraphInspectorComponent",
+    "source_path": "/components/graph-inspector/graph-inspector.ts",
+    "doc_path": "/components/graph-inspector/graph-inspector.json",
+    "type": "controller"
+  },
+  "vector_memory": {
+    "semantic_summary": "GraphInspectorComponent acts as a specialized view controller for inspecting graph entities (nodes/clusters). It aggregates and displays detailed metadata, symbol definitions, and relationship information for a focused entity. It manages state transitions, handles user interactions like zooming and navigation, and renders documentation by parsing Markdown and annotating links to point to other graph elements."
+  },
+  "graph_nodes": [
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#GraphInspectorComponent",
+      "label": "Class",
+      "name": "GraphInspectorComponent",
+      "signature": "class GraphInspectorComponent implements OnInit, OnDestroy"
+    },
+    {
+      "id": "/components/graph-inspector/graph-inspector.ts#SymbolGroup",
+      "label": "Interface",
+      "name": "SymbolGroup",
+      "signature": "export interface SymbolGroup { symbol: SymbolInfo; children: SymbolInfo[]; }"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/services/graph-state.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/services/graph-hierarchy.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/services/graph-style.service.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/core/graph.config.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/core/graph.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/core/doc-sections.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/components/graph-inspector/graph-inspector.ts",
+      "target": "/core/graph-normalize.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [
+      "kg.inspector.width",
+      "kg.inspector.collapsed",
+      "kg.inspector.hiddenRelations",
+      "kg.inspector.showExternal",
+      "kg.inspector.hiddenKinds",
+      "kg.inspector.zoom"
+    ],
+    "external_dependencies": [
+      "rxjs",
+      "marked"
+    ],
+    "has_side_effects": true
+  }
+}

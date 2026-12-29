@@ -1,0 +1,85 @@
+{
+  "component": {
+    "name": "doc-sections.ts",
+    "source_path": "/core/doc-sections.ts",
+    "doc_path": "/core/doc-sections.json",
+    "type": "utility"
+  },
+  "vector_memory": {
+    "semantic_summary": "This utility component is responsible for parsing raw Markdown content associated with a GraphNode to extract highly structured documentation metadata. It transforms unstructured text into a DocSections object, which categorizes content into specific sections like 'How it works' and 'Configuration'. It utilizes caching via WeakMap to ensure efficient retrieval of parsed sections when the underlying markdown content remains unchanged."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/doc-sections.ts#DocLink",
+      "label": "Interface",
+      "name": "DocLink",
+      "signature": "export interface DocLink {"
+    },
+    {
+      "id": "/core/doc-sections.ts#DocListItem",
+      "label": "Interface",
+      "name": "DocListItem",
+      "signature": "export interface DocListItem {"
+    },
+    {
+      "id": "/core/doc-sections.ts#DocSection",
+      "label": "Interface",
+      "name": "DocSection",
+      "signature": "export interface DocSection {"
+    },
+    {
+      "id": "/core/doc-sections.ts#DocSections",
+      "label": "Interface",
+      "name": "DocSections",
+      "signature": "export interface DocSections {"
+    },
+    {
+      "id": "/core/doc-sections.ts#slugify",
+      "label": "Function",
+      "name": "slugify",
+      "signature": "export const slugify = (s: string): string =>"
+    },
+    {
+      "id": "/core/doc-sections.ts#listItems",
+      "label": "Function",
+      "name": "listItems",
+      "signature": "const listItems = (body: string): string[] =>"
+    },
+    {
+      "id": "/core/doc-sections.ts#docLinks",
+      "label": "Function",
+      "name": "docLinks",
+      "signature": "export const docLinks = (md: string): DocLink[] =>"
+    },
+    {
+      "id": "/core/doc-sections.ts#isNoneNote",
+      "label": "Function",
+      "name": "isNoneNote",
+      "signature": "const isNoneNote = (body: string): boolean =>"
+    },
+    {
+      "id": "/core/doc-sections.ts#parseDocSections",
+      "label": "Function",
+      "name": "parseDocSections",
+      "signature": "export function parseDocSections(md: string): DocSections {"
+    },
+    {
+      "id": "/core/doc-sections.ts#docSectionsOf",
+      "label": "Function",
+      "name": "docSectionsOf",
+      "signature": "export function docSectionsOf(node: GraphNode): DocSections {"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/doc-sections.ts",
+      "target": "/core/graph.model.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [],
+    "has_side_effects": false
+  }
+}

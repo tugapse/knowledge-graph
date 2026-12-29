@@ -1,0 +1,153 @@
+{
+  "$comment": "Knowledge Graph viewer settings. Every key is optional: delete what you don't change and the built-in default is used. Colors are #rrggbb. Settings changed in the browser's style panel stay on top of this file; 'RESET ALL' there goes back to it. Keys starting with $ are notes.",
+  "ui": {
+    "$comment": "Panels. textSize = normal text size in px; headings and labels scale with it.",
+    "textSize": 12
+  },
+  "scene": {
+    "$comment": "Background color and the color of the selected node.",
+    "background": "#030a13",
+    "focusedNodeColor": "#ffffff"
+  },
+  "nodeColors": {
+    "$comment": "Node color by type: module (module, script), class (class, controller), function (function, utility, directive), service, interface (interface, model), default (anything else, external packages included).",
+    "module": "#00f0ff",
+    "class": "#a855f7",
+    "function": "#00ffaa",
+    "service": "#ffaa00",
+    "interface": "#38bdf8",
+    "default": "#64748b"
+  },
+  "levelColors": {
+    "$comment": "Cluster badge color by depth: 1 = top-level subsystems, 2 = their sub-clusters, ...",
+    "1": "#00f0ff",
+    "2": "#a855f7",
+    "3": "#fbbf24",
+    "4": "#ec4899",
+    "5": "#22c55e",
+    "6": "#f97316",
+    "7": "#3b82f6",
+    "8": "#ef4444",
+    "9": "#14b8a6",
+    "10": "#6366f1"
+  },
+  "linkColors": {
+    "$comment": "Link color by relation: imports, calls (calls, extends), inherits (inherits, depends_on), uses (see / uses links found in the docs), default (anything else).",
+    "imports": "#a855f7",
+    "calls": "#00ffaa",
+    "inherits": "#ffaa00",
+    "uses": "#f472b6",
+    "default": "#00f0ff"
+  },
+  "sizes": {
+    "$comment": "Node sizes: focused (selected), highlighted (its neighbors), semiHighlighted (same cluster), searchMatch, module (module nodes at rest), default (everything else at rest).",
+    "focused": 14,
+    "highlighted": 7,
+    "semiHighlighted": 5.2,
+    "searchMatch": 10,
+    "module": 7,
+    "default": 3.8
+  },
+  "$resolution": "Sphere detail of the nodes (higher = rounder, slower).",
+  "resolution": 18,
+  "opacities": {
+    "$comment": "Node opacity while something is selected: sameCluster, sameRoot (same top-level subsystem), unrelated (0..1).",
+    "sameCluster": 0.55,
+    "sameRoot": 0.2,
+    "unrelated": 0.08
+  },
+  "linkOpacities": {
+    "$comment": "Link opacity: idle (nothing selected), focused (links of the selection), internalCluster, siblingCluster, unrelated (0..1).",
+    "idle": 0.2,
+    "focused": 1,
+    "internalCluster": 0.8,
+    "siblingCluster": 0.4,
+    "unrelated": 0.14
+  },
+  "linkWidths": {
+    "$comment": "Link widths: base, highlighted (links of the selection), searchMatch.",
+    "base": 1.2,
+    "highlighted": 3,
+    "searchMatch": 1.8
+  },
+  "particles": {
+    "$comment": "Particles that run along links: counts, widths and speeds, idle vs highlighted.",
+    "idleCount": 2,
+    "highlightedCount": 4,
+    "searchCount": 2,
+    "width": 1.5,
+    "highlightedWidth": 2.5,
+    "speed": 0.005,
+    "highlightedSpeed": 0.012
+  },
+  "labels": {
+    "$comment": "Floating labels: pillFontSize (node names), badgeFontSize (cluster badges), activeScale (size boost at the focused level), activeOpacity / childOpacity / fadedOpacity (0..1: focused level, nested clusters, the rest), maxPills (most node labels at once; when more qualify, the focused cluster's own nodes come first, then its sub-clusters level by level, the most connected first).",
+    "pillFontSize": 13,
+    "badgeFontSize": 14,
+    "activeScale": 1.2,
+    "activeOpacity": 1.0,
+    "childOpacity": 0.88,
+    "fadedOpacity": 0.4,
+    "maxPills": 40
+  },
+  "dag": {
+    "$comment": "Tree layout instead of clusters: enabled, mode (td, bu, lr, rl, zout, zin, radialout, radialin), distance between levels.",
+    "enabled": false,
+    "mode": "radialout",
+    "distance": 350
+  },
+  "physics": {
+    "$comment": "Cluster layout. charge = how hard every node repels the others (negative); chargeRange = how far that reaches (0 = everywhere; short keeps clusters close while spreading their nodes). clusterGravity = pull back to the cluster; nodes move freely within stopRadiusBase + sqrt(nodes) * stopRadiusScale. clusterSpacing = minimum distance between nodes of one cluster: base + sqrt(nodes) * perSqrtNode (strength 0 = off). links.distance / links.strength = link length and pull, inside a cluster (internal), between sibling clusters (l2Sibling, l1Sibling) and between unrelated ones (external). orbits = distance of each cluster level from its parent: base[level] + sqrt(nodes) * scale[level].",
+    "orbits": {
+      "base": {
+        "1": 110,
+        "2": 80,
+        "3": 55,
+        "4": 45,
+        "5": 35,
+        "6": 25,
+        "7": 20,
+        "8": 15,
+        "9": 10,
+        "10": 5
+      },
+      "scale": {
+        "1": 45,
+        "2": 26,
+        "3": 18,
+        "4": 10,
+        "5": 8,
+        "6": 6,
+        "7": 5,
+        "8": 4,
+        "9": 3,
+        "10": 2
+      }
+    },
+    "clusterGravity": {
+      "alpha": 0.08,
+      "stopRadiusBase": 150,
+      "stopRadiusScale": 34
+    },
+    "clusterSpacing": {
+      "base": 50,
+      "perSqrtNode": 16,
+      "strength": 0.6
+    },
+    "links": {
+      "distance": {
+        "internal": 220,
+        "l2Sibling": 200,
+        "l1Sibling": 300,
+        "external": 440
+      },
+      "strength": {
+        "internal": 0.15,
+        "l1Sibling": 0.09,
+        "external": 0.01
+      }
+    },
+    "charge": -600,
+    "chargeRange": 300
+  }
+}

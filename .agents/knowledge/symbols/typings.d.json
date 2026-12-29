@@ -1,0 +1,19 @@
+{
+  "source_path": "/typings.d.ts",
+  "symbols": [
+    {
+      "id": "/typings.d.ts#declare module '3d-force-graph'",
+      "label": "Module",
+      "name": "declare module '3d-force-graph'",
+      "parent": "",
+      "signature": "declare module '3d-force-graph';",
+      "description": "Declares the module '3d-force-graph' for TypeScript environments, providing type definitions for an external library without including its runtime code.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

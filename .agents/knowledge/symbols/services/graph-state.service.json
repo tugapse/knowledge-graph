@@ -1,0 +1,249 @@
+{
+  "source_path": "/services/graph-state.service.ts",
+  "symbols": [
+    {
+      "id": "src/services/graph-state.service.ts#NeighborRelation",
+      "label": "Interface",
+      "name": "NeighborRelation",
+      "parent": "",
+      "signature": "export interface NeighborRelation { id: string; name: string; relation: string; dir: 'OUT' | 'IN' | 'SELF'; group?: string; inferred?: boolean; }",
+      "description": "Defines the structure for a relationship between two nodes, including directionality and inferred status. It holds identifiers and metadata about the connection.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#GraphStateService",
+      "label": "Class",
+      "name": "GraphStateService",
+      "parent": "",
+      "signature": "@Injectable({ providedIn: 'root' }) export class GraphStateService { ... }",
+      "description": "Service that manages the state of the graph visualization, providing observable streams for data access and methods to manipulate the state. It acts as a centralized data store and state broadcaster for UI components.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state via BehaviorSubject instances.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#graphData",
+      "label": "Property",
+      "name": "graphData",
+      "parent": "GraphStateService",
+      "signature": "get graphData(): GraphData | null { return this.graphDataSub.value; }",
+      "description": "Returns the current GraphData object held by the service by reading the value from the internal BehaviorSubject.",
+      "params": {},
+      "returns": "the current GraphData object, or null if not set",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#clusterGroups",
+      "label": "Property",
+      "name": "clusterGroups",
+      "parent": "GraphStateService",
+      "signature": "get clusterGroups(): Record<string, ClusterGroup> { return this.clusterGroupsSub.value; }",
+      "description": "Returns the current map of cluster groups by reading the value from the internal BehaviorSubject.",
+      "params": {},
+      "returns": "the current map of cluster groups",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#setGraphData",
+      "label": "Method",
+      "name": "GraphStateService.setGraphData",
+      "parent": "GraphStateService",
+      "signature": "setGraphData(data: GraphData): void",
+      "description": "Updates the service's internal state with new graph data by pushing the provided GraphData object into the graphDataSub.",
+      "params": {
+        "data": "The new GraphData object to set"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal graphDataSub state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#setClusterGroups",
+      "label": "Method",
+      "name": "GraphStateService.setClusterGroups",
+      "parent": "GraphStateService",
+      "signature": "setClusterGroups(groups: Record<string, ClusterGroup>): void",
+      "description": "Updates the service's internal state with a new set of cluster groups by pushing the provided record into the clusterGroupsSub.",
+      "params": {
+        "groups": "The record mapping cluster names to ClusterGroup objects"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal clusterGroupsSub state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#setSelectionIntensity",
+      "label": "Method",
+      "name": "GraphStateService.setSelectionIntensity",
+      "parent": "GraphStateService",
+      "signature": "setSelectionIntensity(val: number): void",
+      "description": "Sets the intensity level of the current selection state by updating the selectionIntensitySub.",
+      "params": {
+        "val": "The new intensity value (number)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal selectionIntensitySub state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#setSearchMatchingNodes",
+      "label": "Method",
+      "name": "GraphStateService.setSearchMatchingNodes",
+      "parent": "GraphStateService",
+      "signature": "setSearchMatchingNodes(nodes: Set<string>): void",
+      "description": "Updates the set of nodes that match a specific search query by pushing the provided Set into the searchMatchingNodesSub.",
+      "params": {
+        "nodes": "The set of node IDs matching the search criteria"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal searchMatchingNodesSub state.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#triggerCameraMove",
+      "label": "Method",
+      "name": "GraphStateService.triggerCameraMove",
+      "parent": "GraphStateService",
+      "signature": "triggerCameraMove(pos: { x: number; y: number; z: number }, lookAt: { x: number; y: number; z: number }, duration = 1200, avoidPanel = false): void",
+      "description": "Initiates a camera movement animation towards a specified target position by setting the cameraTargetSub. It accepts target position, look-at point, duration, and an optional flag to avoid the inspector panel.",
+      "params": {
+        "pos": "The target position coordinates {x, y, z}",
+        "lookAt": "The point the camera should look at {x, y, z}",
+        "duration": "The animation duration in milliseconds (default 1200)",
+        "avoidPanel": "Boolean indicating whether to shift the framing to avoid the inspector panel (default false)"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal cameraTargetSub state, triggering a visualization subsystem action.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#focusedSymbol",
+      "label": "Property",
+      "name": "focusedSymbol",
+      "parent": "GraphStateService",
+      "signature": "get focusedSymbol(): string | null { return this.focusedSymbolSub.value; }",
+      "description": "Retrieves the symbol name associated with the currently focused node by reading the value from the focusedSymbolSub.",
+      "params": {},
+      "returns": "the focused symbol string, or null",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#selectNode",
+      "label": "Method",
+      "name": "GraphStateService.selectNode",
+      "parent": "GraphStateService",
+      "signature": "selectNode(node: GraphNode | null, symbol: string | null = null): void",
+      "description": "Selects a specific node, updating highlights, neighbors, and triggering a camera move to focus on it. If the node is null, it clears all selections. It calculates highlights, semi-highlights, and neighbors by iterating over all links in the graph data.",
+      "params": {
+        "node": "The GraphNode to select, or null to clear selection",
+        "symbol": "Optional symbol string to open in the inspector's SYMBOLS tab"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates multiple internal state subjects (focusedNodeSub, highlightNodesSub, etc.) and calls triggerCameraMove.",
+      "calls": [
+        "GraphStateService.clearSelection",
+        "GraphStateService.setSelectionIntensity",
+        "GraphStateService.triggerCameraMove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#selectCluster",
+      "label": "Method",
+      "name": "GraphStateService.selectCluster",
+      "parent": "GraphStateService",
+      "signature": "selectCluster(clusterName: string, badgeYOffset: Record<number, number>, baseDistance: Record<number, number>, distanceScale: number): void",
+      "description": "Selects a cluster, updating the focused cluster state and triggering a camera move to frame the cluster. It calculates the cluster centroid and determines the camera target based on node positions and provided offsets/scales.",
+      "params": {
+        "clusterName": "The name of the cluster to select",
+        "badgeYOffset": "Map defining Y offsets for different cluster levels",
+        "baseDistance": "Map defining base distances for different cluster levels",
+        "distanceScale": "A scaling factor applied to the distance calculation"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates multiple internal state subjects and calls triggerCameraMove.",
+      "calls": [
+        "GraphStateService.setSelectionIntensity",
+        "GraphStateService.triggerCameraMove"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#setSearchResults",
+      "label": "Method",
+      "name": "GraphStateService.setSearchResults",
+      "parent": "GraphStateService",
+      "signature": "setSearchResults(matches: GraphNode[]): void",
+      "description": "Sets the results of a search operation by updating the searchMatchingNodesSub. It also adjusts the selection intensity if no nodes were previously highlighted.",
+      "params": {
+        "matches": "An array of GraphNode objects that matched the search query"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates internal state subjects (searchMatchingNodesSub, selectionIntensitySub).",
+      "calls": [
+        "GraphStateService.setSelectionIntensity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#clearSelection",
+      "label": "Method",
+      "name": "GraphStateService.clearSelection",
+      "parent": "GraphStateService",
+      "signature": "clearSelection(): void",
+      "description": "Resets all focused states, highlights, and selection intensity to default values by setting all relevant internal BehaviorSubjects to empty or null states.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates multiple internal state subjects to default values.",
+      "calls": [
+        "GraphStateService.setSelectionIntensity"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-state.service.ts#goBack",
+      "label": "Method",
+      "name": "GraphStateService.goBack",
+      "parent": "GraphStateService",
+      "signature": "goBack(): void",
+      "description": "A placeholder method intended for navigation history management, currently performing no action.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

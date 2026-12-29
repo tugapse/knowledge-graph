@@ -1,0 +1,63 @@
+{
+  "component": {
+    "name": "doc-sections.spec.ts",
+    "source_path": "/core/doc-sections.spec.ts",
+    "doc_path": "/core/doc-sections.spec.json",
+    "type": "script"
+  },
+  "vector_memory": {
+    "semantic_summary": "This component is a unit test suite written in TypeScript using Vitest, designed to rigorously validate the parsing and structuring logic of documentation content extracted from Markdown. It specifically tests functions like `parseDocSections` and `docSectionsOf` to ensure accurate extraction of metadata, list items, and prose sections from raw Markdown strings. The tests cover various edge cases, including empty input and heading-less content, confirming the utility layer's robustness."
+  },
+  "graph_nodes": [
+    {
+      "id": "/core/doc-sections.spec.ts#describe",
+      "label": "Function",
+      "name": "describe",
+      "signature": "describe(description: string, fn: () => void)"
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#it",
+      "label": "Function",
+      "name": "it",
+      "signature": "it(description: string, fn: () => void)"
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#expect",
+      "label": "Function",
+      "name": "expect",
+      "signature": "expect(value: any)"
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#docSectionsOf",
+      "label": "Function",
+      "name": "docSectionsOf",
+      "signature": "docSectionsOf(node: { id: string, raw_markdown: string }): any"
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#parseDocSections",
+      "label": "Function",
+      "name": "parseDocSections",
+      "signature": "parseDocSections(md: string): any"
+    },
+    {
+      "id": "/core/doc-sections.spec.ts#slugify",
+      "label": "Function",
+      "name": "slugify",
+      "signature": "slugify(text: string): string"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/core/doc-sections.spec.ts",
+      "target": "/core/doc-sections.spec.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "vitest"
+    ],
+    "has_side_effects": false
+  }
+}

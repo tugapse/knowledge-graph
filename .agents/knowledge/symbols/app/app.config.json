@@ -1,0 +1,23 @@
+{
+  "source_path": "/app/app.config.ts",
+  "symbols": [
+    {
+      "id": "/app/app.config.ts#appConfig",
+      "label": "Variable",
+      "name": "appConfig",
+      "parent": "",
+      "signature": "export const appConfig: ApplicationConfig = { providers: [provideBrowserGlobalErrorListeners(), provideRouter(routes), provideHttpClient()] };",
+      "description": "Defines the core configuration object for the Angular application. It aggregates provider functions like providing browser global error listeners, setting up the router, and enabling HTTP client capabilities, which are used during application bootstrapping.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "provideBrowserGlobalErrorListeners",
+        "provideRouter",
+        "provideHttpClient"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

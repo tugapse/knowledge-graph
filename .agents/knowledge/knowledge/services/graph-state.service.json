@@ -1,0 +1,117 @@
+{
+  "component": {
+    "name": "GraphStateService",
+    "source_path": "/services/graph-state.service.ts",
+    "doc_path": "/services/graph-state.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "GraphStateService is the central state management layer for the graph visualization, responsible for maintaining and broadcasting observable streams of all critical graph data. It encapsulates logic for handling user interactions like node/cluster selection, calculating highlights, and managing camera movements. It acts as a centralized data store, relying on GraphData and ClusterGroup models to maintain application state consistency."
+  },
+  "graph_nodes": [
+    {
+      "id": "/services/graph-state.service.ts#NeighborRelation",
+      "label": "Interface",
+      "name": "NeighborRelation",
+      "signature": "interface NeighborRelation {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#GraphStateService",
+      "label": "Class",
+      "name": "GraphStateService",
+      "signature": "export class GraphStateService {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#graphData",
+      "label": "Getter",
+      "name": "graphData",
+      "signature": "get graphData(): GraphData | null {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#clusterGroups",
+      "label": "Getter",
+      "name": "clusterGroups",
+      "signature": "get clusterGroups(): Record<string, ClusterGroup> {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#setGraphData",
+      "label": "Method",
+      "name": "setGraphData",
+      "signature": "setGraphData(data: GraphData): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#setClusterGroups",
+      "label": "Method",
+      "name": "setClusterGroups",
+      "signature": "setClusterGroups(groups: Record<string, ClusterGroup>): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#setSelectionIntensity",
+      "label": "Method",
+      "name": "setSelectionIntensity",
+      "signature": "setSelectionIntensity(val: number): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#setSearchMatchingNodes",
+      "label": "Method",
+      "name": "setSearchMatchingNodes",
+      "signature": "setSearchMatchingNodes(nodes: Set<string>): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#triggerCameraMove",
+      "label": "Method",
+      "name": "triggerCameraMove",
+      "signature": "triggerCameraMove(pos: { x: number; y: number; z: number }, lookAt: { x: number; y: number; z: number }, duration = 1200, avoidPanel = false): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#focusedSymbol",
+      "label": "Getter",
+      "name": "focusedSymbol",
+      "signature": "get focusedSymbol(): string | null {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#selectNode",
+      "label": "Method",
+      "name": "selectNode",
+      "signature": "selectNode(node: GraphNode | null, symbol: string | null = null): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#selectCluster",
+      "label": "Method",
+      "name": "selectCluster",
+      "signature": "selectCluster(clusterName: string, badgeYOffset: Record<number, number>, baseDistance: Record<number, number>, distanceScale: number): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#setSearchResults",
+      "label": "Method",
+      "name": "setSearchResults",
+      "signature": "setSearchResults(matches: GraphNode[]): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#clearSelection",
+      "label": "Method",
+      "name": "clearSelection",
+      "signature": "clearSelection(): void {"
+    },
+    {
+      "id": "/services/graph-state.service.ts#goBack",
+      "label": "Method",
+      "name": "goBack",
+      "signature": "goBack(): void {"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/services/graph-state.service.ts",
+      "target": "/core/graph.model.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

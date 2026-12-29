@@ -1,0 +1,33 @@
+{
+  "component": {
+    "name": "typings.d.ts",
+    "source_path": "/typings.d.ts",
+    "doc_path": "/typings.d.json",
+    "type": "interface"
+  },
+  "vector_memory": {
+    "semantic_summary": "This file serves as a TypeScript declaration module for the external library '3d-force-graph'. Its sole purpose is to provide type definitions, enabling the TypeScript compiler to correctly recognize and type the exported modules of the dependency. Architecturally, it acts as a boundary definition layer, ensuring type safety when interacting with the external library without including its runtime code."
+  },
+  "graph_nodes": [
+    {
+      "id": "/typings.d.ts#module",
+      "label": "Type",
+      "name": "module",
+      "signature": "declare module '3d-force-graph';"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/typings.d.ts",
+      "target": "/typings.d.json",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "3d-force-graph"
+    ],
+    "has_side_effects": false
+  }
+}

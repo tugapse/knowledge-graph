@@ -1,0 +1,364 @@
+{
+  "source_path": "/components/graph-style-panel/graph-style-panel.ts",
+  "symbols": [
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#Path",
+      "label": "Type",
+      "name": "Path",
+      "parent": "",
+      "signature": "type Path = (string | number)[]",
+      "description": "A type alias representing a path within the configuration structure, consisting of an array of strings or numbers.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#ColorItem",
+      "label": "Interface",
+      "name": "ColorItem",
+      "parent": "",
+      "signature": "interface ColorItem { path: Path; label: string; hint?: string }",
+      "description": "Defines a configuration item related to colors, specifying its path in the configuration, a display label, and an optional hint.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#SliderItem",
+      "label": "Interface",
+      "name": "SliderItem",
+      "parent": "",
+      "signature": "interface SliderItem { path: Path; label: string; min: number; max: number; step: number }",
+      "description": "Defines a configuration item for a slider, specifying its path, label, and the numeric range (min, max, step) for the control.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#ToggleItem",
+      "label": "Interface",
+      "name": "ToggleItem",
+      "parent": "",
+      "signature": "interface ToggleItem { path: Path; label: string }",
+      "description": "Defines a configuration item for a toggle switch, specifying its path in the configuration and a display label.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#Section",
+      "label": "Interface",
+      "name": "Section",
+      "parent": "",
+      "signature": "interface Section { id: string; title: string; note?: string; colors?: ColorItem[]; swatches?: ColorItem[]; toggles?: ToggleItem[]; sliders?: SliderItem[]; }",
+      "description": "Represents a configurable section within the panel, containing metadata like title and optional arrays of color, swatch, toggle, or slider configuration items.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#SectionGroup",
+      "label": "Interface",
+      "name": "SectionGroup",
+      "parent": "",
+      "signature": "interface SectionGroup { title: string; sections: Section[] }",
+      "description": "Groups related sections together in the UI panel, containing a title and an array of Section objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#slider",
+      "label": "Function",
+      "name": "slider",
+      "parent": "",
+      "signature": "const slider = (path: Path, label: string, min: number, max: number, step: number): SliderItem => ({ path, label, min, max, step });",
+      "description": "Constructs a SliderItem object by packaging a path, label, and the defined numeric range (min, max, step) into a standardized structure.",
+      "params": {
+        "path": "The configuration path for the slider",
+        "label": "The display label for the slider",
+        "min": "The minimum allowed value",
+        "max": "The maximum allowed value",
+        "step": "The increment step for the slider"
+      },
+      "returns": "A SliderItem object",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#LEVELS",
+      "label": "Constant",
+      "name": "LEVELS",
+      "parent": "",
+      "signature": "const LEVELS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];",
+      "description": "A constant array containing integer values from 1 to 10, used to define cluster level identifiers for color swatches.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent",
+      "label": "Class",
+      "name": "GraphStylePanelComponent",
+      "parent": "",
+      "signature": "export class GraphStylePanelComponent {",
+      "description": "Component that manages the state and UI for graph style configuration. It initializes with a deep clone of the current style from the injected GraphStyleService and maintains a local draft for live editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.style"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.isOpen",
+      "label": "Property",
+      "name": "GraphStylePanelComponent.isOpen",
+      "parent": "GraphStylePanelComponent",
+      "signature": "isOpen = false;",
+      "description": "A boolean state variable indicating whether the panel is currently visible to the user.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.draft",
+      "label": "Property",
+      "name": "GraphStylePanelComponent.draft",
+      "parent": "GraphStylePanelComponent",
+      "signature": "draft: GraphStyleConfig;",
+      "description": "Holds the mutable, local copy of the graph style configuration that the user is currently editing.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.openSections",
+      "label": "Property",
+      "name": "GraphStylePanelComponent.openSections",
+      "parent": "GraphStylePanelComponent",
+      "signature": "openSections = new Set<string>(['nodeColors']);",
+      "description": "A Set tracking the IDs of the configuration sections that are currently open and visible in the UI.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.groups",
+      "label": "Property",
+      "name": "GraphStylePanelComponent.groups",
+      "parent": "GraphStylePanelComponent",
+      "signature": "readonly groups: SectionGroup[] = [ ... ];",
+      "description": "A read-only array defining the structure and content of the UI panel, grouping sections and listing all available configuration controls (colors, sliders, etc.).",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.constructor",
+      "label": "Constructor",
+      "name": "GraphStylePanelComponent.constructor",
+      "parent": "GraphStylePanelComponent",
+      "signature": "constructor(private styleService: GraphStyleService) {",
+      "description": "Initializes the component by injecting the GraphStyleService and setting the internal draft configuration to a deep clone of the service's current style.",
+      "params": {
+        "styleService": "The service responsible for managing the global graph style state"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.style"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.toggle",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.toggle",
+      "parent": "GraphStylePanelComponent",
+      "signature": "toggle(): void {",
+      "description": "Toggles the visibility state of the panel. If the panel is opened, it refreshes the internal draft by cloning the latest configuration from the GraphStyleService to ensure data consistency.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.style"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.toggleSection",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.toggleSection",
+      "parent": "GraphStylePanelComponent",
+      "signature": "toggleSection(id: string): void {",
+      "description": "Adds or removes a specified section ID from the set of currently open sections. This controls which sections are displayed in the UI.",
+      "params": {
+        "id": "The ID of the section to toggle"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.get",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.get",
+      "parent": "GraphStylePanelComponent",
+      "signature": "get(path: Path): any {",
+      "description": "Retrieves a configuration value from the current draft by traversing the nested structure using the provided path array. It safely navigates missing keys.",
+      "params": {
+        "path": "An array defining the path to the desired configuration value"
+      },
+      "returns": "The value found at the specified path in the draft",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.set",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.set",
+      "parent": "GraphStylePanelComponent",
+      "signature": "set(path: Path, value: unknown): void {",
+      "description": "Sets a configuration value within the draft using a path array. After modification, it automatically triggers a commit to persist the change.",
+      "params": {
+        "path": "An array defining the path to the configuration value to be set",
+        "value": "The new value to assign to the configuration path"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal draft state and calls commit()",
+      "calls": [
+        "GraphStylePanelComponent.commit"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.commit",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.commit",
+      "parent": "GraphStylePanelComponent",
+      "signature": "commit(): void {",
+      "description": "Pushes the current state of the draft configuration to the GraphStyleService, which handles updating the central state and persisting the changes to local storage.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the state managed by GraphStyleService and persists data to localStorage",
+      "calls": [
+        "GraphStyleService.update"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.resetAll",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.resetAll",
+      "parent": "GraphStylePanelComponent",
+      "signature": "resetAll(): void {",
+      "description": "Resets the entire configuration draft by instructing the GraphStyleService to reset to its defaults, and then updates the local draft to match the service's new default state.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Updates the state managed by GraphStyleService and resets the local draft",
+      "calls": [
+        "GraphStyleService.reset"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.resetSection",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.resetSection",
+      "parent": "GraphStylePanelComponent",
+      "signature": "resetSection(section: Section): void {",
+      "description": "Resets all parameters defined within a specific Section back to their default values as defined in the GraphStyleService. It iterates over all defined items in the section and overwrites the draft values.",
+      "params": {
+        "section": "The Section object containing the items to reset"
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the internal draft state and calls commit()",
+      "calls": [
+        "GraphStyleService.defaults"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.fmt",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.fmt",
+      "parent": "GraphStylePanelComponent",
+      "signature": "fmt(value: number, step: number): string {",
+      "description": "Formats a numeric value into a string, intelligently determining the required decimal precision based on the provided step value. It returns the formatted string.",
+      "params": {
+        "value": "The numeric value to format",
+        "step": "The step value used to determine decimal precision"
+      },
+      "returns": "The formatted string representation of the number",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/components/graph-style-panel/graph-style-panel.ts#GraphStylePanelComponent.trackSection",
+      "label": "Method",
+      "name": "GraphStylePanelComponent.trackSection",
+      "parent": "GraphStylePanelComponent",
+      "signature": "trackSection(_: number, s: Section): string {",
+      "description": "Returns the unique identifier (ID) of a given Section object, used for tracking purposes within the component.",
+      "params": {
+        "_": "Ignored parameter (unused)",
+        "s": "The Section object to track"
+      },
+      "returns": "The unique string ID of the section",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    }
+  ]
+}

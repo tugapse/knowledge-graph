@@ -1,0 +1,159 @@
+{
+  "source_path": "/core/doc-sections.ts",
+  "symbols": [
+    {
+      "id": "/src/core/doc-sections.ts#DocLink",
+      "label": "Interface",
+      "name": "DocLink",
+      "parent": "",
+      "signature": "export interface DocLink { label: string; href: string; }",
+      "description": "Defines a structure for a hyperlink within the documentation, containing both the visible text label and the target URL.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#DocListItem",
+      "label": "Interface",
+      "name": "DocListItem",
+      "parent": "",
+      "signature": "export interface DocListItem { text: string; links: DocLink[]; }",
+      "description": "Represents a single item in a markdown list, storing its text content and an array of associated DocLink objects.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#DocSection",
+      "label": "Interface",
+      "name": "DocSection",
+      "parent": "",
+      "signature": "export interface DocSection { heading: string; slug: string; body: string; }",
+      "description": "Defines a single semantic section within the documentation, including its heading text, a URL-friendly slug derived from the heading, and the section's body content.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#DocSections",
+      "label": "Interface",
+      "name": "DocSections",
+      "parent": "",
+      "signature": "export interface DocSections { title: string; sourcePath: string; lead: string; lookHere: string[]; notHere: DocListItem[]; howItWorks: string; changingIt: string; pitfalls: string[]; configuration: string; sections: DocSection[]; }",
+      "description": "The primary structure that aggregates all parsed documentation metadata for a file, including the title, source path, lead paragraph, and categorized sections.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#slugify",
+      "label": "Function",
+      "name": "slugify",
+      "parent": "",
+      "signature": "export const slugify = (s: string): string => 'doc-' + s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');",
+      "description": "Converts an input string into a URL-friendly slug format, ensuring it is prefixed with 'doc-' and stripped of leading/trailing hyphens.",
+      "params": {
+        "s": "The string to be converted into a slug."
+      },
+      "returns": "A string in URL-friendly slug format.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#listItems",
+      "label": "Function",
+      "name": "listItems",
+      "parent": "",
+      "signature": "const listItems = (body: string): string[] => body.split('\\n').filter(l => /^\\s*[-*]\\s+/.test(l)).map(l => l.replace(/^\\s*[-*]\\s+/, '').trim()).filter(Boolean);",
+      "description": "Parses a block of text, filtering for lines that begin with markdown list markers ('-' or '*'), and returns an array containing the trimmed text content of those lines.",
+      "params": {
+        "body": "The string content to be parsed for list items."
+      },
+      "returns": "An array of strings, where each string is a trimmed list item text.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#docLinks",
+      "label": "Function",
+      "name": "docLinks",
+      "parent": "",
+      "signature": "export const docLinks = (md: string): DocLink[] => [...md.matchAll(LINK_RE)].map(([, label, href]) => ({ label, href }));",
+      "description": "Scans a provided Markdown string using a predefined regex pattern to find all instances of `[label](href)` and returns them as an array of DocLink objects.",
+      "params": {
+        "md": "The Markdown string to scan for links."
+      },
+      "returns": "An array of DocLink objects found in the Markdown.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#isNoneNote",
+      "label": "Function",
+      "name": "isNoneNote",
+      "parent": "",
+      "signature": "const isNoneNote = (body: string): boolean => /^no configuration\\.?$/i.test(body.trim());",
+      "description": "Checks if the provided body string matches the specific pattern indicating that there is 'no configuration' present, ignoring case and optional trailing periods.",
+      "params": {
+        "body": "The body string to check for the 'no configuration' pattern."
+      },
+      "returns": "A boolean indicating if the body matches the 'no configuration' pattern.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#parseDocSections",
+      "label": "Function",
+      "name": "parseDocSections",
+      "parent": "",
+      "signature": "export function parseDocSections(md: string): DocSections { ... }",
+      "description": "Parses a raw Markdown string to construct a complete DocSections object. It iterates line-by-line, identifies H1 for title/sourcePath, and uses H2 headings to delineate sections, accumulating content until the next heading is encountered.",
+      "params": {
+        "md": "The raw Markdown string input."
+      },
+      "returns": "A fully populated DocSections object.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "/src/core/doc-sections.ts#docSectionsOf",
+      "label": "Function",
+      "name": "docSectionsOf",
+      "parent": "",
+      "signature": "export function docSectionsOf(node: GraphNode): DocSections { ... }",
+      "description": "Retrieves the parsed DocSections for a given GraphNode. It first checks a WeakMap cache; if the node's raw markdown content has not changed since the last call, it returns the cached result to prevent redundant parsing.",
+      "params": {
+        "node": "The GraphNode object whose documentation sections are required."
+      },
+      "returns": "The DocSections object associated with the node, either from cache or newly parsed.",
+      "raises": [],
+      "side_effects": "Mutates the internal 'cache' WeakMap by storing the parsed result for the node.",
+      "calls": [
+        "parseDocSections"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}

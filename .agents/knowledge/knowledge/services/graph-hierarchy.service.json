@@ -1,0 +1,80 @@
+{
+  "component": {
+    "name": "GraphHierarchyService",
+    "source_path": "/services/graph-hierarchy.service.ts",
+    "doc_path": "/services/graph-hierarchy.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service is the core logic component responsible for transforming a collection of raw GraphNode objects into a structured, layered hierarchy suitable for visualization. It parses complex node identifiers to derive structural levels, iteratively collapses shared roots, and calculates the necessary cluster groups. It relies on GraphStyleService to determine visual properties like color and geometric positioning."
+  },
+  "graph_nodes": [
+    {
+      "id": "/services/graph-hierarchy.service.ts#GraphHierarchyService",
+      "label": "Class",
+      "name": "GraphHierarchyService",
+      "signature": ""
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#parseNodeLevels",
+      "label": "Function",
+      "name": "parseNodeLevels",
+      "signature": "parseNodeLevels(node: GraphNode | null): string[]"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#stripSharedRoot",
+      "label": "Method",
+      "name": "stripSharedRoot",
+      "signature": "stripSharedRoot(nodes: GraphNode[]): void"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#buildClusterGroups",
+      "label": "Function",
+      "name": "buildClusterGroups",
+      "signature": "buildClusterGroups(nodes: GraphNode[]): Record<string, ClusterGroup>"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#calculateClusterCenters",
+      "label": "Method",
+      "name": "calculateClusterCenters",
+      "signature": "calculateClusterCenters(clusterGroups: Record<string, ClusterGroup>, hierarchyObj: Record<string, any>, parentCenter = { x: 0, y: 0, z: 0 }, currentLevel = 1, currentPath = '', parentAngle = 0): void"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#getNodeBaseColor",
+      "label": "Function",
+      "name": "getNodeBaseColor",
+      "signature": "getNodeBaseColor(node: GraphNode): ColorRgb"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#getLinkBaseColor",
+      "label": "Function",
+      "name": "getLinkBaseColor",
+      "signature": "getLinkBaseColor(link: GraphLink): ColorRgb"
+    },
+    {
+      "id": "/services/graph-hierarchy.service.ts#getLevelColor",
+      "label": "Function",
+      "name": "getLevelColor",
+      "signature": "getLevelColor(node: GraphNode): ColorHexRgb"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/services/graph-hierarchy.service.ts",
+      "target": "/core/graph.model.ts",
+      "relation": "imports"
+    },
+    {
+      "source": "/services/graph-hierarchy.service.ts",
+      "target": "/services/graph-style.service.ts",
+      "relation": "imports"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "@angular/core"
+    ],
+    "has_side_effects": true
+  }
+}

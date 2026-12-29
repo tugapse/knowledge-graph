@@ -11,9 +11,9 @@ if [[ "${1:-}" == "-h" || "${1:-}" == "--help" ]]; then
     echo "  ./run.sh [python args...]"
     echo ""
     echo "Examples:"
-    echo "  ./run.sh -k ./knowledge -d ./docs                    # serve (builds the client if needed)"
-    echo "  ./run.sh -k ./knowledge -d ./docs --rebuild-client   # serve after a fresh npm run build"
-    echo "  ./run.sh -k ./knowledge -d ./docs -b ./dist/site     # npm run build + static bundle"
+    echo "  ./run.sh -k ~/Ai-dev/knowledge/my-project                    # serve (builds the client if needed)"
+    echo "  ./run.sh -k ~/Ai-dev/knowledge/my-project --rebuild-client   # serve after a fresh npm run build"
+    echo "  ./run.sh -k ~/Ai-dev/knowledge/my-project -b ./dist/site     # npm run build + static bundle"
     echo ""
     "${PYTHON_ENTRY:-python3}" "$SCRIPT_DIR/server/main.py" --help
     exit 0

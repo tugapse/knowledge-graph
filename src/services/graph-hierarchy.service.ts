@@ -1,5 +1,6 @@
 import { Injectable } from '@angular/core';
 import { GraphNode, ClusterGroup, ColorRgb, GraphLink, ColorHexRgb } from '../core/graph.model';
+import { layoutClusterHierarchy } from '../engine/cluster-packing';
 import { GraphStyleService } from './graph-style.service';
 
 
@@ -39,13 +40,27 @@ export class GraphHierarchyService {
     return cleanParts.slice(0, 10);
   }
 
-  buildClusterGroups(nodes: GraphNode[]): Record<string, ClusterGroup> {
+  /**
+   * When every nested project file sits under the same top folder (e.g. all ids start with
+   * `ai/`), that folder would be one cluster holding everything: drop it. Repeats while true.
+   */
+  private stripSharedRoot(nodes: GraphNode[]): void {
+    const nested = nodes.filter(n => (n._tempLevels || []).length > 1 && n._tempLevels![0] !== 'EXTERNAL');
+    while (nested.length) {
+      const root = nested[0]._tempLevels![0];
+      if (!nested.every(n => n._tempLevels!.length > 1 && n._tempLevels![0] === root)) return;
+      nested.forEach(n => n._tempLevels!.shift());
+    }
+  }
+
+  buildClusterGroups(nodes: GraphNode[], links: GraphLink[] = []): Record<string, ClusterGroup> {
     const clusterGroups: Record<string, ClusterGroup> = {};
     const hierarchy: Record<string, any> = {};
 
     nodes.forEach(node => {
       node._tempLevels = this.parseNodeLevels(node);
     });
+    this.stripSharedRoot(nodes);
 
     let collapsing = true;
     while (collapsing) {
@@ -96,47 +111,17 @@ export class GraphHierarchyService {
       });
     });
 
-    this.calculateClusterCenters(clusterGroups, hierarchy);
+    this.calculateClusterCenters(clusterGroups, hierarchy, links);
     return clusterGroups;
   }
 
   calculateClusterCenters(
     clusterGroups: Record<string, ClusterGroup>,
     hierarchyObj: Record<string, any>,
-    parentCenter = { x: 0, y: 0, z: 0 },
-    currentLevel = 1,
-    currentPath = '',
-    parentAngle = 0
+    links: GraphLink[] = [],
   ): void {
     if (this.style.style.dag.enabled) return;
-
-    const keys = Object.keys(hierarchyObj).filter(Boolean);
-    keys.forEach((key, i) => {
-      const fullPath = currentPath ? `${currentPath} / ${key}` : key;
-      const nodeCount = clusterGroups[fullPath] ? clusterGroups[fullPath].length : 1;
-
-      const orbits = this.style.style.physics.orbits;
-      const baseR = orbits.base[currentLevel] || 10;
-      const scaleR = orbits.scale[currentLevel] || 2;
-      const r = baseR + Math.sqrt(nodeCount) * scaleR;
-
-      const a = parentAngle + (2 * Math.PI * i) / keys.length;
-      const yOffset = currentLevel === 1 ? (80 + Math.sqrt(nodeCount) * 10) : (50 / (currentLevel - 1));
-
-      const c = {
-        x: parentCenter.x + r * Math.cos(a),
-        y: parentCenter.y + ((i % 2 === 0 ? 1 : -1) * yOffset),
-        z: parentCenter.z + r * Math.sin(a)
-      };
-
-      if (clusterGroups[fullPath]) {
-        clusterGroups[fullPath].targetCenter = c;
-      }
-
-      if (typeof hierarchyObj[key] === 'object' && Object.keys(hierarchyObj[key]).length > 0) {
-        this.calculateClusterCenters(clusterGroups, hierarchyObj[key], c, currentLevel + 1, fullPath, a);
-      }
-    });
+    layoutClusterHierarchy(clusterGroups, hierarchyObj, this.style.style.physics.orbits, links);
   }
 
   getNodeBaseColor(node: GraphNode): ColorRgb {
@@ -154,7 +139,7 @@ export class GraphHierarchyService {
     if (rel === 'imports') return this.style.linkColor('imports');
     if (rel === 'calls' || rel === 'extends') return this.style.linkColor('calls');
     if (rel === 'inherits' || rel === 'depends_on') return this.style.linkColor('inherits');
-    if (rel === 'uses') return this.style.linkColor('uses');
+    if (rel === 'see' || rel === 'uses') return this.style.linkColor('uses');
     return this.style.linkColor('default');
   }
 

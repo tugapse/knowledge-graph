@@ -1,0 +1,128 @@
+{
+  "component": {
+    "name": "GraphStyleService",
+    "source_path": "/services/graph-style.service.ts",
+    "doc_path": "/services/graph-style.service.json",
+    "type": "service"
+  },
+  "vector_memory": {
+    "semantic_summary": "This service manages all user-tunable aesthetic and structural configurations for a graph visualization, acting as the central configuration controller. It loads initial settings from local storage, merges them with application defaults, and exposes the current configuration via a reactive observable stream. It handles persistence, color resolution (hex to RGB), and dynamic application of styles to the document root."
+  },
+  "graph_nodes": [
+    {
+      "id": "/services/graph-style.service.ts#GraphStyleConfig",
+      "label": "Type",
+      "name": "GraphStyleConfig",
+      "signature": "interface GraphStyleConfig {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#NodeTypeKey",
+      "label": "Type",
+      "name": "NodeTypeKey",
+      "signature": "export type NodeTypeKey = 'module' | 'class' | 'function' | 'service' | 'interface' | 'default';"
+    },
+    {
+      "id": "/services/graph-style.service.ts#LinkTypeKey",
+      "label": "Type",
+      "name": "LinkTypeKey",
+      "signature": "export type LinkTypeKey = 'imports' | 'calls' | 'inherits' | 'uses' | 'default';"
+    },
+    {
+      "id": "/services/graph-style.service.ts#GraphStyleService",
+      "label": "Class",
+      "name": "GraphStyleService",
+      "signature": "@Injectable({ providedIn: 'root' }) export class GraphStyleService {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#style$",
+      "label": "Property",
+      "name": "style$",
+      "signature": "readonly style$: Observable<GraphStyleConfig> = this.styleSub.asObservable();"
+    },
+    {
+      "id": "/services/graph-style.service.ts#style",
+      "label": "Property",
+      "name": "style",
+      "signature": "get style(): GraphStyleConfig {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#update",
+      "label": "Method",
+      "name": "update",
+      "signature": "update(next: GraphStyleConfig): void {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#reset",
+      "label": "Method",
+      "name": "reset",
+      "signature": "reset(): void {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#applyFileDefaults",
+      "label": "Method",
+      "name": "applyFileDefaults",
+      "signature": "applyFileDefaults(patch: unknown): void {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#nodeColor",
+      "label": "Method",
+      "name": "nodeColor",
+      "signature": "nodeColor(type: NodeTypeKey): ColorRgb {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#linkColor",
+      "label": "Method",
+      "name": "linkColor",
+      "signature": "linkColor(type: LinkTypeKey): ColorRgb {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#levelColor",
+      "label": "Method",
+      "name": "levelColor",
+      "signature": "levelColor(level: number): ColorHexRgb {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#hexToRgb",
+      "label": "Function",
+      "name": "hexToRgb",
+      "signature": "export const hexToRgb = (hex: string): ColorRgb => {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#buildDefaults",
+      "label": "Function",
+      "name": "buildDefaults",
+      "signature": "function buildDefaults(): GraphStyleConfig {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#mergeDeep",
+      "label": "Function",
+      "name": "mergeDeep",
+      "signature": "function mergeDeep<T>(base: T, patch: unknown): T {"
+    },
+    {
+      "id": "/services/graph-style.service.ts#diffDeep",
+      "label": "Function",
+      "name": "diffDeep",
+      "signature": "function diffDeep(value: unknown, base: unknown): unknown {"
+    }
+  ],
+  "graph_edges": [
+    {
+      "source": "/services/graph-style.service.ts",
+      "target": "/core/graph.model.json",
+      "relation": "imports"
+    },
+    {
+      "source": "/services/graph-style.service.ts",
+      "target": "/services/graph-style.service.json",
+      "relation": "depends_on"
+    }
+  ],
+  "metadata": {
+    "environment_variables": [],
+    "external_dependencies": [
+      "rxjs"
+    ],
+    "has_side_effects": true
+  }
+}

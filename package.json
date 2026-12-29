@@ -1,6 +1,6 @@
 {
   "name": "knowledge-graph",
-  "version": "1.0.0",
+  "version": "2.2.0",
   "scripts": {
     "ng": "ng",
     "start": "ng serve",
@@ -17,8 +17,10 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
-    "3d-force-graph": "^1.80.2",
+    "d3-force-3d": "^3.0.9",
+    "gl-matrix": "^3.4.4",
     "marked": "^18.2.0",
+    "omega-game-engine": "^9.13.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },

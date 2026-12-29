@@ -1,0 +1,168 @@
+{
+  "source_path": "/services/graph-hierarchy.service.ts",
+  "symbols": [
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService",
+      "label": "Class",
+      "name": "GraphHierarchyService",
+      "parent": "",
+      "signature": "export class GraphHierarchyService {",
+      "description": "Service responsible for analyzing a collection of GraphNode objects to determine a hierarchical structure for graph visualization. It parses complex node identifiers to derive structural levels, strips redundant root structures, and iteratively collapses paths to create a clean, layered hierarchy.",
+      "params": {},
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the _tempLevels and _levels properties on the input GraphNode objects.",
+      "calls": [
+        "GraphStyleService.nodeColor",
+        "GraphStyleService.linkColor",
+        "GraphStyleService.levelColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.constructor",
+      "label": "Constructor",
+      "name": "GraphHierarchyService.constructor",
+      "parent": "GraphHierarchyService",
+      "signature": "constructor(private style: GraphStyleService) {}",
+      "description": "Initializes the service by injecting the GraphStyleService dependency.",
+      "params": {
+        "style": "The GraphStyleService used for determining visual properties."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.parseNodeLevels",
+      "label": "Method",
+      "name": "GraphHierarchyService.parseNodeLevels",
+      "parent": "GraphHierarchyService",
+      "signature": "parseNodeLevels(node: GraphNode | null): string[]",
+      "description": "Parses a raw node ID to determine its structural levels within the project hierarchy. It handles null or empty IDs by returning default level arrays, and strips specific prefixes and file extensions from the ID parts.",
+      "params": {
+        "node": "The GraphNode object, which may be null."
+      },
+      "returns": "An array of strings representing the determined structural levels.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.stripSharedRoot",
+      "label": "Method",
+      "name": "GraphHierarchyService.stripSharedRoot",
+      "parent": "GraphHierarchyService",
+      "signature": "private stripSharedRoot(nodes: GraphNode[]): void",
+      "description": "Removes unnecessary common prefixes from the temporary level arrays of nodes. It iteratively checks if all nodes share the same root level and shifts that level off until no common root remains.",
+      "params": {
+        "nodes": "An array of GraphNode objects whose temporary levels need processing."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the _tempLevels property of the input GraphNode objects.",
+      "calls": [],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.buildClusterGroups",
+      "label": "Method",
+      "name": "GraphHierarchyService.buildClusterGroups",
+      "parent": "GraphHierarchyService",
+      "signature": "buildClusterGroups(nodes: GraphNode[]): Record<string, ClusterGroup>",
+      "description": "Processes an array of nodes to calculate their hierarchy and group them into clusters. It first assigns temporary levels, strips shared roots, and then iteratively collapses paths where a path is unique to a single node. Finally, it populates cluster groups and a hierarchy map, calling calculateClusterCenters to position the clusters.",
+      "params": {
+        "nodes": "The array of GraphNode objects to be processed."
+      },
+      "returns": "A record mapping path strings to their corresponding ClusterGroup objects.",
+      "raises": [],
+      "side_effects": "Mutates the _tempLevels and _levels properties on the input GraphNode objects.",
+      "calls": [
+        "GraphHierarchyService.parseNodeLevels",
+        "GraphHierarchyService.stripSharedRoot",
+        "GraphHierarchyService.calculateClusterCenters"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.calculateClusterCenters",
+      "label": "Method",
+      "name": "GraphHierarchyService.calculateClusterCenters",
+      "parent": "GraphHierarchyService",
+      "signature": "calculateClusterCenters(clusterGroups: Record<string, ClusterGroup>, hierarchyObj: Record<string, any>, parentCenter = { x: 0, y: 0, z: 0 }, currentLevel = 1, currentPath = '', parentAngle = 0): void",
+      "description": "Recursively calculates the geometric center for each cluster group based on the defined hierarchy structure. It determines the radius and angular position for each cluster, provided the physics simulation is disabled in GraphStyleService.",
+      "params": {
+        "clusterGroups": "The map containing all cluster groups.",
+        "hierarchyObj": "The object representing the hierarchical structure.",
+        "parentCenter": "The center coordinates of the parent cluster.",
+        "currentLevel": "The current depth level in the hierarchy.",
+        "currentPath": "The path string leading to the current level.",
+        "parentAngle": "The angle of the parent cluster."
+      },
+      "returns": "",
+      "raises": [],
+      "side_effects": "Mutates the targetCenter property on ClusterGroup objects within clusterGroups.",
+      "calls": [
+        "GraphStyleService.style.dag.enabled"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.getNodeBaseColor",
+      "label": "Method",
+      "name": "GraphHierarchyService.getNodeBaseColor",
+      "parent": "GraphHierarchyService",
+      "signature": "getNodeBaseColor(node: GraphNode): ColorRgb",
+      "description": "Determines the base color for a given node based on its assigned group. It checks the node's group property against predefined types (module, class, service, etc.) and returns the corresponding color from the GraphStyleService.",
+      "params": {
+        "node": "The GraphNode object for which the color is being determined."
+      },
+      "returns": "The ColorRgb object representing the node's base color.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.nodeColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.getLinkBaseColor",
+      "label": "Method",
+      "name": "GraphHierarchyService.getLinkBaseColor",
+      "parent": "GraphHierarchyService",
+      "signature": "getLinkBaseColor(link: GraphLink): ColorRgb",
+      "description": "Determines the base color for a given link based on its relation type. It checks the link's relation property against types like 'imports', 'calls', or 'inherits' and returns the appropriate color from the GraphStyleService.",
+      "params": {
+        "link": "The GraphLink object whose color is being determined."
+      },
+      "returns": "The ColorRgb object representing the link's base color.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.linkColor"
+      ],
+      "docstring_drift": ""
+    },
+    {
+      "id": "src/services/graph-hierarchy.service.ts#GraphHierarchyService.getLevelColor",
+      "label": "Method",
+      "name": "GraphHierarchyService.getLevelColor",
+      "parent": "GraphHierarchyService",
+      "signature": "getLevelColor(node: GraphNode): ColorHexRgb",
+      "description": "Determines the color for a node based on the total number of levels it possesses. It retrieves the length of the node's level array and requests the corresponding color from the GraphStyleService.",
+      "params": {
+        "node": "The GraphNode object whose level color is being determined."
+      },
+      "returns": "The ColorHexRgb object representing the node's level color.",
+      "raises": [],
+      "side_effects": "",
+      "calls": [
+        "GraphStyleService.levelColor"
+      ],
+      "docstring_drift": ""
+    }
+  ]
+}
