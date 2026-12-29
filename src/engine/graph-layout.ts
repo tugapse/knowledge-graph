@@ -116,6 +116,7 @@ export function computeDagDepths(nodes: GraphNode[], links: GraphLink[]): Map<st
 export class GraphLayout {
   private simulation: any = null;
   private data: GraphData | null = null;
+  private validLinks: GraphLink[] = [];
   private groups: Record<string, ClusterGroup> = {};
   private style: GraphStyleConfig | null = null;
   private startTime = 0;
@@ -125,6 +126,11 @@ export class GraphLayout {
     this.data = data;
     this.groups = groups;
     this.style = style;
+
+    const nodeIds = new Set(data.nodes.map((n) => n.id));
+    this.validLinks = data.links.filter(
+      (l) => nodeIds.has(getEndpointId(l.source)) && nodeIds.has(getEndpointId(l.target)),
+    );
 
     seedNodePositions(data.nodes, groups, style.physics.clusterGravity);
 
@@ -136,9 +142,8 @@ export class GraphLayout {
       .stop()
       .velocityDecay(VELOCITY_DECAY)
       .alphaDecay(ALPHA_DECAY)
-      .force('link', forceLink(data.links).id((d: GraphNode) => d.id))
-      .force('charge', forceManyBody())
-      .force('center', forceCenter());
+      .force('link', forceLink(this.validLinks).id((d: GraphNode) => d.id))
+      .force('charge', forceManyBody());
 
     this.applySettings(style, groups);
     this.reheat();
@@ -158,6 +163,7 @@ export class GraphLayout {
     this.simulation.force('dagZ', null);
 
     if (dag.enabled) {
+      this.simulation.force('center', forceCenter());
       this.simulation.force('cluster', null);
       this.simulation.force('clusterSpacing', null);
       this.simulation.force('link')?.strength(0);
@@ -165,6 +171,10 @@ export class GraphLayout {
       this.applyDagForces(dag.mode, dag.distance);
       return;
     }
+
+    // Cluster targetCenters already anchor the layout around the origin; forceCenter()
+    // would fight them whenever one cluster holds most of the nodes.
+    this.simulation.force('center', null);
 
     const clusterAlpha = physics.clusterGravity.alpha;
     this.simulation.force('cluster', () => {
@@ -185,12 +195,14 @@ export class GraphLayout {
         const stopRadius =
           physics.clusterGravity.stopRadiusBase + Math.sqrt(grp.length) * physics.clusterGravity.stopRadiusScale;
 
-        if (dist > stopRadius) {
-          const factor = ((dist - stopRadius) / dist) * clusterAlpha;
-          node.vx = (node.vx || 0) + dx * factor;
-          node.vy = (node.vy || 0) + dy * factor;
-          node.vz = (node.vz || 0) + dz * factor;
-        }
+        // Pull strongly outside stopRadius, and gently inside so orbit changes move large clusters too.
+        const factor =
+          dist > stopRadius
+            ? ((dist - stopRadius) / dist) * clusterAlpha
+            : 0.12 * clusterAlpha;
+        node.vx = (node.vx || 0) + dx * factor;
+        node.vy = (node.vy || 0) + dy * factor;
+        node.vz = (node.vz || 0) + dz * factor;
       }
     });
 
@@ -198,7 +210,8 @@ export class GraphLayout {
 
     this.simulation
       .force('link')
-      ?.distance((link: any) => {
+      ?.links(this.validLinks)
+      .distance((link: any) => {
         const sSub = link.source.subsystem;
         const tSub = link.target.subsystem;
         const sL1 = link.source._levels ? link.source._levels[0] : null;
@@ -256,12 +269,13 @@ export class GraphLayout {
     this.simulation?.stop();
     this.simulation = null;
     this.data = null;
+    this.validLinks = [];
     this.active = false;
   }
 
   private applyDagForces(mode: string, levelDistance: number): void {
     if (!this.data) return;
-    const depths = computeDagDepths(this.data.nodes, this.data.links);
+    const depths = computeDagDepths(this.data.nodes, this.validLinks);
     let maxDepth = 0;
     depths.forEach((d) => {
       if (d > maxDepth) maxDepth = d;

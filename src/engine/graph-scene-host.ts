@@ -206,6 +206,7 @@ export class GraphSceneHost implements IGraphSceneHost {
     this.hoveredNode = null;
     this.animator.clear();
     this.layout.setData(data, groups, this.styleService.style);
+    this.cameraController.framePositions(data.nodes);
     this.picker.setNodes(data.nodes);
     this.retargetVisuals();
     this.geometryDirty = true;

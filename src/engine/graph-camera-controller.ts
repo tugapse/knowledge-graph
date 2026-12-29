@@ -49,6 +49,8 @@ export class GraphCameraController {
   private flight: CameraFlight | null = null;
   private pendingFrameCheck: number | null = null;
   private readonly tmpWorld = vec3.create();
+  private homePos: Vec3Like = { ...DEFAULT_POS };
+  private homeLookAt: Vec3Like = { ...DEFAULT_LOOK_AT };
 
   constructor(
     public readonly camera: Camera,
@@ -56,7 +58,7 @@ export class GraphCameraController {
     private readonly container: HTMLElement,
   ) {
     this.orbit.minDistance = 20;
-    this.orbit.maxDistance = 12000;
+    this.orbit.maxDistance = 16000;
     this.orbit.damping = 0.18;
     this.orbit.orbitSpeed = 0.006;
     this.orbit.panSpeed = 0.0016;
@@ -65,8 +67,38 @@ export class GraphCameraController {
     this.orbit.setOrbit(0, 0, DEFAULT_POS.z, true);
   }
 
+  /** Frames the given 3D positions so the entire graph fits comfortably on initial load. */
+  framePositions(points: ReadonlyArray<{ x?: number; y?: number; z?: number }>): void {
+    let minX = Infinity, minY = Infinity, minZ = Infinity;
+    let maxX = -Infinity, maxY = -Infinity, maxZ = -Infinity;
+    let count = 0;
+    for (const p of points) {
+      if (typeof p.x !== 'number' || typeof p.y !== 'number' || typeof p.z !== 'number') continue;
+      if (p.x < minX) minX = p.x;
+      if (p.x > maxX) maxX = p.x;
+      if (p.y < minY) minY = p.y;
+      if (p.y > maxY) maxY = p.y;
+      if (p.z < minZ) minZ = p.z;
+      if (p.z > maxZ) maxZ = p.z;
+      count++;
+    }
+    if (count === 0) return;
+
+    const cx = (minX + maxX) * 0.5;
+    const cy = (minY + maxY) * 0.5;
+    const cz = (minZ + maxZ) * 0.5;
+    const radius = Math.max(120, Math.hypot(maxX - minX, maxY - minY, maxZ - minZ) * 0.5);
+    const halfFov = (this.camera.fieldOfView * Math.PI) / 360;
+    const distance = Math.min(this.orbit.maxDistance * 0.8, Math.max(600, (radius / Math.sin(halfFov)) * 0.85));
+
+    this.homeLookAt = { x: cx, y: cy, z: cz };
+    this.homePos = { x: cx, y: cy, z: cz + distance };
+    this.orbit.setTarget(cx, cy, cz, true);
+    this.orbit.setOrbit(0, 0, distance, true);
+  }
+
   reset(): void {
-    this.flyTo(DEFAULT_POS, DEFAULT_LOOK_AT, 1000, false);
+    this.flyTo(this.homePos, this.homeLookAt, 1000, false);
   }
 
   cancelFlight(): void {
