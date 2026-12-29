@@ -114,79 +114,19 @@ export function calculateNodeRadius(
   return nodeValToRadius(val);
 }
 
-/**
- * When a cluster is focused, computes a depth attenuation factor in `(0, 1]` for links inside it:
- * - `1.0` for links touching a direct child node or bridging two different direct child sub-clusters;
- * - `0.5` for links strictly inside a direct child sub-cluster;
- * - `0.25`, `0.125`, ... halving for each deeper nested sub-cluster level.
- * Returns `0` if either endpoint is outside `focusedCluster`.
- */
-export function clusterLinkDepthFactor(link: GraphLink, focusedCluster: string): number {
-  const s = typeof link.source === 'object' ? (link.source as GraphNode) : null;
-  const t = typeof link.target === 'object' ? (link.target as GraphNode) : null;
-  if (!s || !t) return 1;
-
-  const sSub = s.subsystem || '';
-  const tSub = t.subsystem || '';
-  const prefix = focusedCluster + ' / ';
-  const sInside = sSub === focusedCluster || sSub.startsWith(prefix);
-  const tInside = tSub === focusedCluster || tSub.startsWith(prefix);
-  if (!sInside || !tInside) return 0;
-
-  if (sSub === focusedCluster || tSub === focusedCluster) return 1;
-
-  const baseDepth = focusedCluster.split(' / ').length;
-  const sLevels = s._levels || sSub.split(' / ');
-  const tLevels = t._levels || tSub.split(' / ');
-
-  // Count how many sub-cluster levels below focusedCluster both endpoints share.
-  let extraDepth = 0;
-  const maxShared = Math.min(sLevels.length, tLevels.length);
-  for (let i = baseDepth; i < maxShared; i++) {
-    if (sLevels[i] === tLevels[i]) extraDepth++;
-    else break;
-  }
-
-  return Math.pow(0.5, extraDepth);
-}
-
-/**
- * Returns the highlight factor in `[0, 1]` for a link under the current search/cluster selection.
- * `1` = full highlight, `0.5 / 0.25 / ...` = nested sub-cluster attenuation, `0` = not matched.
- */
-function searchLinkFactor(link: GraphLink, sel: GraphSelectionSnapshot): number {
-  if (sel.searchMatchingNodes.size === 0) return 0;
-  const sId = getEndpointId(link.source);
-  const tId = getEndpointId(link.target);
-  if (!sel.searchMatchingNodes.has(sId) || !sel.searchMatchingNodes.has(tId)) return 0;
-  if (sel.focusedCluster) {
-    return clusterLinkDepthFactor(link, sel.focusedCluster);
-  }
-  return 1;
-}
-
 export function calculateLinkColor(
   link: GraphLink,
   sel: GraphSelectionSnapshot,
   style: GraphStyleConfig,
   hierarchy: GraphHierarchyService,
-  clusterDensityScale = 1,
 ): Rgba {
   const base = hierarchy.getLinkBaseColor(link);
-  const sId = getEndpointId(link.source);
-  const tId = getEndpointId(link.target);
   const op = style.linkOpacities;
   const I = sel.selectionIntensity;
 
   if (I === 0.0) return rgba(base, op.idle);
-  if (sel.highlightLinks.has(link)) return rgba(base, lerp(op.idle, op.focused, I));
-  const matchFactor = searchLinkFactor(link, sel);
-  if (matchFactor > 0) {
-    const targetAlpha = Math.max(op.unrelated, op.internalCluster * matchFactor * clusterDensityScale);
-    return rgba(base, lerp(op.idle, targetAlpha, I));
-  }
-  if (sel.semiHighlightNodes.has(sId) && sel.semiHighlightNodes.has(tId)) {
-    return rgba(base, lerp(op.idle, op.siblingCluster, I));
+  if (sel.focusedNode && sel.highlightLinks.has(link)) {
+    return rgba(base, lerp(op.idle, op.focused, I));
   }
   return lerpRgba(rgba(base, op.idle), rgba(DIM_LINK_RGB, op.unrelated), I);
 }
@@ -198,13 +138,8 @@ export function calculateLinkWidth(
 ): number {
   const w = style.linkWidths;
   const I = sel.selectionIntensity;
-  if (I > 0) {
-    if (sel.highlightLinks.has(link)) return lerp(w.base, w.highlighted, I);
-    const matchFactor = searchLinkFactor(link, sel);
-    if (matchFactor > 0) {
-      const targetWidth = lerp(w.base, w.searchMatch, matchFactor);
-      return lerp(w.base, targetWidth, I);
-    }
+  if (I > 0 && sel.focusedNode && sel.highlightLinks.has(link)) {
+    return lerp(w.base, w.highlighted, I);
   }
   return w.base;
 }
@@ -223,18 +158,12 @@ export function calculateLinkParticles(
   hierarchy: GraphHierarchyService,
 ): LinkParticleSpec {
   const p = style.particles;
-  const isHighlighted = sel.highlightLinks.has(link);
+  const isHighlighted = !!sel.focusedNode && sel.highlightLinks.has(link);
   let count = 0;
   if (sel.selectionIntensity === 0.0) {
     count = p.idleCount;
   } else if (isHighlighted) {
     count = p.highlightedCount;
-  } else {
-    const matchFactor = searchLinkFactor(link, sel);
-    if (matchFactor > 0) {
-      // Halve particle count per nested level (floor so deep sub-clusters stay quiet).
-      count = Math.floor(p.searchCount * matchFactor);
-    }
   }
 
   const baseSpeed = isHighlighted ? p.highlightedSpeed : p.speed;
@@ -298,21 +227,8 @@ export class GraphVisualAnimator {
       this.nodeRadii.set(node.id, calculateNodeRadius(node, sel, style));
     }
 
-    // When a very large cluster is focused (hundreds of direct links), attenuate link opacity
-    // smoothly so the web stays readable while small clusters keep full brightness.
-    let clusterDensityScale = 1;
-    if (sel.focusedCluster && sel.searchMatchingNodes.size > 0) {
-      let directCount = 0;
-      for (const link of data.links) {
-        if (searchLinkFactor(link, sel) >= 1) directCount++;
-      }
-      if (directCount > 80) {
-        clusterDensityScale = Math.max(0.42, Math.sqrt(80 / directCount));
-      }
-    }
-
     for (const link of data.links) {
-      const targetColor = calculateLinkColor(link, sel, style, hierarchy, clusterDensityScale);
+      const targetColor = calculateLinkColor(link, sel, style, hierarchy);
       const existingColor = this.linkColors.get(link);
       if (existingColor) {
         existingColor.from = copyRgba(existingColor.cur);
