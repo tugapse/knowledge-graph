@@ -12,6 +12,7 @@ export interface Rgba {
 export interface GraphSelectionSnapshot {
   focusedNode: GraphNode | null;
   focusedCluster: string | null;
+  focusedClusterIsLeaf: boolean;
   selectionIntensity: number;
   highlightNodes: Set<string>;
   semiHighlightNodes: Set<string>;
@@ -114,6 +115,13 @@ export function calculateNodeRadius(
   return nodeValToRadius(val);
 }
 
+function isActiveLeafClusterLink(link: GraphLink, sel: GraphSelectionSnapshot): boolean {
+  if (sel.focusedNode || !sel.focusedCluster || !sel.focusedClusterIsLeaf) return false;
+  const sId = getEndpointId(link.source);
+  const tId = getEndpointId(link.target);
+  return sel.searchMatchingNodes.has(sId) && sel.searchMatchingNodes.has(tId);
+}
+
 export function calculateLinkColor(
   link: GraphLink,
   sel: GraphSelectionSnapshot,
@@ -128,6 +136,9 @@ export function calculateLinkColor(
   if (sel.focusedNode && sel.highlightLinks.has(link)) {
     return rgba(base, lerp(op.idle, op.focused, I));
   }
+  if (isActiveLeafClusterLink(link, sel)) {
+    return rgba(base, lerp(op.idle, op.internalCluster, I));
+  }
   return lerpRgba(rgba(base, op.idle), rgba(DIM_LINK_RGB, op.unrelated), I);
 }
 
@@ -138,8 +149,13 @@ export function calculateLinkWidth(
 ): number {
   const w = style.linkWidths;
   const I = sel.selectionIntensity;
-  if (I > 0 && sel.focusedNode && sel.highlightLinks.has(link)) {
-    return lerp(w.base, w.highlighted, I);
+  if (I > 0) {
+    if (sel.focusedNode && sel.highlightLinks.has(link)) {
+      return lerp(w.base, w.highlighted, I);
+    }
+    if (isActiveLeafClusterLink(link, sel)) {
+      return lerp(w.base, w.searchMatch, I);
+    }
   }
   return w.base;
 }
@@ -164,6 +180,8 @@ export function calculateLinkParticles(
     count = p.idleCount;
   } else if (isHighlighted) {
     count = p.highlightedCount;
+  } else if (isActiveLeafClusterLink(link, sel)) {
+    count = p.searchCount;
   }
 
   const baseSpeed = isHighlighted ? p.highlightedSpeed : p.speed;

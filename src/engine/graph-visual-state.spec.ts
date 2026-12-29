@@ -16,6 +16,7 @@ import {
 const emptySelection = (): GraphSelectionSnapshot => ({
   focusedNode: null,
   focusedCluster: null,
+  focusedClusterIsLeaf: false,
   selectionIntensity: 0,
   highlightNodes: new Set(),
   semiHighlightNodes: new Set(),
@@ -91,16 +92,26 @@ describe('graph-visual-state', () => {
     const b: GraphNode = { id: 'e/b', subsystem: 'EDITOR', _levels: ['EDITOR'] };
     const link: GraphLink = { source: a, target: b, relation: 'calls' };
 
-    // Cluster selected (no node focused): link stays faded, base width, 0 particles.
-    const clusterSel: GraphSelectionSnapshot = {
+    // Parent cluster with sub-clusters selected: link stays faded, base width, 0 particles.
+    const parentClusterSel: GraphSelectionSnapshot = {
       ...emptySelection(),
       focusedCluster: 'EDITOR',
+      focusedClusterIsLeaf: false,
       selectionIntensity: 0.9,
       searchMatchingNodes: new Set(['e/a', 'e/b']),
     };
-    expect(calculateLinkColor(link, clusterSel, style, hierarchy).a).toBeLessThanOrEqual(style.linkOpacities.idle);
-    expect(calculateLinkWidth(link, clusterSel, style)).toBe(style.linkWidths.base);
-    expect(calculateLinkParticles(link, clusterSel, style, hierarchy).count).toBe(0);
+    expect(calculateLinkColor(link, parentClusterSel, style, hierarchy).a).toBeLessThanOrEqual(style.linkOpacities.idle);
+    expect(calculateLinkWidth(link, parentClusterSel, style)).toBe(style.linkWidths.base);
+    expect(calculateLinkParticles(link, parentClusterSel, style, hierarchy).count).toBe(0);
+
+    // Leaf cluster (only direct nodes, no sub-clusters) selected: internal links become active.
+    const leafClusterSel: GraphSelectionSnapshot = {
+      ...parentClusterSel,
+      focusedClusterIsLeaf: true,
+    };
+    expect(calculateLinkColor(link, leafClusterSel, style, hierarchy).a).toBeGreaterThan(style.linkOpacities.idle);
+    expect(calculateLinkWidth(link, leafClusterSel, style)).toBeGreaterThan(style.linkWidths.base);
+    expect(calculateLinkParticles(link, leafClusterSel, style, hierarchy).count).toBe(style.particles.searchCount);
 
     // Node selected: its direct link becomes fully active.
     const nodeSel: GraphSelectionSnapshot = {
